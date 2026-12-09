@@ -1,0 +1,63 @@
+package character
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// ValidateCharacter checks soft D&D 5e character sheet rules and returns human-readable warnings.
+func ValidateCharacter(c *Character) []string {
+	var warnings []string
+
+	if c.Level < 1 || c.Level > 20 {
+		warnings = append(warnings, fmt.Sprintf("Character level %d is outside standard 5e range (1–20)", c.Level))
+	}
+
+	expectedPB := ProficiencyBonusForLevel(c.Level)
+	if c.ProficiencyBonus > 0 && c.ProficiencyBonus != expectedPB {
+		warnings = append(warnings, fmt.Sprintf("Proficiency bonus is +%d (standard for level %d is +%d)", c.ProficiencyBonus, c.Level, expectedPB))
+	}
+
+	for _, a := range c.Abilities {
+		if a.Score < 1 || a.Score > 30 {
+			warnings = append(warnings, fmt.Sprintf("%s score (%d) is outside 5e bounds (1–30)", a.Label, a.Score))
+		}
+	}
+
+	hpVal, hpErr := strconv.Atoi(strings.TrimSpace(c.HP))
+	maxHPVal, maxErr := strconv.Atoi(strings.TrimSpace(c.MaxHP))
+	if hpErr == nil && maxErr == nil && maxHPVal > 0 && hpVal > maxHPVal {
+		warnings = append(warnings, fmt.Sprintf("Current HP (%d) exceeds Max HP (%d)", hpVal, maxHPVal))
+	}
+
+	// Check spell slots remaining vs total
+	for _, sl := range c.Spellcasting.Levels {
+		if sl.Level == 0 {
+			continue
+		}
+		tot, totErr := strconv.Atoi(strings.TrimSpace(sl.SlotsTotal))
+		rem, remErr := strconv.Atoi(strings.TrimSpace(sl.SlotsRemaining))
+		if totErr == nil && remErr == nil && tot >= 0 && rem > tot {
+			warnings = append(warnings, fmt.Sprintf("Level %d spell slots remaining (%d) exceeds total slots (%d)", sl.Level, rem, tot))
+		}
+	}
+
+	// Check carrying capacity (15 * STR score)
+	var strScore int
+	for _, a := range c.Abilities {
+		if a.Key == "strength" {
+			strScore = a.Score
+			break
+		}
+	}
+	if strScore > 0 {
+		weight := c.TotalEquipmentWeight()
+		maxCarry := float64(strScore * 15)
+		if weight > maxCarry {
+			warnings = append(warnings, fmt.Sprintf("Total equipment weight (%.1f lbs) exceeds carrying capacity (%.0f lbs for STR %d)", weight, maxCarry, strScore))
+		}
+	}
+
+	return warnings
+}

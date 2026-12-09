@@ -1,0 +1,72 @@
+@media print {
+    #header,
+    #tab-bar,
+    #site-footer,
+    .warnings-box,
+    .banner-error,
+    .unused-sections-drawer,
+    .unused-spell-levels-bar,
+    .collapsed-inline-pills,
+    .conditional-section.collapsed,
+    .spell-level-card.collapsed,
+    .resource-controls,
+    .btn,
+    .inline-collapse-btn,
+    .skill-exp-toggle:not(.active),
+    .split-selector {
+        display: none !important;
+    }
+
+    #split-container.active {
+        display: block !important;
+    }
+
+    #split-right {
+        display: none !important;
+    }
+
+    #split-left {
+        width: 100% !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 9.5pt;
+    }
+
+    #loading {
+        display: none !important;
+    }
+
+    #app {
+        display: block !important;
+    }
+
+    #content {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sheet-section {
+        border: 1px solid #888;
+        background: #fff !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 0.45rem;
+        padding: 0.45rem 0.6rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+        border: none !important;
+        background: transparent !important;
+        color: #000 !important;
+        padding: 0 !important;
+        font-size: 9.5pt;
+        box-shadow: none !important;
+    }
+}

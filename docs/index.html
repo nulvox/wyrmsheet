@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wyrmsheet — D&amp;D 5e Character Sheet Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/print.css">
+    <script>
+    (function() {
+        try {
+            var saved = localStorage.getItem("wyrmsheet_theme");
+            if (saved) {
+                document.documentElement.setAttribute("data-theme", saved);
+            } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        } catch (e) {}
+    })();
+    </script>
+</head>
+<body>
+    <div id="loading">
+        <h1>Wyrmsheet</h1>
+        <p>Loading D&amp;D 5e character sheet engine…</p>
+    </div>
+    <div id="app" style="display: none;">
+        <header id="header">
+            <div class="brand">
+                <h1>Wyrmsheet</h1>
+                <span class="brand-subtitle">5e Local Character Sheets</span>
+            </div>
+            <div id="header-actions">
+                <button id="split-btn" class="btn btn-small">Split View</button>
+                <button id="print-btn" class="btn btn-small" style="display:none;">Print</button>
+                <button id="export-btn" class="btn btn-small" style="display:none;" title="Export native Wyrmsheet JSON">Export JSON</button>
+                <button id="export-mw-btn" class="btn btn-small" style="display:none;" title="Export Myth-Weavers 5e JSON">Export Myth-Weavers</button>
+                <button id="share-btn" class="btn btn-small" style="display:none;">Share Link</button>
+                <button id="delete-btn" class="btn btn-small btn-danger" style="display:none;">Delete</button>
+                <button id="import-btn" class="btn btn-small" title="Import Wyrmsheet or Myth-Weavers 5e JSON">Import JSON</button>
+                <button id="theme-toggle" class="btn btn-small" title="Toggle theme">Light</button>
+            </div>
+        </header>
+        <nav id="tab-bar" role="tablist" aria-label="Character tabs">
+            <button id="new-tab-btn" title="New Character" aria-label="Create new character">+</button>
+        </nav>
+        <div id="split-container" style="display:none;">
+            <div id="split-left" class="split-pane"></div>
+            <div id="split-right" class="split-pane"></div>
+        </div>
+        <main id="content"></main>
+    </div>
+
+    <footer id="site-footer">
+        <a href="https://github.com/nulvox/wyrmsheet" target="_blank" rel="noopener">GitHub</a>
+        <span>Local-First · Static · MIT License</span>
+    </footer>
+
+    <script src="wasm_exec.js"></script>
+    <script src="js/tabs.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/character-ui.js"></script>
+    <script src="js/import-export.js"></script>
+    <script src="js/share.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
