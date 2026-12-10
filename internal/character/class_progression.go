@@ -1061,9 +1061,6 @@ func (c *Character) extractMarkdownFeaturesFromText(clsName, subName string) {
 func (c *Character) addParsedMarkdownFeature(heading, body, section, clsName, subName string) {
 	canonical := canonicalMonkFeatureName(heading)
 	low := strings.ToLower(canonical)
-	if low == "ki" || low == "ki points" {
-		// Ki Points pool rules are already tracked by the Ki Points resource card, but keep as reference or skip duplicate
-	}
 
 	secLower := strings.ToLower(section)
 	if clsName == "Monk" && (strings.Contains(secLower, "monk") || strings.Contains(secLower, "mon:") || isKnownMonkFeature(low)) {

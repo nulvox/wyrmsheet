@@ -26,7 +26,7 @@ test:
 
 lint:
 	@if command -v golangci-lint >/dev/null 2>&1; then \
-		GOOS=js GOARCH=wasm golangci-lint run ./...; \
+		golangci-lint run ./internal/... && GOOS=js GOARCH=wasm golangci-lint run ./...; \
 	else \
 		go vet ./internal/... && GOOS=js GOARCH=wasm go vet ./...; \
 	fi

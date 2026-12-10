@@ -197,17 +197,17 @@ type Character struct {
 	ExperiencePoints string `json:"experiencePoints,omitempty"`
 
 	// Combat & vitals
-	ArmorClass       string     `json:"armorClass"`
-	Initiative       string     `json:"initiative"`
-	Speed            string     `json:"speed"`
-	HP               string     `json:"hp"`
-	MaxHP            string     `json:"maxHp"`
-	TempHP           string     `json:"tempHp"`
-	HitDice          string     `json:"hitDice"`
-	ProficiencyBonus int        `json:"proficiencyBonus"`
-	PassivePerception string    `json:"passivePerception"`
-	AttackBonus      string     `json:"attackBonus,omitempty"`
-	DeathSaves       DeathSaves `json:"deathSaves"`
+	ArmorClass        string     `json:"armorClass"`
+	Initiative        string     `json:"initiative"`
+	Speed             string     `json:"speed"`
+	HP                string     `json:"hp"`
+	MaxHP             string     `json:"maxHp"`
+	TempHP            string     `json:"tempHp"`
+	HitDice           string     `json:"hitDice"`
+	ProficiencyBonus  int        `json:"proficiencyBonus"`
+	PassivePerception string     `json:"passivePerception"`
+	AttackBonus       string     `json:"attackBonus,omitempty"`
+	DeathSaves        DeathSaves `json:"deathSaves"`
 
 	// Core stats
 	Abilities []AbilityScore `json:"abilities"`
