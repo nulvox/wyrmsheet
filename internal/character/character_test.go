@@ -215,3 +215,154 @@ func TestMythWeaversImportDimaBrokovich(t *testing.T) {
 		}
 	}
 }
+
+func TestMonkWayOfShadowImportAndFeatureNormalization(t *testing.T) {
+	sampleMonkMW := []byte(`{
+		"_meta_sheet_data_version": "1",
+		"name": "Ohm",
+		"race": "Human(variant)",
+		"class": "Monk",
+		"level": "5",
+		"speed": "40",
+		"caster": "1",
+		"hp": "40",
+		"max_hp": "40",
+		"armor_class": "17",
+		"initiative": "+4",
+		"hit_dice": "5d8 / 5",
+		"proficiency_bonus": "+3",
+		"passive_perception": "+3",
+		"attack_bonus": "+6",
+		"save_dc": "13",
+		"casting_ability": "Wis",
+		"strength": "10",
+		"dexterity": "18",
+		"constitution": "14",
+		"intelligence": "10",
+		"wisdom": "16",
+		"charisma": "8",
+		"strength_save_cc": "1",
+		"dexterity_save_cc": "1",
+		"background": "Haunted One",
+		"spell_0_1": "Minor Illusion",
+		"spell_1_slots": "5",
+		"spell_1_slots_left": "0",
+		"spell_2_1": "Silence",
+		"spell_2_2": "Darkness",
+		"spell_2_3": "Darkvision",
+		"spell_2_4": "Pass without Trace",
+		"spell_2_5": "2 ki/ea",
+		"spell_3_1": "Stunning strike (1ki)",
+		"spell_3_2": "Focused Aim (1-3 ki)",
+		"__txt_other_notes": "# Minor Illusion\nIllusion cantrip\nCasting Time: 1 action\nRange: 30 feet\nDuration: 1 minute\nCreate sound or image.\n\n# Darkness\nRange: 60 feet\nDuration: Concentration, up to 10 minutes\nMagical darkness.\n\n# Darkvision\nRange: Touch\nDuration: 8 hours\nSee in dark.\n\n# Pass without Trace\nRange: Self\nDuration: Concentration, up to 1 hour\n+10 Stealth.\n\n# Silence\nRange: 120 feet\nDuration: Concentration, up to 10 minutes\nNo sound.",
+		"__txt_features_traits": "==Human Variant==\nFeat: Eldritch Adept (Devil's Sight)\n\n==Haunted One==\n# Heart of Darkness\nCommoners help you.\n\n==Monk: Way of the Shadow (Active)==\n# Martial Arts\nUse DEX for monk weapons.\n\n# Flurry of Blows\nImmediately after you take the Attack action on your turn, you can spend 1 ki point to make two unarmed strikes as a bonus action.\n\n# Patient Defense\nYou can spend 1 ki point to take the Dodge action as a bonus action on your turn.\n\n# Step of the Wind\nYou can spend 1 ki point to take the Disengage or Dash action as a bonus action on your turn.\n\n# Deflect Missiles\nReaction to deflect.\n\n# Shadow Arts\nSpend 2 ki points to cast darkness, darkvision, pass without trace, or silence.\n\n# Ki fueled Attack\nBonus action attack after spending ki.\n\n==Mon: Way of the Shadow (Passive)==\n# Unarmored Defense\nAC = 10 + DEX + WIS.\n\n# Ki Points\nMonk ki pool.\n\n#Quickened Healing\nSpend 2 ki points to heal.\n\n#Slow Fall\nReaction to reduce fall damage.\n\n# Unarmored Movement\n+10 feet speed.\n\n# Extra Attack\n\n# Stunning Strike\nSpend 1 ki point on melee hit.\n\n# Focused Aim\nSpend 1 to 3 ki points on miss."
+	}`)
+
+	c, err := FromJSON(sampleMonkMW)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+
+	if c.Name != "Ohm" || c.Class != "Monk" || c.Level != 5 {
+		t.Fatalf("unexpected identity: name=%q class=%q level=%d", c.Name, c.Class, c.Level)
+	}
+	if c.Subclass != "Way of Shadow" {
+		t.Errorf("Subclass = %q, want Way of Shadow", c.Subclass)
+	}
+
+	// Non-caster Monk spells should be migrated out of Vancian spellcasting into ClassFeatures
+	if c.Spellcasting.IsUsed() {
+		t.Errorf("expected Vancian Spellcasting to be unused after normalizing Way of Shadow Monk")
+	}
+	if c.ExpandedSections["spellcasting"] {
+		t.Errorf("expected spellcasting section to be collapsed for Monk")
+	}
+	if !c.ExpandedSections["class_resources"] {
+		t.Errorf("expected class_resources section to be expanded for Monk")
+	}
+
+	// Verify Ki Points resource
+	if len(c.ClassResources) == 0 {
+		t.Fatalf("expected Ki Points resource to be populated")
+	}
+	ki := c.ClassResources[0]
+	if ki.Name != "Ki Points" || ki.Max != "5" || ki.Recharge != "Short Rest" || ki.Die != "1d6" || ki.SaveDC != "14" {
+		t.Errorf("unexpected Ki resource: %+v", ki)
+	}
+
+	// Verify computed Monk metrics
+	derived := c.ComputeDerived()
+	if derived.DetectedClass != "Monk" || derived.DetectedSubclass != "Way of Shadow" {
+		t.Errorf("unexpected detected class/subclass: %q / %q", derived.DetectedClass, derived.DetectedSubclass)
+	}
+	metricMap := make(map[string]string)
+	for _, m := range derived.ClassMetrics {
+		metricMap[m.Key] = m.Value
+	}
+	if metricMap["martial_arts"] != "1d6" {
+		t.Errorf("martial_arts = %q, want 1d6", metricMap["martial_arts"])
+	}
+	if metricMap["ki_save_dc"] != "14" {
+		t.Errorf("ki_save_dc = %q, want 14", metricMap["ki_save_dc"])
+	}
+	if metricMap["unarmored_ac"] != "17" {
+		t.Errorf("unarmored_ac = %q, want 17", metricMap["unarmored_ac"])
+	}
+
+	// Verify Shadow Arts spells & Ki features are in ClassFeatures
+	featByName := make(map[string]ClassFeature)
+	for _, f := range c.ClassFeatures {
+		featByName[f.Name] = f
+	}
+	wantFeatures := []struct {
+		name     string
+		category string
+		cost     string
+		costAmt  int
+	}{
+		{"Shadow Arts: Minor Illusion", "feature_spell", "0 Ki (Cantrip)", 0},
+		{"Shadow Arts: Darkness", "feature_spell", "2 Ki", 2},
+		{"Shadow Arts: Darkvision", "feature_spell", "2 Ki", 2},
+		{"Shadow Arts: Pass without Trace", "feature_spell", "2 Ki", 2},
+		{"Shadow Arts: Silence", "feature_spell", "2 Ki", 2},
+		{"Flurry of Blows", "class", "1 Ki", 1},
+		{"Patient Defense", "class", "1 Ki", 1},
+		{"Step of the Wind", "class", "1 Ki", 1},
+		{"Stunning Strike", "class", "1 Ki", 1},
+		{"Focused Aim", "optional", "1–3 Ki", 1},
+		{"Quickened Healing", "optional", "2 Ki", 2},
+	}
+	for _, wf := range wantFeatures {
+		got, ok := featByName[wf.name]
+		if !ok {
+			t.Errorf("missing expected ClassFeature %q", wf.name)
+			continue
+		}
+		if got.Category != wf.category || got.ResourceCost != wf.cost || got.CostAmount != wf.costAmt {
+			t.Errorf("ClassFeature %q = %+v, want category=%q cost=%q costAmt=%d", wf.name, got, wf.category, wf.cost, wf.costAmt)
+		}
+	}
+
+	// Test boundary transitions on ClassFeatures (N -> 0 -> 1) and validation warnings
+	c.ClassResources[0].Max = "4"
+	warnings := ValidateCharacter(c)
+	foundKiWarning := false
+	for _, w := range warnings {
+		if w == "Ki Points max is 4 (standard for a level 5 Monk is 5)" {
+			foundKiWarning = true
+		}
+	}
+	if !foundKiWarning {
+		t.Errorf("expected Ki Points max mismatch warning, got %v", warnings)
+	}
+
+	c.ClassResources = nil
+	c.ClassFeatures = nil
+	if c.OptionalSectionUsage()["class_resources"] {
+		t.Errorf("expected class_resources unused when both slices are empty")
+	}
+	c.ClassFeatures = append(c.ClassFeatures, ClassFeature{Name: "Flurry of Blows", CostAmount: 1})
+	if !c.OptionalSectionUsage()["class_resources"] {
+		t.Errorf("expected class_resources used when 1 ClassFeature exists")
+	}
+}

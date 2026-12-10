@@ -10,6 +10,12 @@ A static, local-first D&D 5e character sheet manager. Core rules, calculations, 
 - **Myth-Weavers & Native JSON import/export**:
   - Directly imports Myth-Weavers D&D 5e JSON exports (`_meta_sheet_data_version: "1"`) as well as native `.wyrmsheet.json` files.
   - Exports to both native Wyrmsheet JSON and Myth-Weavers-compatible JSON.
+- **5e Class & Subclass Feature Catalog & Interactive Resource Tracking**:
+  - Built-in catalog of all 13 D&D 5e classes, 116 official subclasses, optional feature pools (Elemental Disciplines, Battle Master Maneuvers, Metamagic, Eldritch Invocations, Artificer Infusions, Runes, Arcane Shots, Fighting Styles), and 527 spells generated from 5e.tools (`scripts/gen_class_catalog.py`).
+  - Live-computed class progression metrics (Martial Arts die, Ki Pool, Ki Save DC, Unarmored AC & Movement, Deflect Missiles, Slow Fall, Rage Damage, Sneak Attack dice, Bardic Inspiration, Channel Divinity, Lay on Hands, Pact Slots, Sorcery Points, etc.).
+  - Interactive resource trackers with clickable pips, `-1`/`+1`/`Full` controls, level-progression sync alerts, and one-click **Short Rest** / **Long Rest** recharge buttons.
+  - Structured **Class Features, Techniques & Feature Spells** cards with action badges, collapsible full rules text, and direct **`Spend X Ki/Resource`** buttons that deduct from the linked resource pool.
+  - Automatic migration of non-caster specialization spells (such as a Way of Shadow Monk's *Shadow Arts* spells stored in Myth-Weavers spell slots) into resource-linked class features so non-slot classes don't have to keep a Vancian spellbook section open.
 - **Conditional class-specific & optional sections**:
   - Extraneous fields and sections used only by certain classes or playstyles (Deity/Patron, XP, Death Saves, Class Resources like Ki/Rage/Sorcery Points, Spellcasting, unused Spell Levels 0–9, Grimoire/Tome notes, Companion/Mount/Cart inventories, Personality, Quests, Campaign Notes, Private Notes) are **only visible when used and expanded**.
   - Unused sections stay tucked away as compact activation pills and are omitted from print output.

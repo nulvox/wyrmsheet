@@ -242,6 +242,16 @@ func FromMythWeaversJSON(data []byte) (*Character, error) {
 	c.SpellbookNotes = raw["__txt_other_notes"]
 	c.PrivateNotes = raw["__txt_private_notes"]
 
+	// Detect subclass and normalize non-caster spell slots (e.g. Monk Ki / Shadow Arts stored in Myth-Weavers spell boxes)
+	if clsName, subName, _ := c.DetectClassAndSubclass(); clsName == "Monk" && !c.IsSlotSpellcaster() {
+		if subName != "" && c.Subclass == "" {
+			c.Subclass = subName
+		}
+		if c.Spellcasting.IsUsed() {
+			c.NormalizeNonCasterSpellsAndFeatures()
+		}
+	}
+
 	// Sync expanded sections so only used sections & spell levels are expanded
 	c.ExpandedSections = make(map[string]bool)
 	c.SyncExpandedSections()
