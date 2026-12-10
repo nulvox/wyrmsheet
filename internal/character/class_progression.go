@@ -258,8 +258,10 @@ func (c *Character) DetectClassAndSubclass() (className, subclassName, subclassT
 			if rawSubLower == strings.ToLower(sc.Canonical) {
 				return className, sc.Canonical, subclassTitle
 			}
+		}
+		for _, sc := range matchedClass.Subclasses {
 			for _, kw := range sc.Keywords {
-				if strings.Contains(rawSubLower, kw) {
+				if containsWholeWord(rawSubLower, kw) {
 					return className, sc.Canonical, subclassTitle
 				}
 			}
@@ -270,7 +272,7 @@ func (c *Character) DetectClassAndSubclass() (className, subclassName, subclassT
 	// 2. Check c.Class for inline subclass keywords (e.g. "Archfey Warlock", "Way of Shadow Monk")
 	for _, sc := range matchedClass.Subclasses {
 		for _, kw := range sc.Keywords {
-			if strings.Contains(rawClassLower, kw) {
+			if containsWholeWord(rawClassLower, kw) {
 				return className, sc.Canonical, subclassTitle
 			}
 		}
@@ -279,13 +281,35 @@ func (c *Character) DetectClassAndSubclass() (className, subclassName, subclassT
 	// 3. Check c.FeaturesTraits for subclass headers (e.g. "==Monk: Way of the Shadow (Active)==")
 	for _, sc := range matchedClass.Subclasses {
 		for _, kw := range sc.Keywords {
-			if len(kw) >= 6 && strings.Contains(rawFeatLower, kw) {
+			if len(kw) >= 6 && containsWholeWord(rawFeatLower, kw) {
 				return className, sc.Canonical, subclassTitle
 			}
 		}
 	}
 
 	return className, "", subclassTitle
+}
+
+func containsWholeWord(haystack, needle string) bool {
+	idx := strings.Index(haystack, needle)
+	for idx != -1 {
+		beforeOK := idx == 0 || !isWordChar(haystack[idx-1])
+		end := idx + len(needle)
+		afterOK := end == len(haystack) || !isWordChar(haystack[end])
+		if beforeOK && afterOK {
+			return true
+		}
+		next := strings.Index(haystack[idx+1:], needle)
+		if next == -1 {
+			break
+		}
+		idx += 1 + next
+	}
+	return false
+}
+
+func isWordChar(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
 }
 
 // IsSlotSpellcaster reports whether the character's detected class/subclass uses standard Vancian/Pact spell slots.

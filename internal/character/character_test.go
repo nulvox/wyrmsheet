@@ -366,3 +366,90 @@ func TestMonkWayOfShadowImportAndFeatureNormalization(t *testing.T) {
 		t.Errorf("expected class_resources used when 1 ClassFeature exists")
 	}
 }
+
+func TestAll5eClassesProgressionAndValidation(t *testing.T) {
+	classCases := []struct {
+		rawClass         string
+		rawSubclass      string
+		level            int
+		wantClass        string
+		wantSubclass     string
+		wantSlotCaster   bool
+		wantMetricKey    string
+		wantMetricVal    string
+		wantResourceName string
+	}{
+		{"Artificer", "Battle Smith", 7, "Artificer", "Battle Smith", true, "infused_items", "3 max", "Flash of Genius"},
+		{"Barbarian", "Path of the Totem Warrior", 9, "Barbarian", "Path of the Totem Warrior", false, "rage_damage", "+3", "Rage"},
+		{"Bard", "College of Lore", 5, "Bard", "College of Lore", true, "song_of_rest", "1d6", "Bardic Inspiration"},
+		{"Cleric", "Twilight Domain", 6, "Cleric", "Twilight Domain", true, "channel_divinity", "2 / Short Rest", "Channel Divinity"},
+		{"Druid", "Circle of the Moon", 6, "Druid", "Circle of the Moon", true, "wild_shape", "2 / Short Rest (CR 2)", "Wild Shape"},
+		{"Fighter", "Battle Master", 11, "Fighter", "Battle Master", false, "attacks", "3", "Superiority Dice"},
+		{"Fighter", "Eldritch Knight", 5, "Fighter", "Eldritch Knight", true, "attacks", "2", "Second Wind"},
+		{"Monk", "Way of the Open Hand", 6, "Monk", "Way of the Open Hand", false, "unarmored_move", "+15 ft", "Wholeness of Body"},
+		{"Paladin", "Oath of Devotion", 6, "Paladin", "Oath of Devotion", true, "lay_on_hands", "30 HP", "Lay on Hands Pool"},
+		{"Ranger", "Gloom Stalker", 6, "Ranger", "Gloom Stalker", true, "favored_foe", "1d6 (3 / Long Rest)", "Favored Foe"},
+		{"Rogue", "Soulknife", 5, "Rogue", "Soulknife", false, "sneak_attack", "3d6", ""},
+		{"Rogue", "Arcane Trickster", 5, "Rogue", "Arcane Trickster", true, "sneak_attack", "3d6", ""},
+		{"Sorcerer", "Aberrant Mind", 5, "Sorcerer", "Aberrant Mind", true, "sorcery_points", "5 / Long Rest", "Sorcery Points"},
+		{"Warlock", "The Hexblade", 5, "Warlock", "The Hexblade", true, "pact_slots", "2 × 3rd-level", "Pact Magic Slots"},
+		{"Wizard", "Bladesinging", 5, "Wizard", "Bladesinging", true, "arcane_recovery", "Up to 3 slot levels", "Arcane Recovery"},
+	}
+
+	for _, tc := range classCases {
+		c := NewCharacter()
+		c.Class = tc.rawClass
+		c.Subclass = tc.rawSubclass
+		c.Level = tc.level
+		c.ProficiencyBonus = ProficiencyBonusForLevel(tc.level)
+
+		gotClass, gotSub, _ := c.DetectClassAndSubclass()
+		if gotClass != tc.wantClass || gotSub != tc.wantSubclass {
+			t.Errorf("DetectClassAndSubclass(%q, %q) = (%q, %q), want (%q, %q)",
+				tc.rawClass, tc.rawSubclass, gotClass, gotSub, tc.wantClass, tc.wantSubclass)
+		}
+		if gotCaster := c.IsSlotSpellcaster(); gotCaster != tc.wantSlotCaster {
+			t.Errorf("IsSlotSpellcaster(%q, %q) = %v, want %v", tc.rawClass, tc.rawSubclass, gotCaster, tc.wantSlotCaster)
+		}
+
+		derived := c.ComputeDerived()
+		foundMetric := false
+		for _, m := range derived.ClassMetrics {
+			if m.Key == tc.wantMetricKey {
+				foundMetric = true
+				if m.Value != tc.wantMetricVal {
+					t.Errorf("%s L%d metric %q = %q, want %q", tc.wantClass, tc.level, tc.wantMetricKey, m.Value, tc.wantMetricVal)
+				}
+			}
+		}
+		if !foundMetric {
+			t.Errorf("%s L%d missing expected metric %q in %+v", tc.wantClass, tc.level, tc.wantMetricKey, derived.ClassMetrics)
+		}
+
+		if tc.wantResourceName != "" {
+			foundRes := false
+			for _, r := range derived.RecommendedResources {
+				if r.Name == tc.wantResourceName {
+					foundRes = true
+				}
+			}
+			if !foundRes {
+				t.Errorf("%s L%d missing expected recommended resource %q in %+v", tc.wantClass, tc.level, tc.wantResourceName, derived.RecommendedResources)
+			}
+		}
+	}
+
+	// Test resource validation warnings for negative, >max, Sorcery Points, and Lay on Hands
+	pal := NewCharacter()
+	pal.Class = "Paladin"
+	pal.Level = 5
+	pal.ProficiencyBonus = 3
+	pal.ClassResources = []ClassResource{
+		{Name: "Lay on Hands Pool", Current: "30", Max: "20"},
+		{Name: "Channel Divinity", Current: "-1", Max: "1"},
+	}
+	warnings := ValidateCharacter(pal)
+	if len(warnings) < 3 {
+		t.Errorf("expected at least 3 resource warnings for Paladin, got %v", warnings)
+	}
+}
