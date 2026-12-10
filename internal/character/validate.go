@@ -43,6 +43,35 @@ func ValidateCharacter(c *Character) []string {
 		}
 	}
 
+	// Check class resources (current vs max, and standard 5e level progression pools)
+	clsName, _, _ := c.DetectClassAndSubclass()
+	for _, res := range c.ClassResources {
+		rName := strings.TrimSpace(res.Name)
+		if rName == "" {
+			rName = "Class resource"
+		}
+		cur, curErr := strconv.Atoi(strings.TrimSpace(res.Current))
+		max, maxErr := strconv.Atoi(strings.TrimSpace(res.Max))
+		if curErr == nil && cur < 0 {
+			warnings = append(warnings, fmt.Sprintf("%s current (%d) is negative", rName, cur))
+		}
+		if curErr == nil && maxErr == nil && max > 0 && cur > max {
+			warnings = append(warnings, fmt.Sprintf("%s current (%d) exceeds max (%d)", rName, cur, max))
+		}
+		lowName := strings.ToLower(rName)
+		if maxErr == nil && c.Level >= 2 {
+			if clsName == "Monk" && (lowName == "ki" || lowName == "ki points") && max != c.Level {
+				warnings = append(warnings, fmt.Sprintf("Ki Points max is %d (standard for a level %d Monk is %d)", max, c.Level, c.Level))
+			}
+			if clsName == "Sorcerer" && strings.Contains(lowName, "sorcery") && max != c.Level {
+				warnings = append(warnings, fmt.Sprintf("Sorcery Points max is %d (standard for a level %d Sorcerer is %d)", max, c.Level, c.Level))
+			}
+		}
+		if maxErr == nil && c.Level >= 1 && clsName == "Paladin" && strings.Contains(lowName, "lay on hands") && max != c.Level*5 {
+			warnings = append(warnings, fmt.Sprintf("Lay on Hands max is %d (standard for a level %d Paladin is %d)", max, c.Level, c.Level*5))
+		}
+	}
+
 	// Check carrying capacity (15 * STR score)
 	var strScore int
 	for _, a := range c.Abilities {

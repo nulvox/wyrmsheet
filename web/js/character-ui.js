@@ -4,26 +4,31 @@ var CharacterUI = (function () {
     // Track sections temporarily opened by the user in this session before they type into them.
     // Keyed by char.id -> { sectionKey: true }
     var sessionOpened = {};
+    // Track feature filter & editing state per character
+    var featureFilterState = {};
+    var editingFeatures = {};
 
     var CLASS_RESOURCE_PRESETS = [
-        { name: "Rage", current: "2", max: "2", recharge: "Long Rest", notes: "+2 melee damage, physical resistance" },
-        { name: "Bardic Inspiration", current: "3", max: "3", recharge: "Long/Short Rest", notes: "d6 / d8 / d10 / d12 bonus die" },
+        { name: "Ki Points", current: "5", max: "5", recharge: "Short Rest", die: "1d6", saveDC: "14", notes: "Flurry of Blows, Patient Defense, Step of the Wind, Stunning Strike" },
+        { name: "Rage", current: "3", max: "3", recharge: "Long Rest", die: "+2", notes: "+2 melee STR damage, physical resistance" },
+        { name: "Bardic Inspiration", current: "3", max: "3", recharge: "Short Rest", die: "1d8", notes: "Bonus Action inspiration die" },
         { name: "Channel Divinity", current: "1", max: "1", recharge: "Short Rest", notes: "Cleric / Paladin sacred channel" },
         { name: "Wild Shape", current: "2", max: "2", recharge: "Short Rest", notes: "Druid beast transformation" },
-        { name: "Action Surge / Second Wind", current: "1", max: "1", recharge: "Short Rest", notes: "Fighter burst resource" },
-        { name: "Superiority Dice", current: "4", max: "4", recharge: "Short Rest", notes: "Battle Master d8 maneuvers" },
-        { name: "Ki Points", current: "4", max: "4", recharge: "Short Rest", notes: "Flurry of Blows, Patient Defense, Step of the Wind" },
-        { name: "Lay on Hands Pool", current: "20", max: "20", recharge: "Long Rest", notes: "5 × Paladin level healing pool" },
-        { name: "Sorcery Points", current: "4", max: "4", recharge: "Long Rest", notes: "Font of Magic & Metamagic" },
-        { name: "Pact Magic / Invocations", current: "2", max: "2", recharge: "Short Rest", notes: "Warlock Pact slots & invocation uses" },
-        { name: "Arcane Recovery", current: "1", max: "1", recharge: "Long Rest", notes: "Wizard slot recovery on short rest" }
+        { name: "Action Surge", current: "1", max: "1", recharge: "Short Rest", notes: "Fighter extra action" },
+        { name: "Second Wind", current: "1", max: "1", recharge: "Short Rest", die: "1d10+5", notes: "Fighter Bonus Action self-heal" },
+        { name: "Superiority Dice", current: "4", max: "4", recharge: "Short Rest", die: "1d8", notes: "Battle Master maneuvers" },
+        { name: "Lay on Hands Pool", current: "25", max: "25", recharge: "Long Rest", notes: "5 × Paladin level healing pool" },
+        { name: "Sorcery Points", current: "5", max: "5", recharge: "Long Rest", notes: "Font of Magic & Metamagic" },
+        { name: "Pact Magic Slots", current: "2", max: "2", recharge: "Short Rest", die: "3rd level", notes: "Warlock Pact Magic slots" },
+        { name: "Arcane Recovery", current: "1", max: "1", recharge: "Long Rest", notes: "Wizard slot recovery on short rest" },
+        { name: "Flash of Genius", current: "3", max: "3", recharge: "Long Rest", notes: "Artificer Reaction +INT mod to check/save" }
     ];
 
     var OPTIONAL_SECTION_META = [
         { key: "deity", label: "Deity / Patron" },
         { key: "experience_points", label: "Experience Points (XP)" },
         { key: "death_saves", label: "Death Saves" },
-        { key: "class_resources", label: "Class Resources (Ki, Rage, Sorcery…)" },
+        { key: "class_resources", label: "Class Features & Resources (Ki, Rage, Sorcery…)" },
         { key: "spellcasting", label: "Spellcasting & Spellbook" },
         { key: "spellbook_notes", label: "Tome / Grimoire / Scrolls" },
         { key: "companion_inventory", label: "Companion / Mount / Cart" },
@@ -81,6 +86,12 @@ var CharacterUI = (function () {
             }
         }
         var meta = saveCharacter(char);
+        if (key === "class_resources" && (!char.classResources || char.classResources.length === 0) && (!char.classFeatures || char.classFeatures.length === 0)) {
+            if (meta && meta.computed && meta.computed.detectedClass) {
+                sync5eCatalogToCharacter(char, container, meta);
+                return;
+            }
+        }
         renderCharacterSheetInto(char, container, meta);
     }
 
@@ -133,6 +144,11 @@ var CharacterUI = (function () {
         Object.keys(meta.computed.skillMods || {}).forEach(function (k) {
             var el = root.querySelector('[data-skill-mod="' + k + '"]');
             if (el) el.textContent = meta.computed.skillMods[k];
+        });
+
+        (meta.computed.classMetrics || []).forEach(function (m) {
+            var el = root.querySelector('[data-class-metric="' + m.key + '"]');
+            if (el) el.textContent = m.value;
         });
 
         renderWarningsBanner(root, meta.warnings || []);
@@ -242,10 +258,49 @@ var CharacterUI = (function () {
             saveCharacter(char);
         }, { className: "field-name" });
 
-        var classField = createFieldGroup("Class & Subclass", char.class, "e.g. Archfey Warlock (Titania)", function (v) {
+        var classField = createFieldGroup("Class", char.class, "e.g. Monk, Warlock, Fighter", function (v) {
             char.class = v;
             saveCharacter(char);
         }, { className: "field-class" });
+        if (typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes) {
+            var classListId = "class-datalist-" + char.id;
+            var classDl = document.createElement("datalist");
+            classDl.id = classListId;
+            Object.keys(ClassCatalogData.classes).sort().forEach(function (cName) {
+                var opt = document.createElement("option");
+                opt.value = cName;
+                classDl.appendChild(opt);
+            });
+            classField.querySelector("input").setAttribute("list", classListId);
+            classField.appendChild(classDl);
+        }
+
+        var detectedCls = (meta && meta.computed && meta.computed.detectedClass) || "";
+        var detectedSub = (meta && meta.computed && meta.computed.detectedSubclass) || "";
+        var subTitle = (meta && meta.computed && meta.computed.subclassTitle) || "Subclass / Specialization";
+        var subField = createFieldGroup(
+            subTitle,
+            char.subclass || detectedSub,
+            detectedCls ? ("Choose " + subTitle + "…") : "e.g. Way of Shadow",
+            function (v) {
+                char.subclass = v;
+                saveCharacter(char);
+            },
+            { className: "field-subclass" }
+        );
+        if (detectedCls && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes[detectedCls]) {
+            var subListId = "subclass-datalist-" + char.id;
+            var subDl = document.createElement("datalist");
+            subDl.id = subListId;
+            (ClassCatalogData.classes[detectedCls].subclasses || []).forEach(function (sc) {
+                var opt = document.createElement("option");
+                opt.value = sc.name;
+                opt.label = sc.name + " (" + sc.source + ")";
+                subDl.appendChild(opt);
+            });
+            subField.querySelector("input").setAttribute("list", subListId);
+            subField.appendChild(subDl);
+        }
 
         var levelField = createFieldGroup("Level", char.level, "1", function (v) {
             var n = parseInt(v, 10);
@@ -283,6 +338,7 @@ var CharacterUI = (function () {
 
         topRow.appendChild(nameField);
         topRow.appendChild(classField);
+        topRow.appendChild(subField);
         topRow.appendChild(levelField);
         topRow.appendChild(raceField);
         topRow.appendChild(bgField);
@@ -753,31 +809,307 @@ var CharacterUI = (function () {
         container.appendChild(section);
     }
 
+    function findLinkedResourceIndex(char, resourceName) {
+        var resources = char.classResources || [];
+        if (resources.length === 0) return -1;
+        var target = (resourceName || "").toLowerCase().trim();
+        if (target) {
+            for (var i = 0; i < resources.length; i++) {
+                var rName = (resources[i].name || "").toLowerCase().trim();
+                if (rName === target || rName.indexOf(target) !== -1 || target.indexOf(rName) !== -1) {
+                    return i;
+                }
+            }
+        }
+        return 0;
+    }
+
+    function shortResourceUnit(resName, costLabel) {
+        if (costLabel) {
+            var m = costLabel.match(/[A-Za-z]+$/);
+            if (m) return m[0];
+        }
+        var low = (resName || "").toLowerCase();
+        if (low.indexOf("ki") !== -1) return "Ki";
+        if (low.indexOf("sorcery") !== -1) return "SP";
+        if (low.indexOf("superiority") !== -1 || low.indexOf("inspiration") !== -1) return "Die";
+        if (low.indexOf("rage") !== -1) return "Rage";
+        if (low.indexOf("lay on hands") !== -1) return "HP";
+        return "pt";
+    }
+
+    function spendClassResource(char, container, resIdx, amount, featureName) {
+        if (!char.classResources || !char.classResources[resIdx]) return;
+        var res = char.classResources[resIdx];
+        var cur = parseInt(res.current, 10);
+        var max = parseInt(res.max, 10);
+        if (isNaN(cur)) cur = !isNaN(max) ? max : 0;
+        if (cur < amount) {
+            if (typeof Share !== "undefined" && Share.showToast) {
+                Share.showToast("Not enough " + (res.name || "resource") + " remaining (" + cur + "/" + (res.max || "0") + ")");
+            }
+            return;
+        }
+        var next = Math.max(0, cur - amount);
+        res.current = String(next);
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            var label = featureName ? ("Used " + featureName + " (-" + amount + " ") : ("Spent " + amount + " ");
+            Share.showToast(label + (res.name || "resource") + " \u2192 " + next + "/" + (res.max || "0") + " remaining)");
+        }
+    }
+
+    function triggerRest(char, container, restType) {
+        if (!char.classResources || char.classResources.length === 0) return;
+        var refilled = [];
+        char.classResources.forEach(function (res) {
+            var rech = (res.recharge || "").toLowerCase();
+            var isShort = rech.indexOf("short") !== -1;
+            if (restType === "long" || (restType === "short" && isShort)) {
+                if (res.max && res.current !== res.max) {
+                    res.current = res.max;
+                    refilled.push(res.name || "Resource");
+                }
+            }
+        });
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            var title = restType === "short" ? "Short Rest" : "Long Rest";
+            if (refilled.length > 0) {
+                Share.showToast(title + ": restored " + refilled.join(", "));
+            } else {
+                Share.showToast(title + ": all matching resources already full");
+            }
+        }
+    }
+
+    function sync5eCatalogToCharacter(char, container, meta) {
+        var computed = (meta && meta.computed) || {};
+        var clsName = computed.detectedClass || "";
+        var subName = computed.detectedSubclass || char.subclass || "";
+        var lvl = char.level || 1;
+
+        if (!char.classResources) char.classResources = [];
+        if (!char.classFeatures) char.classFeatures = [];
+
+        // 1. Sync recommended resources (e.g. Ki Points = Monk level, Martial Arts die, Ki Save DC)
+        (computed.recommendedResources || []).forEach(function (rec) {
+            var existingIdx = findLinkedResourceIndex(char, rec.name);
+            var matched = existingIdx >= 0 && (char.classResources[existingIdx].name || "").toLowerCase() === rec.name.toLowerCase();
+            if (matched) {
+                var target = char.classResources[existingIdx];
+                target.max = rec.max;
+                if (!target.current || parseInt(target.current, 10) > parseInt(rec.max, 10)) {
+                    target.current = rec.max;
+                }
+                if (rec.die) target.die = rec.die;
+                if (rec.saveDC) target.saveDC = rec.saveDC;
+                if (rec.recharge) target.recharge = rec.recharge;
+            } else {
+                char.classResources.push(Object.assign({}, rec));
+            }
+        });
+
+        // 2. Sync official 5e.tools class & subclass features up to char.level
+        var addedCount = 0;
+        if (clsName && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes && ClassCatalogData.classes[clsName]) {
+            var clsEntry = ClassCatalogData.classes[clsName];
+            var existingNames = {};
+            char.classFeatures.forEach(function (f) {
+                existingNames[(f.name || "").toLowerCase().trim()] = true;
+            });
+
+            (clsEntry.features || []).forEach(function (cf) {
+                if (cf.level <= lvl && !existingNames[cf.name.toLowerCase()]) {
+                    char.classFeatures.push(Object.assign({ collapsed: true }, cf));
+                    existingNames[cf.name.toLowerCase()] = true;
+                    addedCount++;
+                }
+            });
+
+            if (subName) {
+                var subObj = (clsEntry.subclasses || []).find(function (sc) {
+                    return sc.name.toLowerCase() === subName.toLowerCase() || sc.shortName.toLowerCase() === subName.toLowerCase();
+                });
+                if (subObj) {
+                    if (!char.subclass) char.subclass = subObj.name;
+                    (subObj.features || []).forEach(function (scf) {
+                        if (scf.level <= lvl && !existingNames[scf.name.toLowerCase()]) {
+                            char.classFeatures.push(Object.assign({ collapsed: true }, scf));
+                            existingNames[scf.name.toLowerCase()] = true;
+                            addedCount++;
+                        }
+                    });
+                }
+            }
+        }
+
+        if (!char.expandedSections) char.expandedSections = {};
+        char.expandedSections["class_resources"] = true;
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            Share.showToast("Synced " + (clsName || "5e") + (subName ? " (" + subName + ")" : "") + " resources & " + addedCount + " feature(s) for Level " + lvl);
+        }
+    }
+
+    function runNormalizeClassFeatures(char, container) {
+        if (typeof normalizeClassFeatures !== "function") return;
+        var res = JSON.parse(normalizeClassFeatures(JSON.stringify(char)));
+        if (res.error) {
+            console.error("normalizeClassFeatures error:", res.error);
+            return;
+        }
+        var updated = JSON.parse(res.character);
+        Object.assign(char, updated);
+        characters[char.id] = char;
+        Storage.saveCharacter(char);
+        renderCharacterSheetInto(char, container, res);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            Share.showToast("Converted specialization spells & markdown headings into structured Class Features");
+        }
+    }
+
+    function convertSingleSpellToClassFeature(char, container, lvlIdx, sIdx) {
+        var sl = char.spellcasting && char.spellcasting.levels && char.spellcasting.levels[lvlIdx];
+        if (!sl || !sl.spells) return;
+        var rawSpell = (sl.spells[sIdx] || "").trim();
+        if (!rawSpell) return;
+
+        if (!char.classFeatures) char.classFeatures = [];
+        var cleanName = rawSpell.replace(/\(\s*\d+(?:\s*-\s*\d+)?\s*ki\s*\)/i, "").trim();
+        var spInfo = (typeof ClassCatalogData !== "undefined" && ClassCatalogData.spells && ClassCatalogData.spells[cleanName.toLowerCase()]) || null;
+
+        var primaryRes = (char.classResources && char.classResources.length > 0) ? char.classResources[0].name : "";
+        var isKi = primaryRes.toLowerCase().indexOf("ki") !== -1;
+        var costAmt = sl.level === 0 ? 0 : (isKi ? 2 : 0);
+        var costLabel = sl.level === 0 ? (isKi ? "0 Ki (Cantrip)" : "Cantrip") : (isKi ? "2 Ki" : "");
+
+        var feat = {
+            name: (spInfo && spInfo.name) || cleanName,
+            source: char.subclass ? (char.subclass + " Feature") : (char.class || "Class Feature"),
+            level: char.level || 1,
+            category: "feature_spell",
+            actionType: (spInfo && spInfo.actionType) || "Action",
+            resourceName: primaryRes,
+            resourceCost: costLabel,
+            costAmount: costAmt,
+            costMax: costAmt,
+            range: (spInfo && spInfo.range) || "",
+            duration: (spInfo && spInfo.duration) || "",
+            description: (spInfo && spInfo.description) || "",
+            collapsed: true
+        };
+
+        char.classFeatures.push(feat);
+        sl.spells.splice(sIdx, 1);
+        if (!char.expandedSections) char.expandedSections = {};
+        char.expandedSections["class_resources"] = true;
+
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            Share.showToast("Moved \"" + feat.name + "\" to Class Features");
+        }
+    }
+
     function renderClassResourcesSection(char, container, meta) {
         if (!isSectionActive(char, meta, "class_resources")) return;
 
-        var count = (char.classResources || []).length;
-        var summary = count > 0
-            ? char.classResources.map(function (r) { return r.name || "Resource"; }).join(", ")
-            : "No trackers yet";
+        var resList = char.classResources || [];
+        var featList = char.classFeatures || [];
+        var summaryBits = [];
+        if (resList.length > 0) {
+            summaryBits.push(resList.map(function (r) {
+                var c = r.current !== undefined && r.current !== "" ? r.current : r.max;
+                return (r.name || "Resource") + (r.max ? " (" + c + "/" + r.max + ")" : "");
+            }).join(", "));
+        }
+        if (featList.length > 0) {
+            summaryBits.push(featList.length + " tracked feature(s)");
+        }
+        var summary = summaryBits.join(" \u00b7 ") || "No trackers yet";
 
         buildCollapsibleSection(
             char,
             container,
             "class_resources",
-            "Class Resources & Special Mechanics",
+            "Class Features, Ki / Resources & Special Mechanics",
             summary,
             !!(meta.usage && meta.usage["class_resources"]),
             function (body) {
+                var computed = (meta && meta.computed) || {};
+                var detectedCls = computed.detectedClass || "";
+                var detectedSub = computed.detectedSubclass || char.subclass || "";
+
+                // 1. Class Mechanics Summary Bar (live computed from 5e.tools progression tables)
+                if (computed.classMetrics && computed.classMetrics.length > 0) {
+                    var metricsBar = document.createElement("div");
+                    metricsBar.className = "class-metrics-bar";
+                    computed.classMetrics.forEach(function (m) {
+                        var mCard = document.createElement("div");
+                        mCard.className = "class-metric-card";
+
+                        var mLbl = document.createElement("span");
+                        mLbl.className = "class-metric-label";
+                        mLbl.textContent = m.label;
+                        mCard.appendChild(mLbl);
+
+                        var mVal = document.createElement("span");
+                        mVal.className = "class-metric-value";
+                        mVal.setAttribute("data-class-metric", m.key);
+                        mVal.textContent = m.value;
+                        mCard.appendChild(mVal);
+
+                        if (m.detail) {
+                            var mDet = document.createElement("span");
+                            mDet.className = "class-metric-detail";
+                            mDet.textContent = m.detail;
+                            mCard.appendChild(mDet);
+                        }
+                        metricsBar.appendChild(mCard);
+                    });
+                    body.appendChild(metricsBar);
+                }
+
+                // 2. Top Controls & Rest Toolbar
                 var controls = document.createElement("div");
                 controls.className = "resource-controls";
+
+                if (detectedCls && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes && ClassCatalogData.classes[detectedCls]) {
+                    var syncBtn = document.createElement("button");
+                    syncBtn.type = "button";
+                    syncBtn.className = "btn btn-primary btn-small";
+                    syncBtn.textContent = "\u2728 Sync " + detectedCls + (detectedSub ? " (" + detectedSub + ")" : "") + " Lvl " + (char.level || 1);
+                    syncBtn.title = "Populate/update 5e.tools resources and class/subclass features for Level " + (char.level || 1);
+                    syncBtn.addEventListener("click", function () {
+                        sync5eCatalogToCharacter(char, container, meta);
+                    });
+                    controls.appendChild(syncBtn);
+                }
+
+                var hasMigratableSpells = detectedCls === "Monk" && char.spellcasting && char.spellcasting.isCaster;
+                var hasMarkdownFeatures = (char.featuresTraits || "").indexOf("\n#") !== -1 && featList.length === 0;
+                if (hasMigratableSpells || hasMarkdownFeatures) {
+                    var normBtn = document.createElement("button");
+                    normBtn.type = "button";
+                    normBtn.className = "btn btn-small";
+                    normBtn.textContent = "\u21c4 Convert Spells & Notes \u2192 Class Features";
+                    normBtn.title = "Move specialization spells (e.g. Shadow Arts) and # Feature headings into structured Class Features";
+                    normBtn.addEventListener("click", function () {
+                        runNormalizeClassFeatures(char, container);
+                    });
+                    controls.appendChild(normBtn);
+                }
 
                 var addCustomBtn = document.createElement("button");
                 addCustomBtn.type = "button";
                 addCustomBtn.className = "btn btn-small";
-                addCustomBtn.textContent = "+ Custom Tracker";
+                addCustomBtn.textContent = "+ Custom Resource";
                 addCustomBtn.addEventListener("click", function () {
-                    char.classResources.push({ name: "", current: "1", max: "1", recharge: "Short Rest", notes: "" });
+                    char.classResources.push({ name: "", current: "1", max: "1", recharge: "Short Rest", die: "", saveDC: "", notes: "" });
                     var newMeta = saveCharacter(char);
                     renderCharacterSheetInto(char, container, newMeta);
                 });
@@ -787,7 +1119,7 @@ var CharacterUI = (function () {
                 presetSelect.className = "preset-select";
                 var defaultOpt = document.createElement("option");
                 defaultOpt.value = "";
-                defaultOpt.textContent = "+ Add 5e Class Preset…";
+                defaultOpt.textContent = "+ Add 5e Resource Preset…";
                 presetSelect.appendChild(defaultOpt);
 
                 CLASS_RESOURCE_PRESETS.forEach(function (p, idx) {
@@ -806,27 +1138,109 @@ var CharacterUI = (function () {
                     }
                 });
                 controls.appendChild(presetSelect);
+
+                if (resList.length > 0) {
+                    var restGroup = document.createElement("div");
+                    restGroup.className = "rest-group";
+
+                    var shortRestBtn = document.createElement("button");
+                    shortRestBtn.type = "button";
+                    shortRestBtn.className = "btn btn-small";
+                    shortRestBtn.textContent = "\u267b Short Rest";
+                    shortRestBtn.title = "Restore all Short Rest resources (e.g. Ki Points, Channel Divinity, Superiority Dice)";
+                    shortRestBtn.addEventListener("click", function () {
+                        triggerRest(char, container, "short");
+                    });
+
+                    var longRestBtn = document.createElement("button");
+                    longRestBtn.type = "button";
+                    longRestBtn.className = "btn btn-small";
+                    longRestBtn.textContent = "\u2600 Long Rest";
+                    longRestBtn.title = "Restore all Short Rest and Long Rest resources to full";
+                    longRestBtn.addEventListener("click", function () {
+                        triggerRest(char, container, "long");
+                    });
+
+                    restGroup.appendChild(shortRestBtn);
+                    restGroup.appendChild(longRestBtn);
+                    controls.appendChild(restGroup);
+                }
+
                 body.appendChild(controls);
 
-                if (char.classResources.length > 0) {
+                // 3. Interactive Resource Tracker Cards (with clickable pips, -1/+1, Die, Save DC)
+                if (resList.length > 0) {
                     var list = document.createElement("div");
                     list.className = "class-resources-list";
-                    char.classResources.forEach(function (res, idx) {
-                        var row = document.createElement("div");
-                        row.className = "resource-row";
+                    resList.forEach(function (res, idx) {
+                        var card = document.createElement("div");
+                        card.className = "resource-tracker-card";
 
-                        var nameIn = document.createElement("input");
-                        nameIn.type = "text";
-                        nameIn.value = res.name || "";
-                        nameIn.placeholder = "Resource (e.g. Ki Points, Rage)";
-                        nameIn.addEventListener("input", function () {
-                            char.classResources[idx].name = nameIn.value;
+                        var topGrid = document.createElement("div");
+                        topGrid.className = "resource-card-top";
+
+                        topGrid.appendChild(createFieldGroup("Resource Pool", res.name || "", "e.g. Ki Points", function (v) {
+                            char.classResources[idx].name = v;
                             saveCharacter(char);
+                        }));
+
+                        topGrid.appendChild(createFieldGroup("Recharge", res.recharge || "", "Short / Long Rest", function (v) {
+                            char.classResources[idx].recharge = v;
+                            saveCharacter(char);
+                        }));
+
+                        topGrid.appendChild(createFieldGroup("Die / Bonus", res.die || "", "e.g. 1d6", function (v) {
+                            char.classResources[idx].die = v;
+                            saveCharacter(char);
+                        }));
+
+                        topGrid.appendChild(createFieldGroup("Save DC", res.saveDC || "", "e.g. 14", function (v) {
+                            char.classResources[idx].saveDC = v;
+                            saveCharacter(char);
+                        }));
+
+                        topGrid.appendChild(createFieldGroup("Mechanics / Notes", res.notes || "", "Effect notes", function (v) {
+                            char.classResources[idx].notes = v;
+                            saveCharacter(char);
+                        }));
+
+                        var delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-danger btn-small";
+                        delBtn.textContent = "\u00d7";
+                        delBtn.title = "Remove resource tracker";
+                        delBtn.addEventListener("click", function () {
+                            char.classResources.splice(idx, 1);
+                            var newMeta = saveCharacter(char);
+                            renderCharacterSheetInto(char, container, newMeta);
+                        });
+                        topGrid.appendChild(delBtn);
+                        card.appendChild(topGrid);
+
+                        // Interactive Pip & Counter bar
+                        var interBar = document.createElement("div");
+                        interBar.className = "resource-interactive-bar";
+
+                        var counterWrap = document.createElement("div");
+                        counterWrap.className = "resource-counter-controls";
+
+                        var spendOneBtn = document.createElement("button");
+                        spendOneBtn.type = "button";
+                        spendOneBtn.className = "btn btn-small";
+                        spendOneBtn.textContent = "\u22121";
+                        spendOneBtn.title = "Spend 1 " + (res.name || "point");
+                        spendOneBtn.addEventListener("click", function () {
+                            var cVal = parseInt(char.classResources[idx].current, 10);
+                            if (isNaN(cVal)) cVal = parseInt(char.classResources[idx].max, 10) || 0;
+                            char.classResources[idx].current = String(Math.max(0, cVal - 1));
+                            var newMeta = saveCharacter(char);
+                            renderCharacterSheetInto(char, container, newMeta);
                         });
 
                         var curIn = document.createElement("input");
                         curIn.type = "text";
-                        curIn.value = res.current || "";
+                        curIn.className = "resource-count-input";
+                        curIn.value = res.current !== undefined ? res.current : "";
                         curIn.placeholder = "Cur";
                         curIn.title = "Current Remaining";
                         curIn.addEventListener("input", function () {
@@ -834,56 +1248,548 @@ var CharacterUI = (function () {
                             saveCharacter(char);
                         });
 
+                        var slashSpan = document.createElement("span");
+                        slashSpan.className = "resource-slash";
+                        slashSpan.textContent = "/";
+
                         var maxIn = document.createElement("input");
                         maxIn.type = "text";
-                        maxIn.value = res.max || "";
+                        maxIn.className = "resource-count-input";
+                        maxIn.value = res.max !== undefined ? res.max : "";
                         maxIn.placeholder = "Max";
-                        maxIn.title = "Maximum Uses";
+                        maxIn.title = "Maximum Pool";
                         maxIn.addEventListener("input", function () {
                             char.classResources[idx].max = maxIn.value;
                             saveCharacter(char);
                         });
 
-                        var rechIn = document.createElement("input");
-                        rechIn.type = "text";
-                        rechIn.value = res.recharge || "";
-                        rechIn.placeholder = "Short / Long Rest";
-                        rechIn.addEventListener("input", function () {
-                            char.classResources[idx].recharge = rechIn.value;
-                            saveCharacter(char);
-                        });
-
-                        var notesIn = document.createElement("input");
-                        notesIn.type = "text";
-                        notesIn.value = res.notes || "";
-                        notesIn.placeholder = "Die / Effect notes";
-                        notesIn.addEventListener("input", function () {
-                            char.classResources[idx].notes = notesIn.value;
-                            saveCharacter(char);
-                        });
-
-                        var delBtn = document.createElement("button");
-                        delBtn.type = "button";
-                        delBtn.className = "btn btn-danger btn-small";
-                        delBtn.textContent = "\u00d7";
-                        delBtn.addEventListener("click", function () {
-                            char.classResources.splice(idx, 1);
+                        var gainOneBtn = document.createElement("button");
+                        gainOneBtn.type = "button";
+                        gainOneBtn.className = "btn btn-small";
+                        gainOneBtn.textContent = "+1";
+                        gainOneBtn.title = "Recover 1 " + (res.name || "point");
+                        gainOneBtn.addEventListener("click", function () {
+                            var cVal = parseInt(char.classResources[idx].current, 10) || 0;
+                            var mVal = parseInt(char.classResources[idx].max, 10);
+                            var nextVal = cVal + 1;
+                            if (!isNaN(mVal) && mVal > 0) nextVal = Math.min(mVal, nextVal);
+                            char.classResources[idx].current = String(nextVal);
                             var newMeta = saveCharacter(char);
                             renderCharacterSheetInto(char, container, newMeta);
                         });
 
-                        row.appendChild(nameIn);
-                        row.appendChild(curIn);
-                        row.appendChild(maxIn);
-                        row.appendChild(rechIn);
-                        row.appendChild(notesIn);
-                        row.appendChild(delBtn);
-                        list.appendChild(row);
+                        var fullBtn = document.createElement("button");
+                        fullBtn.type = "button";
+                        fullBtn.className = "btn btn-small";
+                        fullBtn.textContent = "Full";
+                        fullBtn.title = "Reset to Max";
+                        fullBtn.addEventListener("click", function () {
+                            if (char.classResources[idx].max) {
+                                char.classResources[idx].current = char.classResources[idx].max;
+                                var newMeta = saveCharacter(char);
+                                renderCharacterSheetInto(char, container, newMeta);
+                            }
+                        });
+
+                        counterWrap.appendChild(spendOneBtn);
+                        counterWrap.appendChild(curIn);
+                        counterWrap.appendChild(slashSpan);
+                        counterWrap.appendChild(maxIn);
+                        counterWrap.appendChild(gainOneBtn);
+                        counterWrap.appendChild(fullBtn);
+                        interBar.appendChild(counterWrap);
+
+                        // Clickable Pips (for numeric pools 1..25 like Ki Points, Rage, Superiority Dice, Sorcery Points)
+                        var maxNum = parseInt(res.max, 10);
+                        var curNum = parseInt(res.current, 10);
+                        if (isNaN(curNum)) curNum = !isNaN(maxNum) ? maxNum : 0;
+
+                        if (!isNaN(maxNum) && maxNum >= 1 && maxNum <= 25) {
+                            var pipsWrap = document.createElement("div");
+                            pipsWrap.className = "resource-pips-wrap";
+                            for (var pIdx = 1; pIdx <= maxNum; pIdx++) {
+                                (function (pipVal) {
+                                    var pipBtn = document.createElement("button");
+                                    pipBtn.type = "button";
+                                    var filled = curNum >= pipVal;
+                                    pipBtn.className = "resource-pip" + (filled ? " filled" : "");
+                                    pipBtn.textContent = filled ? "\u25cf" : "\u25cb";
+                                    pipBtn.title = (res.name || "Resource") + ": " + pipVal + " / " + maxNum;
+                                    pipBtn.addEventListener("click", function () {
+                                        char.classResources[idx].current = String(curNum === pipVal ? pipVal - 1 : pipVal);
+                                        var newMeta = saveCharacter(char);
+                                        renderCharacterSheetInto(char, container, newMeta);
+                                    });
+                                    pipsWrap.appendChild(pipBtn);
+                                })(pIdx);
+                            }
+                            interBar.appendChild(pipsWrap);
+                        } else if (!isNaN(maxNum) && maxNum > 25) {
+                            var progWrap = document.createElement("div");
+                            progWrap.className = "resource-progress-wrap";
+                            var progFill = document.createElement("div");
+                            progFill.className = "resource-progress-fill";
+                            var pct = Math.max(0, Math.min(100, Math.round((curNum / maxNum) * 100)));
+                            progFill.style.width = pct + "%";
+                            progWrap.appendChild(progFill);
+                            interBar.appendChild(progWrap);
+
+                            var spend5Btn = document.createElement("button");
+                            spend5Btn.type = "button";
+                            spend5Btn.className = "btn btn-small";
+                            spend5Btn.textContent = "\u22125";
+                            spend5Btn.addEventListener("click", function () {
+                                char.classResources[idx].current = String(Math.max(0, curNum - 5));
+                                var newMeta = saveCharacter(char);
+                                renderCharacterSheetInto(char, container, newMeta);
+                            });
+                            interBar.appendChild(spend5Btn);
+                        }
+
+                        // Check if 5e level progression recommends a different Max/Die/SaveDC for this resource
+                        var recMatch = (computed.recommendedResources || []).find(function (rec) {
+                            var rLow = (res.name || "").toLowerCase();
+                            var recLow = (rec.name || "").toLowerCase();
+                            return rLow && (rLow === recLow || (rLow.indexOf("ki") !== -1 && recLow.indexOf("ki") !== -1));
+                        });
+                        if (recMatch && (res.max !== recMatch.max || (!res.die && recMatch.die) || (!res.saveDC && recMatch.saveDC))) {
+                            var syncResBtn = document.createElement("button");
+                            syncResBtn.type = "button";
+                            syncResBtn.className = "resource-sync-badge";
+                            syncResBtn.textContent = "\u21bb Sync Lvl " + (char.level || 1) + " (" + recMatch.max + " max" + (recMatch.die ? ", " + recMatch.die : "") + (recMatch.saveDC ? ", DC " + recMatch.saveDC : "") + ")";
+                            syncResBtn.addEventListener("click", function () {
+                                var wasFull = char.classResources[idx].current === char.classResources[idx].max;
+                                char.classResources[idx].max = recMatch.max;
+                                if (wasFull || !char.classResources[idx].current) {
+                                    char.classResources[idx].current = recMatch.max;
+                                }
+                                if (recMatch.die) char.classResources[idx].die = recMatch.die;
+                                if (recMatch.saveDC) char.classResources[idx].saveDC = recMatch.saveDC;
+                                var newMeta = saveCharacter(char);
+                                renderCharacterSheetInto(char, container, newMeta);
+                            });
+                            interBar.appendChild(syncResBtn);
+                        }
+
+                        card.appendChild(interBar);
+                        list.appendChild(card);
                     });
                     body.appendChild(list);
                 }
+
+                // 4. Structured Class Features, Ki Techniques & Subclass Feature Spells
+                renderTrackedClassFeaturesSubsection(char, container, body, meta);
             }
         );
+    }
+
+    function renderTrackedClassFeaturesSubsection(char, container, parentBody, meta) {
+        if (!char.classFeatures) char.classFeatures = [];
+        var features = char.classFeatures;
+        var computed = (meta && meta.computed) || {};
+        var detectedCls = computed.detectedClass || "";
+        var detectedSub = computed.detectedSubclass || char.subclass || "";
+
+        var subsec = document.createElement("div");
+        subsec.className = "class-features-subsection";
+
+        var toolbar = document.createElement("div");
+        toolbar.className = "class-features-toolbar";
+
+        var h3 = document.createElement("h3");
+        h3.textContent = "Tracked Class Features, Techniques & Feature Spells";
+        toolbar.appendChild(h3);
+
+        var curFilter = featureFilterState[char.id] || "all";
+        var isActiveFeat = function (f) {
+            return (f.costAmount && f.costAmount > 0) ||
+                !!f.resourceCost ||
+                f.category === "feature_spell" ||
+                (f.actionType && f.actionType !== "Passive");
+        };
+        var activeCount = features.filter(isActiveFeat).length;
+        var spellCount = features.filter(function (f) { return f.category === "feature_spell"; }).length;
+        var passiveCount = features.filter(function (f) { return !isActiveFeat(f); }).length;
+
+        if (features.length > 0) {
+            var filterPills = document.createElement("div");
+            filterPills.className = "feature-filter-pills";
+            [
+                { id: "all", label: "All (" + features.length + ")" },
+                { id: "active", label: "Actions & Resource Techs (" + activeCount + ")" },
+                { id: "spells", label: "Feature Spells (" + spellCount + ")", hide: spellCount === 0 },
+                { id: "passive", label: "Passive & Traits (" + passiveCount + ")" }
+            ].forEach(function (tab) {
+                if (tab.hide) return;
+                var fBtn = document.createElement("button");
+                fBtn.type = "button";
+                fBtn.className = "feature-filter-btn" + (curFilter === tab.id ? " active" : "");
+                fBtn.textContent = tab.label;
+                fBtn.addEventListener("click", function () {
+                    featureFilterState[char.id] = tab.id;
+                    renderCharacterSheetInto(char, container, meta);
+                });
+                filterPills.appendChild(fBtn);
+            });
+
+            var allCollapsed = features.every(function (f) { return !!f.collapsed; });
+            var expAllBtn = document.createElement("button");
+            expAllBtn.type = "button";
+            expAllBtn.className = "feature-filter-btn";
+            expAllBtn.textContent = allCollapsed ? "Expand All" : "Collapse All";
+            expAllBtn.addEventListener("click", function () {
+                features.forEach(function (f) { f.collapsed = !allCollapsed; });
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            filterPills.appendChild(expAllBtn);
+
+            toolbar.appendChild(filterPills);
+        }
+        subsec.appendChild(toolbar);
+
+        // Catalog adder + Custom feature bar
+        var addBar = document.createElement("div");
+        addBar.className = "resource-controls";
+
+        var addCustomFeatBtn = document.createElement("button");
+        addCustomFeatBtn.type = "button";
+        addCustomFeatBtn.className = "btn btn-small";
+        addCustomFeatBtn.textContent = "+ Custom Feature / Technique";
+        addCustomFeatBtn.addEventListener("click", function () {
+            var primaryRes = (char.classResources && char.classResources.length > 0) ? char.classResources[0].name : "";
+            var newIdx = char.classFeatures.length;
+            char.classFeatures.push({
+                name: "",
+                source: char.subclass || char.class || "Class",
+                level: char.level || 1,
+                category: "class",
+                actionType: "Action",
+                resourceName: primaryRes,
+                resourceCost: "",
+                costAmount: 0,
+                costMax: 0,
+                range: "",
+                duration: "",
+                description: "",
+                collapsed: false
+            });
+            if (!editingFeatures[char.id]) editingFeatures[char.id] = {};
+            editingFeatures[char.id][newIdx] = true;
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        });
+        addBar.appendChild(addCustomFeatBtn);
+
+        if (typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes) {
+            var catSelect = document.createElement("select");
+            catSelect.className = "preset-select";
+            var defOpt = document.createElement("option");
+            defOpt.value = "";
+            defOpt.textContent = "+ Add from 5e.tools Class & Subclass Catalog…";
+            catSelect.appendChild(defOpt);
+
+            var catalogCandidates = [];
+            var targetClsObj = ClassCatalogData.classes[detectedCls];
+            var classesToShow = targetClsObj ? [targetClsObj] : Object.keys(ClassCatalogData.classes).sort().map(function (k) { return ClassCatalogData.classes[k]; });
+
+            classesToShow.forEach(function (clsEntry) {
+                var grpClass = document.createElement("optgroup");
+                grpClass.label = clsEntry.name + " Class Features";
+                (clsEntry.features || []).forEach(function (cf) {
+                    var idx = catalogCandidates.length;
+                    catalogCandidates.push(cf);
+                    var opt = document.createElement("option");
+                    opt.value = String(idx);
+                    opt.textContent = "L" + cf.level + " " + cf.name + (cf.resourceCost ? " [" + cf.resourceCost + "]" : "") + " (" + cf.actionType + ")";
+                    grpClass.appendChild(opt);
+                });
+                catSelect.appendChild(grpClass);
+
+                (clsEntry.subclasses || []).forEach(function (sc) {
+                    if (targetClsObj && detectedSub && sc.name.toLowerCase() !== detectedSub.toLowerCase() && sc.shortName.toLowerCase() !== detectedSub.toLowerCase()) {
+                        return;
+                    }
+                    var grpSub = document.createElement("optgroup");
+                    grpSub.label = clsEntry.name + ": " + sc.name + " (" + sc.source + ")";
+                    (sc.features || []).forEach(function (scf) {
+                        var idx = catalogCandidates.length;
+                        catalogCandidates.push(scf);
+                        var opt = document.createElement("option");
+                        opt.value = String(idx);
+                        opt.textContent = "L" + scf.level + " " + scf.name + (scf.resourceCost ? " [" + scf.resourceCost + "]" : "") + " (" + scf.actionType + ")";
+                        grpSub.appendChild(opt);
+                    });
+                    catSelect.appendChild(grpSub);
+                });
+            });
+
+            // Optional Feature Pools (Elemental Disciplines, Battle Master Maneuvers, Metamagic, Invocations, Infusions, Fighting Styles, etc.)
+            Object.keys(ClassCatalogData.optionalPools || {}).forEach(function (poolCode) {
+                var pool = ClassCatalogData.optionalPools[poolCode];
+                if (detectedCls && pool.className && pool.className !== detectedCls) return;
+                var grpPool = document.createElement("optgroup");
+                grpPool.label = pool.label;
+                (pool.items || []).forEach(function (item) {
+                    var idx = catalogCandidates.length;
+                    catalogCandidates.push(item);
+                    var opt = document.createElement("option");
+                    opt.value = String(idx);
+                    opt.textContent = (item.level > 1 ? "L" + item.level + " " : "") + item.name + (item.resourceCost ? " [" + item.resourceCost + "]" : "");
+                    grpPool.appendChild(opt);
+                });
+                catSelect.appendChild(grpPool);
+            });
+
+            catSelect.addEventListener("change", function () {
+                if (catSelect.value === "") return;
+                var chosen = catalogCandidates[parseInt(catSelect.value, 10)];
+                if (chosen) {
+                    char.classFeatures.push(Object.assign({ collapsed: false }, chosen));
+                    var newMeta = saveCharacter(char);
+                    renderCharacterSheetInto(char, container, newMeta);
+                }
+            });
+            addBar.appendChild(catSelect);
+        }
+        subsec.appendChild(addBar);
+
+        if (features.length === 0) {
+            var emptyHint = document.createElement("p");
+            emptyHint.className = "muted-hint";
+            emptyHint.textContent = detectedCls
+                ? "No tracked features yet. Click \"\u2728 Sync " + detectedCls + "\" above to populate your class & specialization features from 5e.tools."
+                : "No tracked features yet. Add from the 5e.tools catalog or create a custom feature.";
+            subsec.appendChild(emptyHint);
+            parentBody.appendChild(subsec);
+            return;
+        }
+
+        var featListEl = document.createElement("div");
+        featListEl.className = "class-features-list";
+
+        features.forEach(function (feat, fIdx) {
+            if (curFilter === "active" && !isActiveFeat(feat)) return;
+            if (curFilter === "spells" && feat.category !== "feature_spell") return;
+            if (curFilter === "passive" && isActiveFeat(feat)) return;
+
+            var hasCost = (feat.costAmount && feat.costAmount > 0) || feat.category === "feature_spell";
+            var isEditing = !!(editingFeatures[char.id] && editingFeatures[char.id][fIdx]);
+            var isExpanded = !feat.collapsed || isEditing;
+
+            var card = document.createElement("div");
+            card.className = "class-feature-card" + (hasCost ? " has-cost" : "");
+
+            var header = document.createElement("div");
+            header.className = "class-feature-header";
+
+            var toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "feature-toggle-btn";
+            var chev = document.createElement("span");
+            chev.className = "chevron";
+            chev.textContent = isExpanded ? "\u25be" : "\u25b8";
+            toggleBtn.appendChild(chev);
+            var titleSpan = document.createElement("span");
+            titleSpan.textContent = feat.name || "(Unnamed Feature)";
+            toggleBtn.appendChild(titleSpan);
+            toggleBtn.addEventListener("click", function () {
+                char.classFeatures[fIdx].collapsed = !char.classFeatures[fIdx].collapsed;
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            header.appendChild(toggleBtn);
+
+            var badges = document.createElement("div");
+            badges.className = "feature-badges";
+
+            if (feat.category === "feature_spell") {
+                var spBadge = document.createElement("span");
+                spBadge.className = "feature-badge badge-spell";
+                spBadge.textContent = "Feature Spell";
+                badges.appendChild(spBadge);
+            }
+            if (feat.source) {
+                var srcBadge = document.createElement("span");
+                srcBadge.className = "feature-badge";
+                srcBadge.textContent = feat.source;
+                badges.appendChild(srcBadge);
+            }
+            if (feat.actionType) {
+                var actBadge = document.createElement("span");
+                actBadge.className = "feature-badge" + (feat.actionType !== "Passive" ? " badge-action" : "");
+                actBadge.textContent = feat.actionType;
+                badges.appendChild(actBadge);
+            }
+            if (feat.range || feat.duration) {
+                var rdBadge = document.createElement("span");
+                rdBadge.className = "feature-badge";
+                rdBadge.textContent = [feat.range, feat.duration].filter(Boolean).join(" \u00b7 ");
+                badges.appendChild(rdBadge);
+            }
+            if (feat.resourceCost && (!feat.costAmount || feat.costAmount <= 0)) {
+                var costInfoBadge = document.createElement("span");
+                costInfoBadge.className = "feature-badge";
+                costInfoBadge.textContent = feat.resourceCost;
+                badges.appendChild(costInfoBadge);
+            }
+            header.appendChild(badges);
+
+            // One-click Spend Resource button(s) when costAmount > 0
+            if (feat.costAmount && feat.costAmount > 0) {
+                var resIdx = findLinkedResourceIndex(char, feat.resourceName);
+                var linkedRes = resIdx >= 0 ? char.classResources[resIdx] : null;
+                var curPool = linkedRes ? parseInt(linkedRes.current, 10) : NaN;
+                var unit = shortResourceUnit(linkedRes ? linkedRes.name : feat.resourceName, feat.resourceCost);
+
+                var spendGroup = document.createElement("div");
+                spendGroup.className = "feature-spend-group";
+
+                var minCost = feat.costAmount;
+                var maxCost = (feat.costMax && feat.costMax > minCost && feat.costMax - minCost <= 4) ? feat.costMax : minCost;
+
+                for (var cAmt = minCost; cAmt <= maxCost; cAmt++) {
+                    (function (amt) {
+                        var sBtn = document.createElement("button");
+                        sBtn.type = "button";
+                        sBtn.className = "btn-spend-resource";
+                        sBtn.textContent = (amt === minCost ? "Spend " : "") + amt + " " + unit;
+                        if (linkedRes && !isNaN(curPool) && curPool < amt) {
+                            sBtn.disabled = true;
+                            sBtn.title = "Insufficient " + (linkedRes.name || unit) + " (" + curPool + " left)";
+                        } else {
+                            sBtn.title = "Deduct " + amt + " from " + (linkedRes ? linkedRes.name : (feat.resourceName || "resource"));
+                        }
+                        sBtn.addEventListener("click", function () {
+                            if (resIdx < 0) {
+                                if (typeof Share !== "undefined" && Share.showToast) {
+                                    Share.showToast("Add a \"" + (feat.resourceName || "Ki Points") + "\" resource tracker first");
+                                }
+                                return;
+                            }
+                            spendClassResource(char, container, resIdx, amt, feat.name);
+                        });
+                        spendGroup.appendChild(sBtn);
+                    })(cAmt);
+                }
+                header.appendChild(spendGroup);
+            }
+
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn btn-small";
+            editBtn.textContent = isEditing ? "Done" : "Edit";
+            editBtn.addEventListener("click", function () {
+                if (!editingFeatures[char.id]) editingFeatures[char.id] = {};
+                editingFeatures[char.id][fIdx] = !isEditing;
+                if (editingFeatures[char.id][fIdx]) {
+                    char.classFeatures[fIdx].collapsed = false;
+                }
+                renderCharacterSheetInto(char, container, meta);
+            });
+            header.appendChild(editBtn);
+
+            var delFeatBtn = document.createElement("button");
+            delFeatBtn.type = "button";
+            delFeatBtn.className = "btn btn-danger btn-small";
+            delFeatBtn.textContent = "\u00d7";
+            delFeatBtn.title = "Remove feature";
+            delFeatBtn.addEventListener("click", function () {
+                char.classFeatures.splice(fIdx, 1);
+                if (editingFeatures[char.id]) delete editingFeatures[char.id][fIdx];
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            header.appendChild(delFeatBtn);
+
+            card.appendChild(header);
+
+            if (isExpanded) {
+                var bodyEl = document.createElement("div");
+                bodyEl.className = "class-feature-body";
+
+                if (isEditing) {
+                    var editGrid = document.createElement("div");
+                    editGrid.className = "feature-edit-grid";
+
+                    editGrid.appendChild(createFieldGroup("Feature Name", feat.name || "", "e.g. Shadow Arts: Darkness", function (v) {
+                        char.classFeatures[fIdx].name = v;
+                        saveCharacter(char);
+                    }));
+                    editGrid.appendChild(createFieldGroup("Source", feat.source || "", "e.g. Way of Shadow 3", function (v) {
+                        char.classFeatures[fIdx].source = v;
+                        saveCharacter(char);
+                    }));
+                    editGrid.appendChild(createFieldGroup("Action Type", feat.actionType || "", "Action / Bonus Action / Passive", function (v) {
+                        char.classFeatures[fIdx].actionType = v;
+                        saveCharacter(char);
+                    }));
+                    editGrid.appendChild(createFieldGroup("Linked Resource Pool", feat.resourceName || "", "e.g. Ki Points", function (v) {
+                        char.classFeatures[fIdx].resourceName = v;
+                        saveCharacter(char);
+                    }));
+                    editGrid.appendChild(createFieldGroup("Cost Label", feat.resourceCost || "", "e.g. 2 Ki", function (v) {
+                        char.classFeatures[fIdx].resourceCost = v;
+                        saveCharacter(char);
+                    }));
+                    editGrid.appendChild(createFieldGroup("Cost Amount", feat.costAmount || 0, "0", function (v) {
+                        var n = parseInt(v, 10);
+                        char.classFeatures[fIdx].costAmount = isNaN(n) ? 0 : n;
+                        saveCharacter(char);
+                    }, { type: "number", min: 0, max: 20 }));
+                    editGrid.appendChild(createFieldGroup("Max Cost (if variable)", feat.costMax || 0, "0", function (v) {
+                        var n = parseInt(v, 10);
+                        char.classFeatures[fIdx].costMax = isNaN(n) ? 0 : n;
+                        saveCharacter(char);
+                    }, { type: "number", min: 0, max: 20 }));
+                    editGrid.appendChild(createFieldGroup("Range", feat.range || "", "e.g. 60 feet / Self", function (v) {
+                        char.classFeatures[fIdx].range = v;
+                        saveCharacter(char);
+                    }));
+                    editGrid.appendChild(createFieldGroup("Duration", feat.duration || "", "e.g. Conc, up to 10 min", function (v) {
+                        char.classFeatures[fIdx].duration = v;
+                        saveCharacter(char);
+                    }));
+                    bodyEl.appendChild(editGrid);
+
+                    var descWrap = document.createElement("div");
+                    descWrap.className = "field-group";
+                    var descLbl = document.createElement("label");
+                    descLbl.textContent = "Rules / Mechanics Description";
+                    var descTa = document.createElement("textarea");
+                    descTa.className = "medium-textarea";
+                    descTa.value = feat.description || "";
+                    descTa.addEventListener("input", function () {
+                        char.classFeatures[fIdx].description = descTa.value;
+                        saveCharacter(char);
+                    });
+                    descWrap.appendChild(descLbl);
+                    descWrap.appendChild(descTa);
+                    bodyEl.appendChild(descWrap);
+                } else {
+                    if (feat.range || feat.duration || feat.resourceCost) {
+                        var metaLine = document.createElement("div");
+                        metaLine.className = "feature-meta-line";
+                        if (feat.actionType) metaLine.innerHTML += "<span><strong>Action:</strong> " + feat.actionType + "</span>";
+                        if (feat.resourceCost) metaLine.innerHTML += "<span><strong>Cost:</strong> " + feat.resourceCost + "</span>";
+                        if (feat.range) metaLine.innerHTML += "<span><strong>Range:</strong> " + feat.range + "</span>";
+                        if (feat.duration) metaLine.innerHTML += "<span><strong>Duration:</strong> " + feat.duration + "</span>";
+                        bodyEl.appendChild(metaLine);
+                    }
+                    var descDiv = document.createElement("div");
+                    descDiv.className = "feature-description-text";
+                    descDiv.textContent = feat.description || "No description provided. Click \"Edit\" to add mechanics notes.";
+                    bodyEl.appendChild(descDiv);
+                }
+
+                card.appendChild(bodyEl);
+            }
+
+            featListEl.appendChild(card);
+        });
+
+        subsec.appendChild(featListEl);
+        parentBody.appendChild(subsec);
     }
 
     function renderSpellcastingSection(char, container, meta) {
@@ -911,6 +1817,25 @@ var CharacterUI = (function () {
             summaryParts.join(" \u00b7 ") || "Caster",
             !!(meta.usage && meta.usage["spellcasting"]),
             function (body) {
+                var computed = (meta && meta.computed) || {};
+                if (computed.detectedClass === "Monk" || computed.detectedClass === "Barbarian") {
+                    var migrateBanner = document.createElement("div");
+                    migrateBanner.className = "noncaster-spell-banner";
+                    var bannerText = document.createElement("span");
+                    bannerText.textContent = computed.detectedClass + (computed.detectedSubclass ? " (" + computed.detectedSubclass + ")" : "") + " detected: Are these spells actually Ki / specialization class features?";
+                    migrateBanner.appendChild(bannerText);
+
+                    var migrateBtn = document.createElement("button");
+                    migrateBtn.type = "button";
+                    migrateBtn.className = "btn btn-primary btn-small";
+                    migrateBtn.textContent = "\u21c4 Move Spells to Class Features & Close Spellbook";
+                    migrateBtn.addEventListener("click", function () {
+                        runNormalizeClassFeatures(char, container);
+                    });
+                    migrateBanner.appendChild(migrateBtn);
+                    body.appendChild(migrateBanner);
+                }
+
                 var statsBar = document.createElement("div");
                 statsBar.className = "spellcasting-stats-bar";
 
@@ -1029,6 +1954,15 @@ var CharacterUI = (function () {
                                 saveCharacter(char);
                             });
 
+                            var toFeatBtn = document.createElement("button");
+                            toFeatBtn.type = "button";
+                            toFeatBtn.className = "btn btn-small";
+                            toFeatBtn.textContent = "\u2192 Feature";
+                            toFeatBtn.title = "Move this spell to Class Features (attaching 5e.tools spell details)";
+                            toFeatBtn.addEventListener("click", function () {
+                                convertSingleSpellToClassFeature(char, container, lvlIdx, sIdx);
+                            });
+
                             var sDel = document.createElement("button");
                             sDel.type = "button";
                             sDel.className = "btn btn-danger btn-small";
@@ -1040,6 +1974,7 @@ var CharacterUI = (function () {
                             });
 
                             sRow.appendChild(sInput);
+                            sRow.appendChild(toFeatBtn);
                             sRow.appendChild(sDel);
                             spellList.appendChild(sRow);
                         });

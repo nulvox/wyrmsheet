@@ -80,7 +80,35 @@ type ClassResource struct {
 	Current  string `json:"current,omitempty"`
 	Max      string `json:"max,omitempty"`
 	Recharge string `json:"recharge,omitempty"`
+	Die      string `json:"die,omitempty"`
+	SaveDC   string `json:"saveDC,omitempty"`
 	Notes    string `json:"notes,omitempty"`
+}
+
+// ClassFeature represents a tracked class/subclass feature, ki technique, maneuver,
+// invocation, metamagic option, feat, or feature-granted spell (e.g. Way of Shadow's Shadow Arts).
+type ClassFeature struct {
+	Name         string `json:"name"`
+	Source       string `json:"source,omitempty"`
+	Level        int    `json:"level,omitempty"`
+	Category     string `json:"category,omitempty"`     // "class", "subclass", "feature_spell", "optional", "feat", "racial", "background"
+	ActionType   string `json:"actionType,omitempty"`   // "Action", "Bonus Action", "Reaction", "On Hit / Trigger", "Special", "Passive"
+	ResourceName string `json:"resourceName,omitempty"` // Linked ClassResource name (e.g. "Ki Points")
+	ResourceCost string `json:"resourceCost,omitempty"` // e.g. "1 Ki", "2 Ki", "1–3 Ki", "0 Ki (Cantrip)"
+	CostAmount   int    `json:"costAmount,omitempty"`   // Default numeric cost deducted on Spend
+	CostMax      int    `json:"costMax,omitempty"`      // Optional max cost for variable-cost features (e.g. 3 for Focused Aim)
+	Range        string `json:"range,omitempty"`
+	Duration     string `json:"duration,omitempty"`
+	Description  string `json:"description,omitempty"`
+	Collapsed    bool   `json:"collapsed,omitempty"`
+}
+
+// ClassMetric represents a computed class-specific scaling value (e.g. Martial Arts die, Ki Save DC, Sneak Attack).
+type ClassMetric struct {
+	Key    string `json:"key"`
+	Label  string `json:"label"`
+	Value  string `json:"value"`
+	Detail string `json:"detail,omitempty"`
 }
 
 // SpellLevel holds slots and known/prepared spells for a single spell level (0-9).
@@ -156,6 +184,7 @@ type Character struct {
 	// Core identity
 	Name       string `json:"name"`
 	Class      string `json:"class"`
+	Subclass   string `json:"subclass,omitempty"`
 	Level      int    `json:"level"`
 	Race       string `json:"race"`
 	Background string `json:"background"`
@@ -168,17 +197,17 @@ type Character struct {
 	ExperiencePoints string `json:"experiencePoints,omitempty"`
 
 	// Combat & vitals
-	ArmorClass       string     `json:"armorClass"`
-	Initiative       string     `json:"initiative"`
-	Speed            string     `json:"speed"`
-	HP               string     `json:"hp"`
-	MaxHP            string     `json:"maxHp"`
-	TempHP           string     `json:"tempHp"`
-	HitDice          string     `json:"hitDice"`
-	ProficiencyBonus int        `json:"proficiencyBonus"`
-	PassivePerception string    `json:"passivePerception"`
-	AttackBonus      string     `json:"attackBonus,omitempty"`
-	DeathSaves       DeathSaves `json:"deathSaves"`
+	ArmorClass        string     `json:"armorClass"`
+	Initiative        string     `json:"initiative"`
+	Speed             string     `json:"speed"`
+	HP                string     `json:"hp"`
+	MaxHP             string     `json:"maxHp"`
+	TempHP            string     `json:"tempHp"`
+	HitDice           string     `json:"hitDice"`
+	ProficiencyBonus  int        `json:"proficiencyBonus"`
+	PassivePerception string     `json:"passivePerception"`
+	AttackBonus       string     `json:"attackBonus,omitempty"`
+	DeathSaves        DeathSaves `json:"deathSaves"`
 
 	// Core stats
 	Abilities []AbilityScore `json:"abilities"`
@@ -196,6 +225,7 @@ type Character struct {
 
 	// Class-specific & conditional sections (hidden unless used and expanded)
 	ClassResources     []ClassResource `json:"classResources"`
+	ClassFeatures      []ClassFeature  `json:"classFeatures,omitempty"`
 	Spellcasting       Spellcasting    `json:"spellcasting"`
 	Personality        Personality     `json:"personality"`
 	SpellbookNotes     string          `json:"spellbookNotes,omitempty"`
@@ -226,6 +256,7 @@ func NewCharacter() *Character {
 		Proficiencies:    []string{},
 		Languages:        []string{"Common"},
 		ClassResources:   []ClassResource{},
+		ClassFeatures:    []ClassFeature{},
 		Spellcasting: Spellcasting{
 			IsCaster: false,
 			Levels:   DefaultSpellLevels(),
@@ -345,7 +376,7 @@ func (c *Character) OptionalSectionUsage() map[string]bool {
 		"deity":               strings.TrimSpace(c.Deity) != "",
 		"experience_points":   strings.TrimSpace(c.ExperiencePoints) != "",
 		"death_saves":         c.DeathSaves.IsUsed(),
-		"class_resources":     len(c.ClassResources) > 0,
+		"class_resources":     len(c.ClassResources) > 0 || len(c.ClassFeatures) > 0,
 		"spellcasting":        c.Spellcasting.IsUsed(),
 		"personality":         c.Personality.IsUsed(),
 		"spellbook_notes":     strings.TrimSpace(c.SpellbookNotes) != "",
@@ -376,13 +407,18 @@ func (c *Character) SyncExpandedSections() {
 
 // DerivedStats holds computed 5e modifiers and totals for UI rendering.
 type DerivedStats struct {
-	AbilityMods       map[string]string `json:"abilityMods"`
-	SaveMods          map[string]string `json:"saveMods"`
-	SkillMods         map[string]string `json:"skillMods"`
-	ProficiencyBonus  int               `json:"proficiencyBonus"`
-	PassivePerception int               `json:"passivePerception"`
-	TotalWeight       float64           `json:"totalWeight"`
-	MaxCarryWeight    int               `json:"maxCarryWeight"`
+	AbilityMods          map[string]string `json:"abilityMods"`
+	SaveMods             map[string]string `json:"saveMods"`
+	SkillMods            map[string]string `json:"skillMods"`
+	ProficiencyBonus     int               `json:"proficiencyBonus"`
+	PassivePerception    int               `json:"passivePerception"`
+	TotalWeight          float64           `json:"totalWeight"`
+	MaxCarryWeight       int               `json:"maxCarryWeight"`
+	DetectedClass        string            `json:"detectedClass,omitempty"`
+	DetectedSubclass     string            `json:"detectedSubclass,omitempty"`
+	SubclassTitle        string            `json:"subclassTitle,omitempty"`
+	ClassMetrics         []ClassMetric     `json:"classMetrics,omitempty"`
+	RecommendedResources []ClassResource   `json:"recommendedResources,omitempty"`
 }
 
 // ComputeDerived calculates all derived modifiers, passives, and encumbrance totals.
@@ -405,6 +441,7 @@ func (c *Character) ComputeDerived() DerivedStats {
 	for _, sk := range c.Skills {
 		d.SkillMods[sk.Key] = FormatSigned(c.SkillMod(sk))
 	}
+	c.ComputeClassProgression(&d)
 	return d
 }
 

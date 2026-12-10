@@ -136,12 +136,31 @@ func validateCharacterJS() js.Func {
 	})
 }
 
+func normalizeClassFeaturesJS() js.Func {
+	return js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 {
+			return errorResult(errMissingArg)
+		}
+		c, err := character.FromJSON([]byte(args[0].String()))
+		if err != nil {
+			return errorResult(err)
+		}
+		c.NormalizeNonCasterSpellsAndFeatures()
+		env, err := buildEnvelope(c, "wyrmsheet")
+		if err != nil {
+			return errorResult(err)
+		}
+		return env
+	})
+}
+
 func main() {
 	js.Global().Set("createCharacter", createCharacter())
 	js.Global().Set("updateCharacter", updateCharacter())
 	js.Global().Set("importCharacter", importCharacter())
 	js.Global().Set("exportCharacter", exportCharacter())
 	js.Global().Set("validateCharacter", validateCharacterJS())
+	js.Global().Set("normalizeClassFeatures", normalizeClassFeaturesJS())
 	js.Global().Get("console").Call("log", "Wyrmsheet WASM loaded")
 
 	select {}
