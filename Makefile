@@ -21,8 +21,9 @@ build: clean
 	@[ -d web/css ] && find web/css -name '*.css' | head -1 > /dev/null 2>&1 && cp -r web/css docs/ || true
 	@[ -d web/js ] && find web/js -name '*.js' | head -1 > /dev/null 2>&1 && cp -r web/js docs/ || true
 
-test:
-	@go test ./internal/...
+test: build
+	@go test -race -count=1 ./internal/...
+	@python3 scripts/verify_site.py
 
 lint:
 	@if command -v golangci-lint >/dev/null 2>&1; then \
