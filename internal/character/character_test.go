@@ -698,3 +698,111 @@ func TestFourSavedCharactersRacialTraitsAndFeats(t *testing.T) {
 		}
 	}
 }
+
+func TestExtraInventoryEncumbrance(t *testing.T) {
+	c := NewCharacter()
+	if len(c.Inventories) != 0 {
+		t.Fatalf("expected 0 inventories on new character, got %d", len(c.Inventories))
+	}
+	if c.TotalEquipmentWeight() != 0 {
+		t.Fatalf("expected 0 weight, got %v", c.TotalEquipmentWeight())
+	}
+
+	// 0 -> 1 inventory that counts toward encumbrance.
+	c.Inventories = append(c.Inventories, ExtraInventory{
+		Title:                   "Backpack",
+		CountsTowardEncumbrance: true,
+		Items: []EquipmentItem{
+			{Name: "Rope", Weight: "5"},
+			{Name: "Torch", Weight: "1"},
+		},
+	})
+	if got := c.TotalEquipmentWeight(); got != 6 {
+		t.Errorf("TotalEquipmentWeight with encumbering backpack = %v, want 6", got)
+	}
+	if got := c.Inventories[0].InventoryTotalWeight(); got != 6 {
+		t.Errorf("InventoryTotalWeight = %v, want 6", got)
+	}
+	d := c.ComputeDerived()
+	if len(d.InventoryWeights) != 1 || d.InventoryWeights[0] != 6 {
+		t.Errorf("derived InventoryWeights = %v, want [6]", d.InventoryWeights)
+	}
+
+	// Toggle encumbrance off: the inventory's weight must drop out of the total.
+	c.Inventories[0].CountsTowardEncumbrance = false
+	if got := c.TotalEquipmentWeight(); got != 0 {
+		t.Errorf("TotalEquipmentWeight with non-encumbering backpack = %v, want 0", got)
+	}
+	d = c.ComputeDerived()
+	if len(d.InventoryWeights) != 1 || d.InventoryWeights[0] != 6 {
+		t.Errorf("derived InventoryWeights should still report raw weight, got %v", d.InventoryWeights)
+	}
+
+	// Toggle back on, add a second inventory (cart) that does not encumber,
+	// and confirm only the backpack contributes.
+	c.Inventories[0].CountsTowardEncumbrance = true
+	c.Inventories = append(c.Inventories, ExtraInventory{
+		Title:                   "Cart",
+		CountsTowardEncumbrance: false,
+		Currency:                Currency{GP: "25"},
+		Items:                   []EquipmentItem{{Name: " Chest of coins", Weight: "10"}},
+	})
+	if got := c.TotalEquipmentWeight(); got != 6 {
+		t.Errorf("TotalEquipmentWeight with cart excluded = %v, want 6", got)
+	}
+
+	// 1 -> 0 -> 1 boundary: removing all inventories clears derived weights.
+	c.Inventories = c.Inventories[:0]
+	if got := c.TotalEquipmentWeight(); got != 0 {
+		t.Errorf("TotalEquipmentWeight after clearing inventories = %v, want 0", got)
+	}
+	d = c.ComputeDerived()
+	if len(d.InventoryWeights) != 0 {
+		t.Errorf("derived InventoryWeights after clearing = %v, want empty", d.InventoryWeights)
+	}
+	c.Inventories = append(c.Inventories, ExtraInventory{Title: "Sack", CountsTowardEncumbrance: true})
+	if got := c.Inventories[0].InventoryTotalWeight(); got != 0 {
+		t.Errorf("empty inventory weight = %v, want 0", got)
+	}
+
+	// JSON round-trip preserves inventories, flags, currency, and items.
+	c.Inventories = append(c.Inventories, ExtraInventory{
+		Title:                   "Cart",
+		CountsTowardEncumbrance: false,
+		Currency:                Currency{GP: "25"},
+		Items:                   []EquipmentItem{{Name: "Chest of coins", Weight: "10"}},
+	})
+	data, err := c.ToJSON()
+	if err != nil {
+		t.Fatalf("ToJSON failed: %v", err)
+	}
+	c2, err := FromJSON(data)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+	if len(c2.Inventories) != 2 {
+		t.Fatalf("round-tripped inventories = %d, want 2", len(c2.Inventories))
+	}
+	if c2.Inventories[0].Title != "Sack" || !c2.Inventories[0].CountsTowardEncumbrance {
+		t.Errorf("round-tripped inventory 0 = %+v", c2.Inventories[0])
+	}
+	if c2.Inventories[1].Title != "Cart" || c2.Inventories[1].CountsTowardEncumbrance {
+		t.Errorf("round-tripped inventory 1 = %+v", c2.Inventories[1])
+	}
+	if c2.Inventories[1].Currency.GP != "25" {
+		t.Errorf("round-tripped cart currency GP = %q, want 25", c2.Inventories[1].Currency.GP)
+	}
+	if got := c2.TotalEquipmentWeight(); got != 0 {
+		t.Errorf("round-tripped TotalEquipmentWeight = %v, want 0 (cart excluded)", got)
+	}
+
+	// Legacy character JSON without an inventories key must load cleanly.
+	legacy := []byte(`{"version":"1.0","id":"x","name":"Legacy","level":1}`)
+	c3, err := FromJSON(legacy)
+	if err != nil {
+		t.Fatalf("FromJSON legacy failed: %v", err)
+	}
+	if c3.Inventories == nil {
+		t.Error("expected non-nil empty inventories after legacy import")
+	}
+}

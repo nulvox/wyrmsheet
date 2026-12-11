@@ -137,6 +137,11 @@ var CharacterUI = (function () {
             weightBadge.textContent = meta.computed.totalWeight + " / " + meta.computed.maxCarryWeight + " lbs";
         }
 
+        (meta.computed.inventoryWeights || []).forEach(function (w, i) {
+            var el = root.querySelector('[data-inv-weight="' + i + '"]');
+            if (el) el.textContent = w + " lbs";
+        });
+
         Object.keys(meta.computed.abilityMods || {}).forEach(function (k) {
             var el = root.querySelector('[data-ability-mod="' + k + '"]');
             if (el) el.textContent = meta.computed.abilityMods[k];
@@ -2807,7 +2812,6 @@ var CharacterUI = (function () {
     function renderFeaturesAndEquipment(char, container, meta) {
         var grid = document.createElement("div");
         grid.className = "core-columns";
-
         // Left: Features & Traits + Proficiencies & Languages
         var featSection = document.createElement("section");
         featSection.className = "sheet-section features-section";
@@ -2900,82 +2904,229 @@ var CharacterUI = (function () {
         equipSection.appendChild(eqHeader);
 
         // Currency bar
-        var currencyBar = document.createElement("div");
-        currencyBar.className = "currency-grid";
-        [
-            { key: "cp", label: "CP" },
-            { key: "sp", label: "SP" },
-            { key: "ep", label: "EP" },
-            { key: "gp", label: "GP" },
-            { key: "pp", label: "PP" }
-        ].forEach(function (coin) {
-            currencyBar.appendChild(createFieldGroup(coin.label, char.currency[coin.key], "0", function (v) {
-                char.currency[coin.key] = v;
-                saveCharacter(char);
+        equipSection.appendChild(buildCurrencyBar(char, function () {
+            char.currency = char.currency || {};
+            return char.currency;
+        }));
+
+        if (char.equipment && char.equipment.length > 0) {
+            equipSection.appendChild(buildEquipmentListTable(char, function () {
+                char.equipment = char.equipment || [];
+                return char.equipment;
+            }, function () {
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
             }));
-        });
-        equipSection.appendChild(currencyBar);
-
-        if (char.equipment.length > 0) {
-            var eqTable = document.createElement("div");
-            eqTable.className = "tabular-list";
-            var eqTh = document.createElement("div");
-            eqTh.className = "equip-row equip-header";
-            eqTh.innerHTML = "<span>Item</span><span>Location / Notes</span><span>Wt (lb)</span><span></span>";
-            eqTable.appendChild(eqTh);
-
-            char.equipment.forEach(function (item, idx) {
-                var row = document.createElement("div");
-                row.className = "equip-row";
-
-                var nIn = document.createElement("input");
-                nIn.type = "text";
-                nIn.value = item.name || "";
-                nIn.placeholder = "Item name";
-                nIn.addEventListener("input", function () {
-                    char.equipment[idx].name = nIn.value;
-                    saveCharacter(char);
-                });
-
-                var lIn = document.createElement("input");
-                lIn.type = "text";
-                lIn.value = item.location || "";
-                lIn.placeholder = "Worn / Belt / Bag";
-                lIn.addEventListener("input", function () {
-                    char.equipment[idx].location = lIn.value;
-                    saveCharacter(char);
-                });
-
-                var wIn = document.createElement("input");
-                wIn.type = "text";
-                wIn.value = item.weight || "";
-                wIn.placeholder = "0";
-                wIn.addEventListener("input", function () {
-                    char.equipment[idx].weight = wIn.value;
-                    saveCharacter(char);
-                });
-
-                var delBtn = document.createElement("button");
-                delBtn.type = "button";
-                delBtn.className = "btn btn-danger btn-small";
-                delBtn.textContent = "\u00d7";
-                delBtn.addEventListener("click", function () {
-                    char.equipment.splice(idx, 1);
-                    var newMeta = saveCharacter(char);
-                    renderCharacterSheetInto(char, container, newMeta);
-                });
-
-                row.appendChild(nIn);
-                row.appendChild(lIn);
-                row.appendChild(wIn);
-                row.appendChild(delBtn);
-                eqTable.appendChild(row);
-            });
-            equipSection.appendChild(eqTable);
         }
 
         grid.appendChild(equipSection);
         container.appendChild(grid);
+
+        renderExtraInventories(char, container, meta);
+    }
+
+    var COIN_TYPES = [
+        { key: "cp", label: "CP" },
+        { key: "sp", label: "SP" },
+        { key: "ep", label: "EP" },
+        { key: "gp", label: "GP" },
+        { key: "pp", label: "PP" }
+    ];
+
+    function buildCurrencyBar(char, getHolder) {
+        var bar = document.createElement("div");
+        bar.className = "currency-grid";
+        COIN_TYPES.forEach(function (coin) {
+            bar.appendChild(createFieldGroup(coin.label, getHolder()[coin.key], "0", function (v) {
+                getHolder()[coin.key] = v;
+                saveCharacter(char);
+            }));
+        });
+        return bar;
+    }
+
+    // IMPORTANT: all mutation handlers below access character data through index-based
+    // lookups (e.g. char.inventories[invIdx]) rather than captured object references.
+    // saveCharacter() replaces the entire character object graph on every save
+    // (Object.assign(char, JSON.parse(updated))), which orphans any captured references.
+    function buildEquipmentListTable(char, getItems, onStructureChange) {
+        var table = document.createElement("div");
+        table.className = "tabular-list";
+        var th = document.createElement("div");
+        th.className = "equip-row equip-header";
+        th.innerHTML = "<span>Item</span><span>Location / Notes</span><span>Wt (lb)</span><span></span>";
+        table.appendChild(th);
+
+        getItems().forEach(function (item, idx) {
+            var row = document.createElement("div");
+            row.className = "equip-row";
+
+            var nIn = document.createElement("input");
+            nIn.type = "text";
+            nIn.value = item.name || "";
+            nIn.placeholder = "Item name";
+            nIn.addEventListener("input", function () {
+                getItems()[idx].name = nIn.value;
+                saveCharacter(char);
+            });
+
+            var lIn = document.createElement("input");
+            lIn.type = "text";
+            lIn.value = item.location || "";
+            lIn.placeholder = "Worn / Belt / Bag";
+            lIn.addEventListener("input", function () {
+                getItems()[idx].location = lIn.value;
+                saveCharacter(char);
+            });
+
+            var wIn = document.createElement("input");
+            wIn.type = "text";
+            wIn.value = item.weight || "";
+            wIn.placeholder = "0";
+            wIn.addEventListener("input", function () {
+                getItems()[idx].weight = wIn.value;
+                saveCharacter(char);
+            });
+
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger btn-small";
+            delBtn.textContent = "\u00d7";
+            delBtn.addEventListener("click", function () {
+                getItems().splice(idx, 1);
+                onStructureChange();
+            });
+
+            row.appendChild(nIn);
+            row.appendChild(lIn);
+            row.appendChild(wIn);
+            row.appendChild(delBtn);
+            table.appendChild(row);
+        });
+        return table;
+    }
+
+    // Renders the "Additional Inventories" section: an arbitrary number of extra
+    // containers (backpacks, carts, chests), each with a title, an encumbrance
+    // toggle, its own currency, and its own item list.
+    function renderExtraInventories(char, container, meta) {
+        char.inventories = char.inventories || [];
+
+        var section = document.createElement("section");
+        section.className = "sheet-section inventories-section";
+
+        var header = document.createElement("div");
+        header.className = "section-title-row";
+        var h2 = document.createElement("h2");
+        h2.textContent = "Additional Inventories";
+        header.appendChild(h2);
+
+        var addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn btn-small";
+        addBtn.textContent = "+ Add Inventory";
+        addBtn.addEventListener("click", function () {
+            char.inventories.push({ title: "", countsTowardEncumbrance: true, items: [] });
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        });
+        header.appendChild(addBtn);
+        section.appendChild(header);
+
+        char.inventories.forEach(function (inv, invIdx) {
+            section.appendChild(buildExtraInventoryBlock(char, invIdx, container, meta));
+        });
+
+        container.appendChild(section);
+    }
+
+    // Returns the extra inventory at idx, ensuring its items/currency sub-objects exist.
+    function getInventory(char, idx) {
+        char.inventories = char.inventories || [];
+        var inv = char.inventories[idx];
+        if (!inv.items) inv.items = [];
+        if (!inv.currency) inv.currency = {};
+        return inv;
+    }
+
+    function buildExtraInventoryBlock(char, invIdx, container, meta) {
+        var inv = getInventory(char, invIdx);
+
+        var wrap = document.createElement("div");
+        wrap.className = "extra-inventory";
+
+        var head = document.createElement("div");
+        head.className = "extra-inventory-header";
+
+        var titleIn = document.createElement("input");
+        titleIn.type = "text";
+        titleIn.className = "extra-inventory-title";
+        titleIn.value = inv.title || "";
+        titleIn.placeholder = "Backpack, Cart, Chest\u2026";
+        titleIn.addEventListener("input", function () {
+            getInventory(char, invIdx).title = titleIn.value;
+            saveCharacter(char);
+        });
+        head.appendChild(titleIn);
+
+        var addInvItemBtn = document.createElement("button");
+        addInvItemBtn.type = "button";
+        addInvItemBtn.className = "btn btn-small";
+        addInvItemBtn.textContent = "+ Add Item";
+        addInvItemBtn.addEventListener("click", function () {
+            getInventory(char, invIdx).items.push({ name: "", location: "", weight: "" });
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        });
+        head.appendChild(addInvItemBtn);
+
+        var encWrap = document.createElement("label");
+        encWrap.className = "encumber-toggle";
+        encWrap.title = "When checked, this inventory's item weights count toward the encumbrance total (e.g. a backpack does; a cart being pulled does not).";
+        var encCb = document.createElement("input");
+        encCb.type = "checkbox";
+        encCb.checked = !!inv.countsTowardEncumbrance;
+        encCb.addEventListener("change", function () {
+            getInventory(char, invIdx).countsTowardEncumbrance = encCb.checked;
+            saveCharacter(char);
+        });
+        encWrap.appendChild(encCb);
+        var encSpan = document.createElement("span");
+        encSpan.textContent = "Counts toward encumbrance";
+        encWrap.appendChild(encSpan);
+        head.appendChild(encWrap);
+
+        var wBadge = document.createElement("span");
+        wBadge.className = "section-summary-badge";
+        wBadge.setAttribute("data-inv-weight", String(invIdx));
+        var initialWeight = meta && meta.computed && meta.computed.inventoryWeights
+            ? meta.computed.inventoryWeights[invIdx] : 0;
+        wBadge.textContent = (initialWeight || 0) + " lbs";
+        head.appendChild(wBadge);
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-small";
+        delBtn.textContent = "\u00d7";
+        delBtn.title = "Remove this inventory";
+        delBtn.addEventListener("click", function () {
+            char.inventories.splice(invIdx, 1);
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        });
+        head.appendChild(delBtn);
+
+        wrap.appendChild(head);
+        wrap.appendChild(buildCurrencyBar(char, function () {
+            return getInventory(char, invIdx).currency;
+        }));
+        wrap.appendChild(buildEquipmentListTable(char, function () {
+            return getInventory(char, invIdx).items;
+        }, function () {
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        }));
+        return wrap;
     }
 
     function renderOptionalNoteSections(char, container, meta) {

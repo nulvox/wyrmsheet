@@ -690,6 +690,46 @@ select:focus {
     padding: 0 0.2rem;
 }
 
+/* Additional inventories (backpacks, carts, chests) */
+.extra-inventory {
+    border: 1px solid var(--section-border);
+    border-radius: 6px;
+    padding: 0.6rem;
+    margin-bottom: 0.75rem;
+    background: var(--card-bg);
+}
+
+.extra-inventory:last-child {
+    margin-bottom: 0;
+}
+
+.extra-inventory-header {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto auto;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.55rem;
+}
+
+.extra-inventory-title {
+    font-weight: 600;
+}
+
+.encumber-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.encumber-toggle input {
+    cursor: pointer;
+}
+
 /* Class resources, mechanics summary, interactive pips & class features */
 .class-metrics-bar {
     display: grid;
