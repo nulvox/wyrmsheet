@@ -542,3 +542,159 @@ func TestMythWeaversURLParsingAndAPIEnvelopeImport(t *testing.T) {
 		t.Error("expected error for unsupported Pathfinder Myth-Weavers template")
 	}
 }
+
+func TestFourSavedCharactersRacialTraitsAndFeats(t *testing.T) {
+	cases := []struct {
+		file             string
+		wantClass        string
+		wantSubclass     string
+		wantRace         string
+		wantBackground   string
+		wantFeats        []string
+		wantResources    []string
+		wantFeatureNames []string
+		wantIsCaster     bool
+	}{
+		{
+			file:           "../../Dima_Brokovich.wyrmsheet.json",
+			wantClass:      "Warlock",
+			wantSubclass:   "The Archfey",
+			wantRace:       "Human (Variant)",
+			wantBackground: "Entertainer",
+			wantFeats:      []string{"Eldritch Adept", "Fey Touched"},
+			wantResources:  []string{"Fey Touched: Misty Step", "Fey Touched: Hex", "Pact Magic Slots", "Fey Presence"},
+			wantFeatureNames: []string{
+				"Eldritch Adept (Devil's Sight)",
+				"Fey Touched",
+				"Fey Touched: Misty Step",
+				"Fey Touched: Hex",
+				"By Popular Demand",
+				"Fey Presence",
+				"Pact Boon: Pact of the Tome",
+				"Invocation: Book of Ancient Secrets",
+				"Invocation: Aspect of the Moon",
+				"Invocation: Far Scribe",
+			},
+			wantIsCaster: true,
+		},
+		{
+			file:           "../../Frederick.wyrmsheet.json",
+			wantClass:      "Cleric",
+			wantSubclass:   "Life Domain",
+			wantRace:       "Human (Variant)",
+			wantBackground: "Sailor",
+			wantFeats:      []string{"Heavy Armor Master", "Shield Master"},
+			wantResources:  []string{"Channel Divinity"},
+			wantFeatureNames: []string{
+				"Heavy Armor Master",
+				"Shield Master",
+				"Ship's Passage",
+				"Disciple of Life",
+				"Channel Divinity: Preserve Life",
+			},
+			wantIsCaster: true,
+		},
+		{
+			file:           "../../Kriegar.wyrmsheet.json",
+			wantClass:      "Fighter",
+			wantSubclass:   "Arcane Archer",
+			wantRace:       "Elf (Eladrin)",
+			wantBackground: "Urchin",
+			wantFeats:      []string{"Magic Initiate"},
+			wantResources:  []string{"Second Wind", "Action Surge", "Arcane Shot", "Fey Step", "Magic Initiate: Grease"},
+			wantFeatureNames: []string{
+				"Fey Step (Eladrin)",
+				"Darkvision (60 ft)",
+				"Fey Ancestry",
+				"Trance",
+				"City Secrets",
+				"Magic Initiate",
+				"Fighting Style: Archery",
+				"Arcane Shot: Shadow Arrow",
+				"Arcane Shot: Grasping Arrow",
+				"Arcane Archer Lore: Prestidigitation",
+				"Magic Initiate: Sword Burst",
+				"Magic Initiate: Message",
+				"Magic Initiate: Grease",
+			},
+			wantIsCaster: false,
+		},
+		{
+			file:           "../../Ohm.wyrmsheet.json",
+			wantClass:      "Monk",
+			wantSubclass:   "Way of Shadow",
+			wantRace:       "Human (Variant)",
+			wantBackground: "Haunted One",
+			wantFeats:      []string{"Eldritch Adept"},
+			wantResources:  []string{"Ki Points"},
+			wantFeatureNames: []string{
+				"Eldritch Adept (Devil's Sight)",
+				"Heart of Darkness",
+				"Shadow Arts: Darkness",
+				"Shadow Arts: Pass without Trace",
+				"Flurry of Blows",
+				"Stunning Strike",
+				"Focused Aim",
+			},
+			wantIsCaster: false,
+		},
+	}
+
+	for _, tc := range cases {
+		raw, err := os.ReadFile(tc.file)
+		if err != nil {
+			t.Fatalf("failed to read %s: %v", tc.file, err)
+		}
+		c, err := FromJSON(raw)
+		if err != nil {
+			t.Fatalf("FromJSON(%s) failed: %v", tc.file, err)
+		}
+
+		// Idempotency check: running NormalizeNonCasterSpellsAndFeatures again should not duplicate resources or features
+		beforeRes := len(c.ClassResources)
+		beforeFeats := len(c.ClassFeatures)
+		c.NormalizeNonCasterSpellsAndFeatures()
+		if len(c.ClassResources) != beforeRes || len(c.ClassFeatures) != beforeFeats {
+			t.Errorf("%s idempotency mismatch: resources %d->%d, features %d->%d",
+				tc.file, beforeRes, len(c.ClassResources), beforeFeats, len(c.ClassFeatures))
+		}
+
+		d := c.ComputeDerived()
+		if d.DetectedClass != tc.wantClass || d.DetectedSubclass != tc.wantSubclass {
+			t.Errorf("%s class/subclass = (%q, %q), want (%q, %q)",
+				tc.file, d.DetectedClass, d.DetectedSubclass, tc.wantClass, tc.wantSubclass)
+		}
+		if d.DetectedRace != tc.wantRace {
+			t.Errorf("%s DetectedRace = %q, want %q", tc.file, d.DetectedRace, tc.wantRace)
+		}
+		if d.DetectedBackground != tc.wantBackground {
+			t.Errorf("%s DetectedBackground = %q, want %q", tc.file, d.DetectedBackground, tc.wantBackground)
+		}
+		if len(d.DetectedFeats) != len(tc.wantFeats) {
+			t.Errorf("%s DetectedFeats = %v, want %v", tc.file, d.DetectedFeats, tc.wantFeats)
+		}
+		if c.Spellcasting.IsCaster != tc.wantIsCaster {
+			t.Errorf("%s Spellcasting.IsCaster = %v, want %v", tc.file, c.Spellcasting.IsCaster, tc.wantIsCaster)
+		}
+
+		resMap := make(map[string]bool)
+		for _, r := range c.ClassResources {
+			resMap[r.Name] = true
+		}
+		for _, wr := range tc.wantResources {
+			if !resMap[wr] {
+				t.Errorf("%s missing expected resource %q in %+v", tc.file, wr, c.ClassResources)
+			}
+		}
+
+		featMap := make(map[string]bool)
+		for _, f := range c.ClassFeatures {
+			featMap[f.Name] = true
+		}
+		for _, wf := range tc.wantFeatureNames {
+			if !featMap[wf] {
+				t.Errorf("%s missing expected feature %q", tc.file, wf)
+			}
+		}
+	}
+}

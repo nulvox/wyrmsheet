@@ -16,10 +16,16 @@ var CharacterUI = (function () {
         { name: "Wild Shape", current: "2", max: "2", recharge: "Short Rest", notes: "Druid beast transformation" },
         { name: "Action Surge", current: "1", max: "1", recharge: "Short Rest", notes: "Fighter extra action" },
         { name: "Second Wind", current: "1", max: "1", recharge: "Short Rest", die: "1d10+5", notes: "Fighter Bonus Action self-heal" },
+        { name: "Arcane Shot", current: "2", max: "2", recharge: "Short Rest", die: "2d6", saveDC: "14", notes: "Arcane Archer magical arrow options" },
         { name: "Superiority Dice", current: "4", max: "4", recharge: "Short Rest", die: "1d8", notes: "Battle Master maneuvers" },
         { name: "Lay on Hands Pool", current: "25", max: "25", recharge: "Long Rest", notes: "5 × Paladin level healing pool" },
         { name: "Sorcery Points", current: "5", max: "5", recharge: "Long Rest", notes: "Font of Magic & Metamagic" },
         { name: "Pact Magic Slots", current: "2", max: "2", recharge: "Short Rest", die: "3rd level", notes: "Warlock Pact Magic slots" },
+        { name: "Fey Presence", current: "1", max: "1", recharge: "Short Rest", saveDC: "14", notes: "Archfey Warlock 10-ft cube charm/fear" },
+        { name: "Fey Step", current: "1", max: "1", recharge: "Short Rest", notes: "Eladrin Bonus Action 30-ft teleport" },
+        { name: "Fey Touched: Misty Step", current: "1", max: "1", recharge: "Long Rest", notes: "Fey Touched feat 1/LR free cast" },
+        { name: "Fey Touched: 1st-Level Spell", current: "1", max: "1", recharge: "Long Rest", notes: "Fey Touched feat 1/LR free cast" },
+        { name: "Luck Points", current: "3", max: "3", recharge: "Long Rest", notes: "Lucky feat d20 rerolls" },
         { name: "Arcane Recovery", current: "1", max: "1", recharge: "Long Rest", notes: "Wizard slot recovery on short rest" },
         { name: "Flash of Genius", current: "3", max: "3", recharge: "Long Rest", notes: "Artificer Reaction +INT mod to check/save" }
     ];
@@ -311,15 +317,39 @@ var CharacterUI = (function () {
             }
         }, { type: "number", min: 1, max: 20, className: "field-level" });
 
-        var raceField = createFieldGroup("Race / Species", char.race, "e.g. Human Variant", function (v) {
+        var raceField = createFieldGroup("Race / Species", char.race, "e.g. Human (Variant), Elf (Eladrin)", function (v) {
             char.race = v;
             saveCharacter(char);
         });
+        if (typeof ClassCatalogData !== "undefined" && ClassCatalogData.races) {
+            var raceListId = "race-datalist-" + char.id;
+            var raceDl = document.createElement("datalist");
+            raceDl.id = raceListId;
+            Object.keys(ClassCatalogData.races).sort().forEach(function (rName) {
+                var opt = document.createElement("option");
+                opt.value = rName;
+                raceDl.appendChild(opt);
+            });
+            raceField.querySelector("input").setAttribute("list", raceListId);
+            raceField.appendChild(raceDl);
+        }
 
-        var bgField = createFieldGroup("Background", char.background, "e.g. Entertainer", function (v) {
+        var bgField = createFieldGroup("Background", char.background, "e.g. Entertainer, Sailor, Urchin", function (v) {
             char.background = v;
             saveCharacter(char);
         });
+        if (typeof ClassCatalogData !== "undefined" && ClassCatalogData.backgrounds) {
+            var bgListId = "bg-datalist-" + char.id;
+            var bgDl = document.createElement("datalist");
+            bgDl.id = bgListId;
+            Object.keys(ClassCatalogData.backgrounds).sort().forEach(function (bName) {
+                var opt = document.createElement("option");
+                opt.value = bName;
+                bgDl.appendChild(opt);
+            });
+            bgField.querySelector("input").setAttribute("list", bgListId);
+            bgField.appendChild(bgDl);
+        }
 
         var alignField = createFieldGroup("Alignment", char.alignment, "e.g. NG", function (v) {
             char.alignment = v;
@@ -889,12 +919,15 @@ var CharacterUI = (function () {
         var computed = (meta && meta.computed) || {};
         var clsName = computed.detectedClass || "";
         var subName = computed.detectedSubclass || char.subclass || "";
+        var raceName = computed.detectedRace || char.race || "";
+        var bgName = computed.detectedBackground || char.background || "";
+        var detectedFeats = computed.detectedFeats || [];
         var lvl = char.level || 1;
 
         if (!char.classResources) char.classResources = [];
         if (!char.classFeatures) char.classFeatures = [];
 
-        // 1. Sync recommended resources (e.g. Ki Points = Monk level, Martial Arts die, Ki Save DC)
+        // 1. Sync recommended resources (e.g. Ki Points, Arcane Shot, Fey Step, Fey Touched, Pact Magic Slots)
         (computed.recommendedResources || []).forEach(function (rec) {
             var existingIdx = findLinkedResourceIndex(char, rec.name);
             var matched = existingIdx >= 0 && (char.classResources[existingIdx].name || "").toLowerCase() === rec.name.toLowerCase();
@@ -912,14 +945,15 @@ var CharacterUI = (function () {
             }
         });
 
+        var existingNames = {};
+        char.classFeatures.forEach(function (f) {
+            existingNames[(f.name || "").toLowerCase().trim()] = true;
+        });
+
         // 2. Sync official 5e.tools class & subclass features up to char.level
         var addedCount = 0;
         if (clsName && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes && ClassCatalogData.classes[clsName]) {
             var clsEntry = ClassCatalogData.classes[clsName];
-            var existingNames = {};
-            char.classFeatures.forEach(function (f) {
-                existingNames[(f.name || "").toLowerCase().trim()] = true;
-            });
 
             (clsEntry.features || []).forEach(function (cf) {
                 if (cf.level <= lvl && !existingNames[cf.name.toLowerCase()]) {
@@ -946,12 +980,65 @@ var CharacterUI = (function () {
             }
         }
 
+        // 3. Sync official 5e.tools racial traits for detected race/subrace
+        if (raceName && typeof ClassCatalogData !== "undefined" && ClassCatalogData.races) {
+            var raceEntry = ClassCatalogData.races[raceName];
+            if (raceEntry && raceEntry.traits) {
+                raceEntry.traits.forEach(function (rt) {
+                    var key = rt.name.toLowerCase();
+                    if (!existingNames[key]) {
+                        char.classFeatures.push(Object.assign({ collapsed: true }, rt));
+                        existingNames[key] = true;
+                        addedCount++;
+                    }
+                });
+            }
+        }
+
+        // 4. Sync official 5e.tools background feature
+        if (bgName && typeof ClassCatalogData !== "undefined" && ClassCatalogData.backgrounds) {
+            var bgEntry = ClassCatalogData.backgrounds[bgName];
+            if (bgEntry && bgEntry.features) {
+                bgEntry.features.forEach(function (bf) {
+                    var key = bf.name.toLowerCase();
+                    if (!existingNames[key]) {
+                        char.classFeatures.push(Object.assign({ collapsed: true }, bf));
+                        existingNames[key] = true;
+                        addedCount++;
+                    }
+                });
+            }
+        }
+
+        // 5. Sync official 5e.tools feats detected on the character
+        if (detectedFeats.length > 0 && typeof ClassCatalogData !== "undefined" && ClassCatalogData.feats) {
+            detectedFeats.forEach(function (ftName) {
+                var ftEntry = ClassCatalogData.feats[ftName];
+                if (ftEntry) {
+                    var key = ftEntry.name.toLowerCase();
+                    var alreadyHasVariant = Object.keys(existingNames).some(function (k) { return k === key || k.indexOf(key + " (") === 0; });
+                    if (!alreadyHasVariant) {
+                        char.classFeatures.push(Object.assign({ collapsed: true }, ftEntry));
+                        existingNames[key] = true;
+                        addedCount++;
+                    }
+                }
+            });
+        }
+
         if (!char.expandedSections) char.expandedSections = {};
         char.expandedSections["class_resources"] = true;
+        // Also run WASM normalization to extract any invocations, pact boons, Fey Touched spell notes, or misplaced fighter spells/loot
+        if (typeof normalizeClassFeatures === "function") {
+            var normRes = JSON.parse(normalizeClassFeatures(JSON.stringify(char)));
+            if (!normRes.error) {
+                Object.assign(char, JSON.parse(normRes.character));
+            }
+        }
         var newMeta = saveCharacter(char);
         renderCharacterSheetInto(char, container, newMeta);
         if (typeof Share !== "undefined" && Share.showToast) {
-            Share.showToast("Synced " + (clsName || "5e") + (subName ? " (" + subName + ")" : "") + " resources & " + addedCount + " feature(s) for Level " + lvl);
+            Share.showToast("Synced " + (clsName || "5e") + (subName ? " (" + subName + ")" : "") + ", race & feats for Level " + lvl);
         }
     }
 
@@ -1090,14 +1177,15 @@ var CharacterUI = (function () {
                     controls.appendChild(syncBtn);
                 }
 
-                var hasMigratableSpells = detectedCls === "Monk" && char.spellcasting && char.spellcasting.isCaster;
+                var hasMigratableSpells = (detectedCls === "Monk" || detectedCls === "Fighter" || detectedCls === "Barbarian") && char.spellcasting && char.spellcasting.isCaster;
                 var hasMarkdownFeatures = (char.featuresTraits || "").indexOf("\n#") !== -1 && featList.length === 0;
-                if (hasMigratableSpells || hasMarkdownFeatures) {
+                var hasUnextractedFeats = (computed.detectedFeats || []).length > 0 && !featList.some(function (f) { return f.category === "feat"; });
+                if (hasMigratableSpells || hasMarkdownFeatures || hasUnextractedFeats) {
                     var normBtn = document.createElement("button");
                     normBtn.type = "button";
                     normBtn.className = "btn btn-small";
-                    normBtn.textContent = "\u21c4 Convert Spells & Notes \u2192 Class Features";
-                    normBtn.title = "Move specialization spells (e.g. Shadow Arts) and # Feature headings into structured Class Features";
+                    normBtn.textContent = "\u21c4 Normalize Feats, Race & Spells \u2192 Features";
+                    normBtn.title = "Extract feats, racial traits, invocations, and non-caster spells into structured Features & Resources";
                     normBtn.addEventListener("click", function () {
                         runNormalizeClassFeatures(char, container);
                     });
@@ -1397,7 +1485,7 @@ var CharacterUI = (function () {
         toolbar.className = "class-features-toolbar";
 
         var h3 = document.createElement("h3");
-        h3.textContent = "Tracked Class Features, Techniques & Feature Spells";
+        h3.textContent = "Tracked Class, Subclass, Racial & Feat Features";
         toolbar.appendChild(h3);
 
         var curFilter = featureFilterState[char.id] || "all";
@@ -1405,10 +1493,11 @@ var CharacterUI = (function () {
             return (f.costAmount && f.costAmount > 0) ||
                 !!f.resourceCost ||
                 f.category === "feature_spell" ||
-                (f.actionType && f.actionType !== "Passive");
+                (f.actionType && f.actionType.indexOf("Passive") !== 0);
         };
         var activeCount = features.filter(isActiveFeat).length;
         var spellCount = features.filter(function (f) { return f.category === "feature_spell"; }).length;
+        var racialFeatCount = features.filter(function (f) { return f.category === "feat" || f.category === "racial" || f.category === "background"; }).length;
         var passiveCount = features.filter(function (f) { return !isActiveFeat(f); }).length;
 
         if (features.length > 0) {
@@ -1418,6 +1507,7 @@ var CharacterUI = (function () {
                 { id: "all", label: "All (" + features.length + ")" },
                 { id: "active", label: "Actions & Resource Techs (" + activeCount + ")" },
                 { id: "spells", label: "Feature Spells (" + spellCount + ")", hide: spellCount === 0 },
+                { id: "feats_race", label: "Feats, Racial & Background (" + racialFeatCount + ")", hide: racialFeatCount === 0 },
                 { id: "passive", label: "Passive & Traits (" + passiveCount + ")" }
             ].forEach(function (tab) {
                 if (tab.hide) return;
@@ -1527,7 +1617,8 @@ var CharacterUI = (function () {
             // Optional Feature Pools (Elemental Disciplines, Battle Master Maneuvers, Metamagic, Invocations, Infusions, Fighting Styles, etc.)
             Object.keys(ClassCatalogData.optionalPools || {}).forEach(function (poolCode) {
                 var pool = ClassCatalogData.optionalPools[poolCode];
-                if (detectedCls && pool.className && pool.className !== detectedCls) return;
+                var hasEldritchAdept = (computed.detectedFeats || []).indexOf("Eldritch Adept") !== -1;
+                if (detectedCls && pool.className && pool.className !== detectedCls && !(poolCode === "EI" && hasEldritchAdept)) return;
                 var grpPool = document.createElement("optgroup");
                 grpPool.label = pool.label;
                 (pool.items || []).forEach(function (item) {
@@ -1540,6 +1631,70 @@ var CharacterUI = (function () {
                 });
                 catSelect.appendChild(grpPool);
             });
+
+            // 5e.tools Feats Catalog
+            if (ClassCatalogData.feats) {
+                var grpFeats = document.createElement("optgroup");
+                grpFeats.label = "5e Feats (PHB / XGE / TCE / FTD)";
+                Object.keys(ClassCatalogData.feats).sort().forEach(function (ftName) {
+                    var ftItem = ClassCatalogData.feats[ftName];
+                    var idx = catalogCandidates.length;
+                    catalogCandidates.push(ftItem);
+                    var opt = document.createElement("option");
+                    opt.value = String(idx);
+                    opt.textContent = ftItem.name + " [" + ftItem.source + "] (" + ftItem.actionType + ")";
+                    grpFeats.appendChild(opt);
+                });
+                catSelect.appendChild(grpFeats);
+            }
+
+            // 5e.tools Racial Traits Catalog (for detected race or all races)
+            if (ClassCatalogData.races) {
+                var detectedRaceName = computed.detectedRace || "";
+                var raceKeys = (detectedRaceName && ClassCatalogData.races[detectedRaceName])
+                    ? [detectedRaceName]
+                    : Object.keys(ClassCatalogData.races).sort();
+                var grpRaces = document.createElement("optgroup");
+                grpRaces.label = detectedRaceName ? ("Racial Traits: " + detectedRaceName) : "5e Racial Traits";
+                raceKeys.forEach(function (rk) {
+                    var rObj = ClassCatalogData.races[rk];
+                    (rObj.traits || []).forEach(function (rt) {
+                        var idx = catalogCandidates.length;
+                        catalogCandidates.push(rt);
+                        var opt = document.createElement("option");
+                        opt.value = String(idx);
+                        opt.textContent = rObj.name + ": " + rt.name + " (" + rt.actionType + ")";
+                        grpRaces.appendChild(opt);
+                    });
+                });
+                if (grpRaces.childNodes.length > 0) {
+                    catSelect.appendChild(grpRaces);
+                }
+            }
+
+            // 5e.tools Background Features Catalog
+            if (ClassCatalogData.backgrounds) {
+                var detectedBgName = computed.detectedBackground || "";
+                var bgKeys = (detectedBgName && ClassCatalogData.backgrounds[detectedBgName])
+                    ? [detectedBgName]
+                    : Object.keys(ClassCatalogData.backgrounds).sort();
+                var grpBgs = document.createElement("optgroup");
+                grpBgs.label = detectedBgName ? ("Background Feature: " + detectedBgName) : "5e Background Features";
+                bgKeys.forEach(function (bk) {
+                    var bObj = ClassCatalogData.backgrounds[bk];
+                    (bObj.features || []).forEach(function (bf) {
+                        var idx = catalogCandidates.length;
+                        catalogCandidates.push(bf);
+                        var opt = document.createElement("option");
+                        opt.value = String(idx);
+                        opt.textContent = bObj.name + ": " + bf.name;
+                        grpBgs.appendChild(opt);
+                    });
+                });
+                if (grpBgs.childNodes.length > 0) {
+                    catSelect.appendChild(grpBgs);
+                }
+            }
 
             catSelect.addEventListener("change", function () {
                 if (catSelect.value === "") return;
@@ -1571,6 +1726,7 @@ var CharacterUI = (function () {
         features.forEach(function (feat, fIdx) {
             if (curFilter === "active" && !isActiveFeat(feat)) return;
             if (curFilter === "spells" && feat.category !== "feature_spell") return;
+            if (curFilter === "feats_race" && feat.category !== "feat" && feat.category !== "racial" && feat.category !== "background") return;
             if (curFilter === "passive" && isActiveFeat(feat)) return;
 
             var hasCost = (feat.costAmount && feat.costAmount > 0) || feat.category === "feature_spell";
@@ -1608,6 +1764,21 @@ var CharacterUI = (function () {
                 spBadge.className = "feature-badge badge-spell";
                 spBadge.textContent = "Feature Spell";
                 badges.appendChild(spBadge);
+            } else if (feat.category === "feat") {
+                var ftBadge = document.createElement("span");
+                ftBadge.className = "feature-badge badge-spell";
+                ftBadge.textContent = "Feat";
+                badges.appendChild(ftBadge);
+            } else if (feat.category === "racial") {
+                var rcBadge = document.createElement("span");
+                rcBadge.className = "feature-badge badge-action";
+                rcBadge.textContent = "Racial Trait";
+                badges.appendChild(rcBadge);
+            } else if (feat.category === "background") {
+                var bgBadge = document.createElement("span");
+                bgBadge.className = "feature-badge";
+                bgBadge.textContent = "Background";
+                badges.appendChild(bgBadge);
             }
             if (feat.source) {
                 var srcBadge = document.createElement("span");
@@ -1818,17 +1989,17 @@ var CharacterUI = (function () {
             !!(meta.usage && meta.usage["spellcasting"]),
             function (body) {
                 var computed = (meta && meta.computed) || {};
-                if (computed.detectedClass === "Monk" || computed.detectedClass === "Barbarian") {
+                if (computed.detectedClass === "Monk" || computed.detectedClass === "Barbarian" || (computed.detectedClass === "Fighter" && computed.detectedSubclass !== "Eldritch Knight")) {
                     var migrateBanner = document.createElement("div");
                     migrateBanner.className = "noncaster-spell-banner";
                     var bannerText = document.createElement("span");
-                    bannerText.textContent = computed.detectedClass + (computed.detectedSubclass ? " (" + computed.detectedSubclass + ")" : "") + " detected: Are these spells actually Ki / specialization class features?";
+                    bannerText.textContent = computed.detectedClass + (computed.detectedSubclass ? " (" + computed.detectedSubclass + ")" : "") + " detected: Are these spells actually Ki / racial / specialization features or notes?";
                     migrateBanner.appendChild(bannerText);
 
                     var migrateBtn = document.createElement("button");
                     migrateBtn.type = "button";
                     migrateBtn.className = "btn btn-primary btn-small";
-                    migrateBtn.textContent = "\u21c4 Move Spells to Class Features & Close Spellbook";
+                    migrateBtn.textContent = "\u21c4 Normalize Spells & Notes \u2192 Class Features";
                     migrateBtn.addEventListener("click", function () {
                         runNormalizeClassFeatures(char, container);
                     });

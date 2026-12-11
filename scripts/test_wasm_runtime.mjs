@@ -418,5 +418,32 @@ if (lateImportTriggered) {
     throw new Error("Expected closing modal with Escape to abort in-flight fetch without importing");
 }
 
+// 10. Verify all 4 saved character JSON files render and interact cleanly in CharacterUI
+for (const savedFile of [
+    "Dima_Brokovich.wyrmsheet.json",
+    "Frederick.wyrmsheet.json",
+    "Kriegar.wyrmsheet.json",
+    "Ohm.wyrmsheet.json",
+]) {
+    const rawSaved = fs.readFileSync(path.join(rootDir, savedFile), "utf8");
+    const envSaved = JSON.parse(globalThis.updateCharacter(rawSaved));
+    if (envSaved.error) {
+        throw new Error(`${savedFile} updateCharacter failed: ${envSaved.error}`);
+    }
+    const ch = JSON.parse(envSaved.character);
+    globalThis.characters[ch.id] = ch;
+    const savedContainer = new MockElement("div");
+    globalThis.CharacterUI.renderCharacterSheetInto(ch, savedContainer, envSaved);
+    const renderedFeats = savedContainer.querySelectorAll(".class-feature-card");
+    if (renderedFeats.length < 5) {
+        throw new Error(`Expected ${savedFile} to render at least 5 feature cards, got ${renderedFeats.length}`);
+    }
+    const filterBtns = savedContainer.querySelectorAll(".feature-filter-btn");
+    const featsRaceFilter = filterBtns.find((b) => b.textContent.includes("Feats, Racial"));
+    if (!featsRaceFilter) {
+        throw new Error(`Expected ${savedFile} to render the 'Feats, Racial & Background' filter pill`);
+    }
+}
+
 console.log("WASM runtime, JS syntax, URL modal & CharacterUI DOM integration test passed");
 process.exit(0);

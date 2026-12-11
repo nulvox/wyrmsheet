@@ -662,6 +662,25 @@ func (c *Character) ComputeClassProgression(d *DerivedStats) {
 				Notes:    fmt.Sprintf("Maneuver Save DC %d (8+PB+STR/DEX)", manDC),
 			})
 		}
+		if subName == "Arcane Archer" && lvl >= 3 {
+			asDC := 8 + pb + intMod
+			shotDie := "2d6"
+			if lvl >= 18 {
+				shotDie = "4d6"
+			}
+			d.ClassMetrics = append(d.ClassMetrics,
+				ClassMetric{Key: "arcane_shot", Label: "Arcane Shot", Value: fmt.Sprintf("2 / Short Rest (DC %d)", asDC), Detail: fmt.Sprintf("8 + PB (%+d) + INT (%+d)", pb, intMod)},
+			)
+			d.RecommendedResources = append(d.RecommendedResources, ClassResource{
+				Name:     "Arcane Shot",
+				Current:  "2",
+				Max:      "2",
+				Recharge: "Short Rest",
+				Die:      shotDie,
+				SaveDC:   strconv.Itoa(asDC),
+				Notes:    fmt.Sprintf("Arcane Shot Save DC %d (8+PB+INT) · 1/turn on shortbow/longbow hit", asDC),
+			})
+		}
 
 	case "Paladin":
 		loh := 5 * lvl
@@ -801,6 +820,25 @@ func (c *Character) ComputeClassProgression(d *DerivedStats) {
 			SaveDC:   strconv.Itoa(spellDC),
 			Notes:    fmt.Sprintf("All Pact slots cast at %s level", ord),
 		})
+		if subName == "The Archfey" {
+			d.RecommendedResources = append(d.RecommendedResources, ClassResource{
+				Name:     "Fey Presence",
+				Current:  "1",
+				Max:      "1",
+				Recharge: "Short Rest",
+				SaveDC:   strconv.Itoa(spellDC),
+				Notes:    fmt.Sprintf("Action: 10-ft cube WIS save DC %d or Charmed/Frightened until end of next turn", spellDC),
+			})
+			if lvl >= 6 {
+				d.RecommendedResources = append(d.RecommendedResources, ClassResource{
+					Name:     "Misty Escape",
+					Current:  "1",
+					Max:      "1",
+					Recharge: "Short Rest",
+					Notes:    "Reaction on taking damage: turn invisible & teleport up to 60 ft",
+				})
+			}
+		}
 
 	case "Wizard":
 		recLvls := (lvl + 1) / 2
@@ -852,6 +890,8 @@ func (c *Character) ComputeClassProgression(d *DerivedStats) {
 			})
 		}
 	}
+
+	c.ComputeRaceBackgroundAndFeatProgression(d)
 }
 
 var (
@@ -862,100 +902,83 @@ var (
 )
 
 // NormalizeNonCasterSpellsAndFeatures migrates non-caster pseudo-spells (such as a Way of Shadow
-// Monk's Shadow Arts spells and Ki features stored in Myth-Weavers spell slots) into structured
-// ClassFeatures and ClassResources, and extracts markdown-formatted # Feature sections.
+// Monk's Shadow Arts spells, Ki features, or an Arcane Archer's cantrips/loot stored in Myth-Weavers
+// spell slots) as well as racial traits, feats, and invocations into structured ClassFeatures and ClassResources.
 func (c *Character) NormalizeNonCasterSpellsAndFeatures() {
-	clsName, subName, _ := c.DetectClassAndSubclass()
-	if c.Subclass == "" && subName != "" {
-		c.Subclass = subName
-	}
+	c.NormalizeCharacterFeaturesAndResources()
+}
 
-	// Parse any `# Heading` blocks from SpellbookNotes so we can attach descriptions to feature spells
+func (c *Character) normalizeMonkSpellsAndResources(subName string) {
 	noteBlocks := parseMarkdownHeadingBlocks(c.SpellbookNotes)
-
-	// Check if this is a Monk (or non-slot caster) using spell slots for Ki & class features
-	if clsName == "Monk" && !c.IsSlotSpellcaster() {
-		pb := c.EffectiveProficiencyBonus()
-		wisMod := c.AbilityMod("wisdom")
-		kiSaveDC := 8 + pb + wisMod
-		maDie := "1d4"
-		if c.Level >= 17 {
-			maDie = "1d10"
-		} else if c.Level >= 11 {
-			maDie = "1d8"
-		} else if c.Level >= 5 {
-			maDie = "1d6"
-		}
-		kiMax := c.Level
-		if kiMax < 0 {
-			kiMax = 0
-		}
-
-		// Ensure Ki Points resource exists and has accurate Level-based max, Martial Arts die, and Ki Save DC
-		hasKi := false
-		for i := range c.ClassResources {
-			if strings.Contains(strings.ToLower(c.ClassResources[i].Name), "ki") {
-				hasKi = true
-				c.ClassResources[i].Max = strconv.Itoa(kiMax)
-				if c.ClassResources[i].Current == "" || c.ClassResources[i].Current == "4" && kiMax == 5 {
-					c.ClassResources[i].Current = strconv.Itoa(kiMax)
-				}
-				if c.ClassResources[i].Recharge == "" {
-					c.ClassResources[i].Recharge = "Short Rest"
-				}
-				c.ClassResources[i].Die = maDie
-				c.ClassResources[i].SaveDC = strconv.Itoa(kiSaveDC)
-				break
-			}
-		}
-		if !hasKi && c.Level >= 2 {
-			curKi := strconv.Itoa(kiMax)
-			if len(c.Spellcasting.Levels) > 1 && strings.TrimSpace(c.Spellcasting.Levels[1].SlotsRemaining) != "" {
-				curKi = strings.TrimSpace(c.Spellcasting.Levels[1].SlotsRemaining)
-			}
-			c.ClassResources = append(c.ClassResources, ClassResource{
-				Name:     "Ki Points",
-				Current:  curKi,
-				Max:      strconv.Itoa(kiMax),
-				Recharge: "Short Rest",
-				Die:      maDie,
-				SaveDC:   strconv.Itoa(kiSaveDC),
-				Notes:    fmt.Sprintf("Ki Save DC %d (8+PB+WIS) · Martial Arts %s", kiSaveDC, maDie),
-			})
-		}
-
-		// Convert any spells in c.Spellcasting.Levels into structured ClassFeatures
-		for lvlIdx := range c.Spellcasting.Levels {
-			sl := &c.Spellcasting.Levels[lvlIdx]
-			for _, rawSp := range sl.Spells {
-				sp := strings.TrimSpace(rawSp)
-				if sp == "" || rePureKiNote.MatchString(sp) {
-					continue
-				}
-				c.upsertMonkConvertedFeature(sp, sl.Level, subName, noteBlocks)
-			}
-			sl.SlotsTotal = ""
-			sl.SlotsRemaining = ""
-			sl.PreparedCount = ""
-			sl.Spells = []string{}
-		}
-		c.Spellcasting.IsCaster = false
-		c.Spellcasting.CastingAbility = ""
-		c.Spellcasting.SpellSaveDC = ""
-		c.Spellcasting.SpellAttackBonus = ""
-		c.SpellbookNotes = ""
+	pb := c.EffectiveProficiencyBonus()
+	wisMod := c.AbilityMod("wisdom")
+	kiSaveDC := 8 + pb + wisMod
+	maDie := "1d4"
+	if c.Level >= 17 {
+		maDie = "1d10"
+	} else if c.Level >= 11 {
+		maDie = "1d8"
+	} else if c.Level >= 5 {
+		maDie = "1d6"
+	}
+	kiMax := c.Level
+	if kiMax < 0 {
+		kiMax = 0
 	}
 
-	// Also extract structured `# Feature` blocks from FeaturesTraits into ClassFeatures
-	c.extractMarkdownFeaturesFromText(clsName, subName)
+	// Ensure Ki Points resource exists and has accurate Level-based max, Martial Arts die, and Ki Save DC
+	hasKi := false
+	for i := range c.ClassResources {
+		if strings.Contains(strings.ToLower(c.ClassResources[i].Name), "ki") {
+			hasKi = true
+			c.ClassResources[i].Max = strconv.Itoa(kiMax)
+			if c.ClassResources[i].Current == "" || c.ClassResources[i].Current == "4" && kiMax == 5 {
+				c.ClassResources[i].Current = strconv.Itoa(kiMax)
+			}
+			if c.ClassResources[i].Recharge == "" {
+				c.ClassResources[i].Recharge = "Short Rest"
+			}
+			c.ClassResources[i].Die = maDie
+			c.ClassResources[i].SaveDC = strconv.Itoa(kiSaveDC)
+			break
+		}
+	}
+	if !hasKi && c.Level >= 2 {
+		curKi := strconv.Itoa(kiMax)
+		if len(c.Spellcasting.Levels) > 1 && strings.TrimSpace(c.Spellcasting.Levels[1].SlotsRemaining) != "" {
+			curKi = strings.TrimSpace(c.Spellcasting.Levels[1].SlotsRemaining)
+		}
+		c.ClassResources = append(c.ClassResources, ClassResource{
+			Name:     "Ki Points",
+			Current:  curKi,
+			Max:      strconv.Itoa(kiMax),
+			Recharge: "Short Rest",
+			Die:      maDie,
+			SaveDC:   strconv.Itoa(kiSaveDC),
+			Notes:    fmt.Sprintf("Ki Save DC %d (8+PB+WIS) · Martial Arts %s", kiSaveDC, maDie),
+		})
+	}
 
-	// Re-sync expanded sections so unused spellcasting & spellbook_notes collapse and class_resources expands
-	if c.ExpandedSections == nil {
-		c.ExpandedSections = make(map[string]bool)
+	// Convert any spells in c.Spellcasting.Levels into structured ClassFeatures
+	for lvlIdx := range c.Spellcasting.Levels {
+		sl := &c.Spellcasting.Levels[lvlIdx]
+		for _, rawSp := range sl.Spells {
+			sp := strings.TrimSpace(rawSp)
+			if sp == "" || rePureKiNote.MatchString(sp) {
+				continue
+			}
+			c.upsertMonkConvertedFeature(sp, sl.Level, subName, noteBlocks)
+		}
+		sl.SlotsTotal = ""
+		sl.SlotsRemaining = ""
+		sl.PreparedCount = ""
+		sl.Spells = []string{}
 	}
-	for k, used := range c.OptionalSectionUsage() {
-		c.ExpandedSections[k] = used
-	}
+	c.Spellcasting.IsCaster = false
+	c.Spellcasting.CastingAbility = ""
+	c.Spellcasting.SpellSaveDC = ""
+	c.Spellcasting.SpellAttackBonus = ""
+	c.SpellbookNotes = ""
 }
 
 func (c *Character) upsertMonkConvertedFeature(rawEntry string, spellLevel int, subName string, noteBlocks map[string]string) {
@@ -1094,6 +1117,11 @@ func (c *Character) addParsedMarkdownFeature(heading, body, section, clsName, su
 			feat.Category = "subclass"
 		}
 		c.upsertClassFeature(feat)
+		return
+	}
+
+	// Skip empty-body bare headings for Warlock Invocations that are handled with full 5e.tools rules by normalizeDetectedRacialBackgroundAndFeats
+	if body == "" && clsName == "Warlock" && (low == "book of ancient secrets" || low == "devil's sight" || low == "aspect of the moon" || low == "far scribe") {
 		return
 	}
 

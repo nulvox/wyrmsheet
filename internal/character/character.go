@@ -417,6 +417,9 @@ type DerivedStats struct {
 	DetectedClass        string            `json:"detectedClass,omitempty"`
 	DetectedSubclass     string            `json:"detectedSubclass,omitempty"`
 	SubclassTitle        string            `json:"subclassTitle,omitempty"`
+	DetectedRace         string            `json:"detectedRace,omitempty"`
+	DetectedBackground   string            `json:"detectedBackground,omitempty"`
+	DetectedFeats        []string          `json:"detectedFeats,omitempty"`
 	ClassMetrics         []ClassMetric     `json:"classMetrics,omitempty"`
 	RecommendedResources []ClassResource   `json:"recommendedResources,omitempty"`
 }

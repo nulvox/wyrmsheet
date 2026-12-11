@@ -1,0 +1,723 @@
+{
+  "version": "1.0",
+  "id": "d59cf542-de53-32d1-c0e3-83b99f3c7303",
+  "name": "Frederick",
+  "class": "Life Cleric",
+  "subclass": "Life Domain",
+  "level": 5,
+  "race": "Human (variant)",
+  "background": "Sailor",
+  "alignment": "Lawful Good",
+  "player": "JR",
+  "campaign": "Curse of Strahd",
+  "deity": "Chauntea",
+  "armorClass": "16+2+2",
+  "initiative": "+1",
+  "speed": "20",
+  "hp": "38",
+  "maxHp": "38",
+  "tempHp": "",
+  "hitDice": "5d8",
+  "proficiencyBonus": 3,
+  "passivePerception": "15",
+  "attackBonus": "6",
+  "deathSaves": {},
+  "abilities": [
+    {
+      "key": "strength",
+      "label": "Strength",
+      "abbr": "STR",
+      "score": 15,
+      "saveProficient": false
+    },
+    {
+      "key": "dexterity",
+      "label": "Dexterity",
+      "abbr": "DEX",
+      "score": 12,
+      "saveProficient": false
+    },
+    {
+      "key": "constitution",
+      "label": "Constitution",
+      "abbr": "CON",
+      "score": 14,
+      "saveProficient": false
+    },
+    {
+      "key": "intelligence",
+      "label": "Intelligence",
+      "abbr": "INT",
+      "score": 10,
+      "saveProficient": false
+    },
+    {
+      "key": "wisdom",
+      "label": "Wisdom",
+      "abbr": "WIS",
+      "score": 16,
+      "saveProficient": true,
+      "saveOverride": "5"
+    },
+    {
+      "key": "charisma",
+      "label": "Charisma",
+      "abbr": "CHA",
+      "score": 8,
+      "saveProficient": true,
+      "saveOverride": "1"
+    }
+  ],
+  "skills": [
+    {
+      "key": "acrobatics",
+      "name": "Acrobatics",
+      "ability": "dexterity",
+      "proficient": false
+    },
+    {
+      "key": "animal_handling",
+      "name": "Animal Handling",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "arcana",
+      "name": "Arcana",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "athletics",
+      "name": "Athletics",
+      "ability": "strength",
+      "proficient": true
+    },
+    {
+      "key": "deception",
+      "name": "Deception",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "history",
+      "name": "History",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "insight",
+      "name": "Insight",
+      "ability": "wisdom",
+      "proficient": true
+    },
+    {
+      "key": "intimidation",
+      "name": "Intimidation",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "investigation",
+      "name": "Investigation",
+      "ability": "intelligence",
+      "proficient": true
+    },
+    {
+      "key": "medicine",
+      "name": "Medicine",
+      "ability": "wisdom",
+      "proficient": true
+    },
+    {
+      "key": "nature",
+      "name": "Nature",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "perception",
+      "name": "Perception",
+      "ability": "wisdom",
+      "proficient": true
+    },
+    {
+      "key": "performance",
+      "name": "Performance",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "persuasion",
+      "name": "Persuasion",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "religion",
+      "name": "Religion",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "sleight_of_hand",
+      "name": "Sleight of Hand",
+      "ability": "dexterity",
+      "proficient": false
+    },
+    {
+      "key": "stealth",
+      "name": "Stealth",
+      "ability": "dexterity",
+      "proficient": false,
+      "modOverride": "dis"
+    },
+    {
+      "key": "survival",
+      "name": "Survival",
+      "ability": "wisdom",
+      "proficient": false
+    }
+  ],
+  "weapons": [
+    {
+      "name": "Silvered sword",
+      "attackBonus": "+5",
+      "damage": "1d6"
+    },
+    {
+      "name": "Mace",
+      "attackBonus": "+5",
+      "damage": "1d6"
+    },
+    {
+      "name": "Light crossbow",
+      "attackBonus": "+4",
+      "damage": "1d8"
+    },
+    {
+      "name": "Spear",
+      "attackBonus": "+5",
+      "damage": "1d6 or 1d8"
+    }
+  ],
+  "equipment": [
+    {
+      "name": "Silk Rope (50ft)",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Lucky Charm (Ancient Tooth)"
+    },
+    {
+      "name": "Common Clothes",
+      "weight": "3lbs"
+    },
+    {
+      "name": "Belt pouch",
+      "weight": "1lbs"
+    },
+    {
+      "name": "Holy water"
+    },
+    {
+      "name": "Salt"
+    },
+    {
+      "name": "Chain mail",
+      "weight": "55lbs"
+    },
+    {
+      "name": "Shield",
+      "weight": "6lbs"
+    },
+    {
+      "name": "Light crossbow",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Mace",
+      "weight": "4lbs"
+    },
+    {
+      "name": "Agates x3"
+    },
+    {
+      "name": "Bolts (crossbow) x20"
+    },
+    {
+      "name": "Priest's pack",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Blanket",
+      "weight": "3lbs"
+    },
+    {
+      "name": "Alchemist's fire",
+      "weight": "1lbs"
+    },
+    {
+      "name": "Tinderbox",
+      "weight": "1lbs"
+    },
+    {
+      "name": "Waterskin",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Rations",
+      "weight": "4lbs"
+    },
+    {
+      "name": "Blank book",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Spear x4",
+      "weight": "12lbs"
+    }
+  ],
+  "currency": {
+    "ep": "33",
+    "gp": "10"
+  },
+  "proficiencies": [
+    "Water Vehicles",
+    "Navigator's Tools"
+  ],
+  "languages": [
+    "Common",
+    "Celestial"
+  ],
+  "featuresTraits": "Ship's Passage\nHeavy Armor Master\nShield Master",
+  "classResources": [
+    {
+      "name": "Channel Divinity",
+      "current": "1",
+      "max": "1",
+      "recharge": "Short Rest",
+      "saveDC": "14",
+      "notes": "Turn Undead, Harness Divine Power, Domain Channel"
+    }
+  ],
+  "classFeatures": [
+    {
+      "name": "Spellcasting",
+      "source": "Cleric 1",
+      "level": 1,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "As a conduit for divine power, you can cast cleric spells. See 10 for the general rules of spellcasting and 11 for a selection of cleric spells.\n\nCantrips: At 1st level, you know three cantrips of your choice from the cleric spell list. You learn additional cleric cantrips of your choice at higher levels, as shown in the Cantrips Known column of the Cleric table.\n\nPreparing and Casting Spells: The Cleric table shows how many spell slots you have to cast your cleric spells of 1st level and higher. To cast one of these spells, you must expend a slot of the spell's level or higher. You regain all expended spell slots when you finish a long rest.\n\nYou prepare the list of cleric spells that are available for you to cast, choosing from the cleric spell list. When you do so, choose a number of cleric spells equal to your Wisdom modifier + your cleric level (minimum of one spell). The spells must be of a level for which you have spell slots.\n\nFor example, if you are a 3rd-level cleric, you have four 1st-level and two 2nd-level spell slots. With a Wisdom of 16, your list of prepared spells can include six spells of 1st or 2nd level, in any combination. If you prepare the 1st-level spell cure wounds, you can cast it using a 1st-level or 2nd-level slot. Casting the spell doesn't remove it from your list of prepared spells.\n\nYou can change your list of prepared spells when you finish a long rest. Preparing a new list of cleric spells requires time spent in prayer and meditation: at least 1 minute per spell level for each spell on your list.\n\nSpellcasting Ability: Wisdom is your spellcasting ability for your cleric spells. The power of your spells comes from your devotion to your deity. You use your Wisdom whenever a cleric spell refers to your spellcasting ability. In addition, you use your Wisdom modifier when setting the saving throw DC for a cleric spell you cast and when making an attack roll with one.\n\nSpell save DC = 8 + your proficiency bonus + your WIS modifier\n\nSpell attack modifier = your proficiency bonus + your WIS modifier\n\nRitual Casting: You can cast a cleric spell as a ritual if that spell has the ritual tag and you have the spell prepared.\n\nSpellcasting Focus: You can use a holy symbol as a spellcasting focus for your cleric spells.",
+      "collapsed": true
+    },
+    {
+      "name": "Channel Divinity",
+      "source": "Cleric 2",
+      "level": 2,
+      "category": "class",
+      "actionType": "Action",
+      "resourceName": "Channel Divinity",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "At 2nd level, you gain the ability to channel divine energy directly from your deity, using that energy to fuel magical effects. You start with two such effects: Turn Undead and an effect determined by your domain. Some domains grant you additional effects as you advance in levels, as noted in the domain description.\n\nWhen you use your Channel Divinity, you choose which effect to create. You must then finish a short or long rest to use your Channel Divinity again.\n\nSome Channel Divinity effects require saving throws. When you use such an effect from this class, the DC equals your cleric spell save DC.\n\nBeginning at 6th level, you can use your Channel Divinity twice between rests, and beginning at 18th level, you can use it three times between rests. When you finish a short or long rest, you regain your expended uses.",
+      "collapsed": true
+    },
+    {
+      "name": "Channel Divinity: Turn Undead",
+      "source": "Cleric 2",
+      "level": 2,
+      "category": "class",
+      "actionType": "Action",
+      "resourceName": "Channel Divinity",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "As an action, you present your holy symbol and speak a prayer censuring the undead. Each undead that can see or hear you within 30 feet of you must make a Wisdom saving throw. If the creature fails its saving throw, it is turned for 1 minute or until it takes any damage.\n\nA turned creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the Dash action or try to escape from an effect that prevents it from moving. If there's nowhere to move, the creature can use the Dodge action.",
+      "collapsed": true
+    },
+    {
+      "name": "Channel Divinity: Harness Divine Power",
+      "source": "Cleric 2 (TCE)",
+      "level": 2,
+      "category": "optional",
+      "actionType": "Bonus Action",
+      "resourceName": "Channel Divinity",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "You can expend a use of your Channel Divinity to fuel your spells. As a bonus action, you touch your holy symbol, utter a prayer, and regain one expended spell slot, the level of which can be no higher than half your proficiency bonus (rounded up). The number of times you can use this feature is based on the level you've reached in this class: 2nd level, once; 6th level, twice; and 18th level, thrice. You regain all expended uses when you finish a long rest.",
+      "collapsed": true
+    },
+    {
+      "name": "Cantrip Versatility",
+      "source": "Cleric 4 (TCE)",
+      "level": 4,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can replace one cantrip you learned from this class's Spellcasting feature with another cantrip from the cleric spell list.",
+      "collapsed": true
+    },
+    {
+      "name": "Destroy Undead (CR 1/2)",
+      "source": "Cleric 5",
+      "level": 5,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "Starting at 5th level, when an undead of CR 1/2 or lower fails its saving throw against your Turn Undead feature, the creature is instantly destroyed.",
+      "collapsed": true
+    },
+    {
+      "name": "Bonus Proficiency",
+      "source": "Life Domain 1",
+      "level": 1,
+      "category": "subclass",
+      "actionType": "Passive",
+      "description": "When you choose this domain at 1st level, you gain proficiency with heavy armor.",
+      "collapsed": true
+    },
+    {
+      "name": "Disciple of Life",
+      "source": "Life Domain 1",
+      "level": 1,
+      "category": "subclass",
+      "actionType": "Passive",
+      "description": "Also starting at 1st level, your healing spells are more effective. Whenever you use a spell of 1st level or higher to restore hit points to a creature, the creature regains additional hit points equal to 2 + the spell's level.",
+      "collapsed": true
+    },
+    {
+      "name": "Channel Divinity: Preserve Life",
+      "source": "Life Domain 2",
+      "level": 2,
+      "category": "subclass",
+      "actionType": "Action",
+      "resourceName": "Channel Divinity",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "Starting at 2nd level, you can use your Channel Divinity to heal the badly injured.\n\nAs an action, you present your holy symbol and evoke healing energy that can restore a number of hit points equal to five times your cleric level. Choose any creatures within 30 feet of you, and divide those hit points among them. This feature can restore a creature to no more than half of its hit point maximum. You can't use this feature on an undead or a construct.",
+      "collapsed": true
+    },
+    {
+      "name": "Heavy Armor Master",
+      "source": "Feat (PHB)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Passive (DR 3)",
+      "description": "You can use your armor to deflect strikes that would kill others. You gain the following benefits:\n\n• Increase your Strength score by 1, to a maximum of 20.\n\n• While you are wearing heavy armor, bludgeoning, piercing, and slashing damage that you take from nonmagical attacks is reduced by 3.",
+      "collapsed": true
+    },
+    {
+      "name": "Shield Master",
+      "source": "Feat (PHB)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Bonus Action / Reaction / Passive",
+      "description": "You use shields not just for protection but also for offense. You gain the following benefits while you are wielding a shield:\n\n• If you take the Attack action on your turn, you can use a bonus action to try to shove a creature within 5 feet of you with your shield.\n\n• If you aren't incapacitated, you can add your shield's AC bonus to any Dexterity saving throw you make against a spell or other harmful effect that targets only you.\n\n• If you are subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you can use your reaction to take no damage if you succeed on the saving throw, interposing your shield between yourself and the source of the effect.",
+      "collapsed": true
+    },
+    {
+      "name": "Ship's Passage",
+      "source": "Sailor (PHB)",
+      "level": 1,
+      "category": "background",
+      "actionType": "Passive",
+      "description": "When you need to, you can secure free passage on a sailing ship for yourself and your adventuring companions. You might sail on the ship you served on, or another ship you have good relations with (perhaps one captained by a former crewmate). Because you're calling in a favor, you can't be certain of a schedule or route that will meet your every need. Your Dungeon Master will determine how long it takes to get where you need to go. In return for your free passage, you and your companions are expected to assist the crew during the voyage.",
+      "collapsed": true
+    }
+  ],
+  "spellcasting": {
+    "isCaster": true,
+    "castingAbility": "+4",
+    "spellSaveDC": "14",
+    "spellAttackBonus": "6",
+    "levels": [
+      {
+        "level": 0,
+        "spells": [
+          "Light",
+          "Guidance",
+          "Thaumaturgy",
+          "Word of Radiance (2d6, 5ft)"
+        ]
+      },
+      {
+        "level": 1,
+        "slotsTotal": "4",
+        "slotsRemaining": "0",
+        "spells": [
+          "<bless>",
+          "<cure wounds>",
+          "Detect Magic",
+          "Bane",
+          "Ceremony",
+          "Command",
+          "Sanctuary",
+          "Detect Good and Evil",
+          "Detect Poison and Disease",
+          "Guiding Bolt",
+          "Healing Word",
+          "Shield of Faith",
+          "Inflict Wounds"
+        ]
+      },
+      {
+        "level": 2,
+        "slotsTotal": "3",
+        "slotsRemaining": "0",
+        "spells": [
+          "<lesser restoration>",
+          "<spirit weapon>",
+          "Aid",
+          "Calm Emotions",
+          "Enhance Ability",
+          "Find Traps",
+          "Hold Person",
+          "Lesser Restoration",
+          "Locate Object",
+          "Silence",
+          "Zone of Truth",
+          "Warding Bond"
+        ]
+      },
+      {
+        "level": 3,
+        "slotsTotal": "2",
+        "slotsRemaining": "0",
+        "spells": [
+          "<Beacon of Hope>",
+          "<Revivify>",
+          "Aura of Vitality (2d6+5 heal 30 ft 10 min)",
+          "Dispel Magic",
+          "Remove Curse",
+          "Spirit Guardians",
+          "Water Walk",
+          "Mass Healing Word"
+        ]
+      },
+      {
+        "level": 4,
+        "spells": []
+      },
+      {
+        "level": 5,
+        "spells": []
+      },
+      {
+        "level": 6,
+        "spells": []
+      },
+      {
+        "level": 7,
+        "spells": []
+      },
+      {
+        "level": 8,
+        "spells": []
+      },
+      {
+        "level": 9,
+        "spells": []
+      }
+    ]
+  },
+  "personality": {
+    "flaws": "Easily distracted by the latest injustice he comes across. Attempts negotiation even when it isn't the best idea."
+  },
+  "spellbookNotes": "Oil flask x2\nGrappling hook\nHoly water x1\nSignal whistle x1\nSalt 5lbs\nManacles 6lbs\n8 sq yd canvas\n8 iron spikes (tent pegs)\nSibling necklace\nHealing Potion",
+  "expandedSections": {
+    "campaign_notes": false,
+    "class_resources": true,
+    "companion_inventory": false,
+    "death_saves": false,
+    "deity": true,
+    "experience_points": false,
+    "personality": true,
+    "private_notes": false,
+    "quests_statblock": false,
+    "spell_level_0": true,
+    "spell_level_1": true,
+    "spell_level_2": true,
+    "spell_level_3": true,
+    "spell_level_4": false,
+    "spell_level_5": false,
+    "spell_level_6": false,
+    "spell_level_7": false,
+    "spell_level_8": false,
+    "spell_level_9": false,
+    "spellbook_notes": true,
+    "spellcasting": true
+  },
+  "rawMythWeavers": {
+    "__txt_features_traits": "Ship's Passage\nHeavy Armor Master\nShield Master",
+    "__txt_flaws": "Easily distracted by the latest injustice he comes across. Attempts negotiation even when it isn't the best idea.",
+    "__txt_other_notes": "Oil flask x2\nGrappling hook\nHoly water x1\nSignal whistle x1\nSalt 5lbs\nManacles 6lbs\n8 sq yd canvas\n8 iron spikes (tent pegs)\nSibling necklace\nHealing Potion",
+    "_meta_sheet_data_version": "1",
+    "alignment": "Lawful Good",
+    "armor_class": "16+2+2",
+    "athletics_cc": "1",
+    "athletics_mod": "5",
+    "attack_bonus": "6",
+    "background": "Sailor",
+    "campaign": "Curse of Strahd",
+    "caster": "1",
+    "casting_ability": "+4",
+    "charisma": "8",
+    "charisma_mod": "-1",
+    "charisma_save": "1",
+    "charisma_save_cc": "1",
+    "class": "Life Cleric",
+    "constitution": "14",
+    "constitution_mod": "2",
+    "currency_ep": "33",
+    "currency_gp": "10",
+    "deathsaves_failures": "0",
+    "deathsaves_successes": "0",
+    "deity": "Chauntea",
+    "dexterity": "12",
+    "dexterity_mod": "1",
+    "equip10_": "Mace",
+    "equip10_weight": "4lbs",
+    "equip11_": "Agates x3",
+    "equip12_": "Bolts (crossbow) x20",
+    "equip13_": "Priest's pack",
+    "equip13_weight": "5lbs",
+    "equip14_": "Blanket",
+    "equip14_weight": "3lbs",
+    "equip15_": "Alchemist's fire",
+    "equip15_weight": "1lbs",
+    "equip16_": "Tinderbox",
+    "equip16_weight": "1lbs",
+    "equip17_": "Waterskin",
+    "equip17_weight": "5lbs",
+    "equip18_": "Rations",
+    "equip18_weight": "4lbs",
+    "equip19_": "Blank book",
+    "equip19_weight": "5lbs",
+    "equip1_": "Silk Rope (50ft)",
+    "equip1_weight": "5lbs",
+    "equip20_": "Spear x4",
+    "equip20_weight": "12lbs",
+    "equip2_": "Lucky Charm (Ancient Tooth)",
+    "equip3_": "Common Clothes",
+    "equip3_weight": "3lbs",
+    "equip4_": "Belt pouch",
+    "equip4_weight": "1lbs",
+    "equip5_": "Holy water",
+    "equip6_": "Salt",
+    "equip7_": "Chain mail",
+    "equip7_weight": "55lbs",
+    "equip8_": "Shield",
+    "equip8_weight": "6lbs",
+    "equip9_": "Light crossbow",
+    "equip9_weight": "5lbs",
+    "heavy_armor": "1",
+    "hit_dice": "2d8/4d8",
+    "hp": "38",
+    "initiative": "+1",
+    "insight_cc": "1",
+    "insight_mod": "6",
+    "intelligence": "10",
+    "intelligence_mod": "0",
+    "investigation_cc": "1",
+    "investigation_mod": "3",
+    "language_1": "Common",
+    "language_2": "Celestial",
+    "level": "4",
+    "max_hp": "38",
+    "medicine_cc": "1",
+    "medicine_mod": "6",
+    "name": "Frederick",
+    "passive_perception": "15",
+    "perception_cc": "1",
+    "perception_mod": "6",
+    "player": "JR",
+    "proficiency_1": "Water Vehicles",
+    "proficiency_3": "Navigator's Tools",
+    "proficiency_bonus": "+3",
+    "race": "Human (variant)",
+    "save_dc": "14",
+    "speed": "20",
+    "spell_0_1": "Light",
+    "spell_0_13": "Word of Radiance (2d6, 5ft)",
+    "spell_0_5": "Guidance",
+    "spell_0_9": "Thaumaturgy",
+    "spell_1_1": "<bless>",
+    "spell_1_10": "Guiding Bolt",
+    "spell_1_10_mem": "",
+    "spell_1_11": "Healing Word",
+    "spell_1_11_mem": "1",
+    "spell_1_12": "Shield of Faith",
+    "spell_1_12_mem": "",
+    "spell_1_13": "Inflict Wounds",
+    "spell_1_1_mem": "1",
+    "spell_1_2": "<cure wounds>",
+    "spell_1_2_mem": "1",
+    "spell_1_3": "Detect Magic",
+    "spell_1_3_mem": "1",
+    "spell_1_4": "Bane",
+    "spell_1_5": "Ceremony",
+    "spell_1_6": "Command",
+    "spell_1_7": "Sanctuary",
+    "spell_1_8": "Detect Good and Evil",
+    "spell_1_8_mem": "1",
+    "spell_1_9": "Detect Poison and Disease",
+    "spell_1_slots": "4",
+    "spell_1_slots_left": "0",
+    "spell_2_1": "<lesser restoration>",
+    "spell_2_10": "Silence",
+    "spell_2_10_mem": "1",
+    "spell_2_11": "Zone of Truth",
+    "spell_2_11_mem": "1",
+    "spell_2_12": "Warding Bond",
+    "spell_2_1_mem": "1",
+    "spell_2_2": "<spirit weapon>",
+    "spell_2_2_mem": "1",
+    "spell_2_3": "Aid",
+    "spell_2_4": "Calm Emotions",
+    "spell_2_4_mem": "",
+    "spell_2_5": "Enhance Ability",
+    "spell_2_6": "Find Traps",
+    "spell_2_7": "Hold Person",
+    "spell_2_7_mem": "1",
+    "spell_2_8": "Lesser Restoration",
+    "spell_2_9": "Locate Object",
+    "spell_2_9_mem": "1",
+    "spell_2_slots": "3",
+    "spell_2_slots_left": "0",
+    "spell_3_1": "<Beacon of Hope>",
+    "spell_3_1_mem": "1",
+    "spell_3_2": "<Revivify>",
+    "spell_3_2_mem": "1",
+    "spell_3_3": "Aura of Vitality (2d6+5 heal 30 ft 10 min)",
+    "spell_3_3_mem": "1",
+    "spell_3_4": "Dispel Magic",
+    "spell_3_5": "Remove Curse",
+    "spell_3_6": "Spirit Guardians",
+    "spell_3_7": "Water Walk",
+    "spell_3_8": "Mass Healing Word",
+    "spell_3_slots": "2",
+    "spell_3_slots_left": "0",
+    "stealth_mod": "dis",
+    "strength": "15",
+    "strength_mod": "2",
+    "strength_save": "",
+    "weapon_1_attack": "+5",
+    "weapon_1_dmg": "1d6",
+    "weapon_1_name": "Silvered sword",
+    "weapon_2_attack": "+5",
+    "weapon_2_dmg": "1d6",
+    "weapon_2_name": "Mace",
+    "weapon_3_attack": "+4",
+    "weapon_3_dmg": "1d8",
+    "weapon_3_name": "Light crossbow",
+    "weapon_4_attack": "+5",
+    "weapon_4_dmg": "1d6 or 1d8",
+    "weapon_4_name": "Spear",
+    "wisdom": "16",
+    "wisdom_mod": "3",
+    "wisdom_save": "5",
+    "wisdom_save_cc": "1"
+  }
+}

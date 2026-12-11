@@ -167,6 +167,18 @@ def main():
         if not p_obj.get("items"):
             fail(f"Optional pool {p_code} has no items")
 
+    feats = catalog.get("feats", {})
+    if len(feats) < 50 or "Eldritch Adept" not in feats or "Fey Touched" not in feats or "Heavy Armor Master" not in feats or "Shield Master" not in feats:
+        fail(f"ClassCatalogData feats incomplete: {len(feats)} feats")
+
+    races = catalog.get("races", {})
+    if len(races) < 50 or "Elf (Eladrin)" not in races or "Human (Variant)" not in races:
+        fail(f"ClassCatalogData races incomplete: {len(races)} races")
+
+    backgrounds = catalog.get("backgrounds", {})
+    if len(backgrounds) < 15 or "Entertainer" not in backgrounds or "Sailor" not in backgrounds or "Urchin" not in backgrounds or "Haunted One" not in backgrounds:
+        fail(f"ClassCatalogData backgrounds incomplete: {len(backgrounds)} backgrounds")
+
     spells = catalog.get("spells", {})
     if len(spells) < 500:
         fail(f"ClassCatalogData spells count too low: {len(spells)}")
@@ -223,7 +235,8 @@ def main():
 
     print(
         f"Static site verification passed: {len(parser.scripts)} scripts, "
-        f"{len(classes)} classes, {len(pools)} optional pools, {len(spells)} spells, "
+        f"{len(classes)} classes, {len(pools)} optional pools, {len(feats)} feats, "
+        f"{len(races)} races, {len(backgrounds)} backgrounds, {len(spells)} spells, "
         f"main.wasm ({wasm_size // 1024} KB)"
     )
 

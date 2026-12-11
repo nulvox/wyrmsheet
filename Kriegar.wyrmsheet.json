@@ -1,0 +1,763 @@
+{
+  "version": "1.0",
+  "id": "27de195f-8e08-096d-fd6c-6e4f02f6adf5",
+  "name": "Kriegar",
+  "class": "fighter",
+  "subclass": "Arcane Archer",
+  "level": 5,
+  "race": "elf eledrin",
+  "background": "urchin",
+  "alignment": "cn",
+  "player": "aaron",
+  "campaign": "curse of strad",
+  "deity": "corellon lathrian",
+  "armorClass": "15",
+  "initiative": "",
+  "speed": "30",
+  "hp": "40",
+  "maxHp": "46",
+  "tempHp": "8",
+  "hitDice": "5 d10",
+  "proficiencyBonus": 3,
+  "passivePerception": "13+",
+  "deathSaves": {},
+  "abilities": [
+    {
+      "key": "strength",
+      "label": "Strength",
+      "abbr": "STR",
+      "score": 10,
+      "saveProficient": true
+    },
+    {
+      "key": "dexterity",
+      "label": "Dexterity",
+      "abbr": "DEX",
+      "score": 16,
+      "saveProficient": false
+    },
+    {
+      "key": "constitution",
+      "label": "Constitution",
+      "abbr": "CON",
+      "score": 12,
+      "saveProficient": true
+    },
+    {
+      "key": "intelligence",
+      "label": "Intelligence",
+      "abbr": "INT",
+      "score": 16,
+      "saveProficient": false
+    },
+    {
+      "key": "wisdom",
+      "label": "Wisdom",
+      "abbr": "WIS",
+      "score": 13,
+      "saveProficient": false
+    },
+    {
+      "key": "charisma",
+      "label": "Charisma",
+      "abbr": "CHA",
+      "score": 8,
+      "saveProficient": false
+    }
+  ],
+  "skills": [
+    {
+      "key": "acrobatics",
+      "name": "Acrobatics",
+      "ability": "dexterity",
+      "proficient": true
+    },
+    {
+      "key": "animal_handling",
+      "name": "Animal Handling",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "arcana",
+      "name": "Arcana",
+      "ability": "intelligence",
+      "proficient": true
+    },
+    {
+      "key": "athletics",
+      "name": "Athletics",
+      "ability": "strength",
+      "proficient": false
+    },
+    {
+      "key": "deception",
+      "name": "Deception",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "history",
+      "name": "History",
+      "ability": "intelligence",
+      "proficient": true
+    },
+    {
+      "key": "insight",
+      "name": "Insight",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "intimidation",
+      "name": "Intimidation",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "investigation",
+      "name": "Investigation",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "medicine",
+      "name": "Medicine",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "nature",
+      "name": "Nature",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "perception",
+      "name": "Perception",
+      "ability": "wisdom",
+      "proficient": true
+    },
+    {
+      "key": "performance",
+      "name": "Performance",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "persuasion",
+      "name": "Persuasion",
+      "ability": "charisma",
+      "proficient": false
+    },
+    {
+      "key": "religion",
+      "name": "Religion",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "sleight_of_hand",
+      "name": "Sleight of Hand",
+      "ability": "dexterity",
+      "proficient": true
+    },
+    {
+      "key": "stealth",
+      "name": "Stealth",
+      "ability": "dexterity",
+      "proficient": true
+    },
+    {
+      "key": "survival",
+      "name": "Survival",
+      "ability": "wisdom",
+      "proficient": false
+    }
+  ],
+  "weapons": [
+    {
+      "name": "longbow",
+      "attackBonus": "+7 2lbs",
+      "damage": "1 D8 pierce"
+    },
+    {
+      "name": "rapier 2lbs",
+      "attackBonus": "+5 to hit",
+      "damage": "1 d8 piercing"
+    },
+    {
+      "name": "sheild",
+      "attackBonus": "+2 AC when equipped",
+      "damage": "6 LBS"
+    },
+    {
+      "name": "duel hand axes",
+      "attackBonus": "+7 to hit if thrown",
+      "damage": "1d6 slashing"
+    },
+    {
+      "name": "",
+      "attackBonus": "4lbs",
+      "damage": ""
+    }
+  ],
+  "equipment": [
+    {
+      "name": "SMALL KNIFE"
+    },
+    {
+      "name": "MAP OF THE CITY I GREW UP ITN"
+    },
+    {
+      "name": "PET MOUSE"
+    },
+    {
+      "name": "TOKEN TO REMEMBER MY PARENTS BY"
+    },
+    {
+      "name": "SET OF COMMON CLOTHES",
+      "weight": "3LBS"
+    },
+    {
+      "name": "POUCH",
+      "weight": "1 LB"
+    },
+    {
+      "name": "leather armor",
+      "weight": "10lbs"
+    },
+    {
+      "name": "back pack",
+      "weight": "5lbs"
+    },
+    {
+      "name": "5  days of rations",
+      "weight": "10lbs"
+    },
+    {
+      "name": "1 torches",
+      "weight": "1lbs"
+    },
+    {
+      "name": "pack of cards"
+    },
+    {
+      "name": "leather eye patch"
+    },
+    {
+      "name": "30 silver"
+    },
+    {
+      "name": "theives tools"
+    },
+    {
+      "name": "47 ep"
+    },
+    {
+      "name": "chain armour",
+      "weight": "20 lbs"
+    },
+    {
+      "name": "diguise kit",
+      "weight": "3lbs"
+    }
+  ],
+  "currency": {
+    "sp": "5",
+    "gp": "7"
+  },
+  "proficiencies": [
+    "disguise kit",
+    "theives tools",
+    "light armor, medium armor, heavy armor, shields",
+    ": simple weapons, martial weapons",
+    "weight",
+    "40lbs"
+  ],
+  "languages": [
+    "elven",
+    "common"
+  ],
+  "featuresTraits": "KNOWS SECRET Passages travel twice as fast through the city\n\narchery +2 to ranged weapon attacks\n\nSecond wind : 1:d10 plus fighter level\nYou have a limited well of stamina that you can draw on to protect yourself from harm. On your turn, you can use a bonus action to regain hit points equal to 1d10 + your fighter level.\nOnce you use this feature, you must finish a short or long rest before you can use it again.\n\n\nAction surge\nStarting at 2nd level, you can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action.\n\nOnce you use this feature, you must finish a short or long rest before you can use it again. Starting at 17th level, you can use it twice before a rest, but only once on the same turn.\nThis spell is a minor magical trick that novice spellcasters use for practice. You create one of the following magical effects within range:\n\nPredesttidiation\nYou create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.\nYou instantaneously light or snuff out a candle, a torch, or a small campfire.\nYou instantaneously clean or soil an object no larger than 1 cubic foot.\nYou chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour.\nYou make a color, a small mark, or a symbol appear on an object or a surface for 1 hour.\nYou create a nonmagical trinket or an illusory image that can fit in your hand and that lasts until the end of your next turn.\nIf you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time, and you can dismiss such an effect as an action.\n\nShadow Arrow. You weave illusion magic into your arrow, causing it to occlude your foe's vision with shadows. The creature hit by the arrow takes an extra 2d6 psychic damage, and it must succeed on a Wisdom saving throw or be unable to see anything farther than 5 feet away until the start of your next turn.\nThe psychic damage increases to 4d6 when you reach 18th level in this class.\n\nGrasping Arrow. When this arrow strikes its target, conjuration magic creates grasping, poisonous brambles, which wrap around the target. The creature hit by the arrow takes an extra 2d6 poison damage, its speed is reduced by 10 feet, and it takes 2d6 slashing damage the first time on each turn it moves 1 foot or more without teleporting. The target or any creature that can reach it can use its action to remove the brambles with a successful Strength (Athletics) check against your Arcane Shot save DC. Otherwise, the brambles last for 1 minute or until you use this option again.\n\nmisty step teleport 30 ft away\n\ngrease:\nSlick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.\n\nWhen the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Dexterity saving throw or fall prone.\n\nsword burst:\nYou create a momentary circle of spectral blades that sweep around you. All other creatures within 5 feet of you must succeed on a Dexterity saving throw or take 1d6 force damage.\nThis spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6).\n\nMessage:\nYou point your finger toward a creature within range and whisper a message. The target (and only the target) hears the message and can reply in a whisper that only you can hear.\n\nYou can cast this spell through solid objects if you are familiar with the target and know it is beyond the barrier. Magical silence, 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood blocks the spell. The spell doesn't have to follow a straight line and can travel freely around corners or through openings.\n\nExtra Attack\nPHB p72\n[–]\nBeginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.\n\ninvisibility\nLevel 2 Illusion\nCasting Time: Action\nRange: Touch\nComponents: V, S, M (an eyelash in gum arabic)\nDuration: Concentration, up to 1 hour\nA creature you touch has the Invisible condition until the spell ends. The spell ends early immediately after the target makes an attack roll, deals damage, or casts a spell.\n\nUsing a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 2.\n\n",
+  "classResources": [
+    {
+      "name": "Second Wind",
+      "current": "1",
+      "max": "1",
+      "recharge": "Short Rest",
+      "die": "1d10+5",
+      "notes": "Bonus Action self-heal"
+    },
+    {
+      "name": "Action Surge",
+      "current": "1",
+      "max": "1",
+      "recharge": "Short Rest",
+      "notes": "1 additional action on your turn"
+    },
+    {
+      "name": "Arcane Shot",
+      "current": "2",
+      "max": "2",
+      "recharge": "Short Rest",
+      "die": "2d6",
+      "saveDC": "14",
+      "notes": "Arcane Shot Save DC 14 (8+PB+INT) · 1/turn on shortbow/longbow hit"
+    },
+    {
+      "name": "Fey Step",
+      "current": "1",
+      "max": "1",
+      "recharge": "Short Rest",
+      "saveDC": "14",
+      "notes": "Bonus Action: teleport up to 30 ft to an unoccupied space you can see (Eladrin)"
+    },
+    {
+      "name": "Magic Initiate: Grease",
+      "current": "1",
+      "max": "1",
+      "recharge": "Long Rest",
+      "notes": "1 free cast at 1st level per Long Rest"
+    }
+  ],
+  "classFeatures": [
+    {
+      "name": "Fighting Style",
+      "source": "Fighter 1",
+      "level": 1,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "You adopt a particular style of fighting as your specialty. Choose one of the following options. You can't take the same Fighting Style option more than once, even if you get to choose again.",
+      "collapsed": true
+    },
+    {
+      "name": "Second Wind",
+      "source": "Fighter 1",
+      "level": 1,
+      "category": "class",
+      "actionType": "Bonus Action",
+      "resourceName": "Second Wind",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "You have a limited well of stamina that you can draw on to protect yourself from harm. On your turn, you can use a bonus action to regain hit points equal to 1d10 + your fighter level.\n\nOnce you use this feature, you must finish a short or long rest before you can use it again.",
+      "collapsed": true
+    },
+    {
+      "name": "Action Surge",
+      "source": "Fighter 2",
+      "level": 2,
+      "category": "class",
+      "actionType": "Special (Free)",
+      "resourceName": "Action Surge",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "Starting at 2nd level, you can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action.\n\nOnce you use this feature, you must finish a short or long rest before you can use it again. Starting at 17th level, you can use it twice before a rest, but only once on the same turn.",
+      "collapsed": true
+    },
+    {
+      "name": "Martial Versatility",
+      "source": "Fighter 4 (TCE)",
+      "level": 4,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can do one of the following, as you shift the focus of your martial practice:\n\n• Replace a fighting style you know with another fighting style available to fighters.\n\n• If you know any maneuvers from the Battle Master archetype, you can replace one maneuver you know with a different maneuver.",
+      "collapsed": true
+    },
+    {
+      "name": "Extra Attack",
+      "source": "Fighter 5",
+      "level": 5,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.\n\nThe number of attacks increases to three when you reach 11th level in this class and to four when you reach 20th level in this class.",
+      "collapsed": true
+    },
+    {
+      "name": "Arcane Archer Lore",
+      "source": "Arcane Archer 3 (XGE)",
+      "level": 3,
+      "category": "subclass",
+      "actionType": "Passive",
+      "description": "At 3rd level, you learn magical theory or some of the secrets of nature—typical for practitioners of this elven martial tradition. You choose to gain proficiency in either the Arcana or the Nature skill, and you choose to learn either the prestidigitation or the druidcraft cantrip.",
+      "collapsed": true
+    },
+    {
+      "name": "Arcane Shot",
+      "source": "Arcane Archer 3 (XGE)",
+      "level": 3,
+      "category": "subclass",
+      "actionType": "Passive",
+      "description": "At 3rd level, you learn to unleash special magical effects with some of your shots. When you gain this feature, you learn two Arcane Shot options of your choice (see \"Arcane Shot Options\" below).\n\nOnce per turn when you fire an arrow from a shortbow or longbow as part of the Attack action, you can apply one of your Arcane Shot options to that arrow. You decide to use the option when the arrow hits a creature, unless the option doesn't involve an attack roll. You have two uses of this ability, and you regain all expended uses of it when you finish a short or long rest.\n\nYou gain an additional Arcane Shot option of your choice when you reach certain levels in this class: 7th, 10th, 15th, and 18th level. Each option also improves when you become an 18th-level fighter.",
+      "collapsed": true
+    },
+    {
+      "name": "Arcane Shot Options",
+      "source": "Arcane Archer 3 (XGE)",
+      "level": 3,
+      "category": "subclass",
+      "actionType": "Passive",
+      "description": "The Arcane Shot feature lets you choose options for it at certain levels. The options are presented here in alphabetical order. They are all magical effects, and each one is associated with one of the schools of magic.\n\nIf an option requires a saving throw, your Arcane Shot save DC is calculated as follows:\n\nArcane Shot save DC = 8 + your proficiency bonus + your INT modifier",
+      "collapsed": true
+    },
+    {
+      "name": "Arcane Archer Lore: Prestidigitation",
+      "source": "Arcane Archer 3 (XGE)",
+      "level": 3,
+      "category": "feature_spell",
+      "actionType": "Action",
+      "resourceCost": "Cantrip",
+      "range": "10 feet",
+      "duration": "Up to 1 hour",
+      "description": "Transmutation cantrip\nCasting Time: Action\nRange: 10 feet\nComponents: V, S\nDuration: Up to 1 hour\n\nThis spell is a minor magical trick that novice spellcasters use for practice. You create a harmless sensory effect, light/snuff a small flame, clean/soil up to 1 cubic foot, chill/warm/flavor up to 1 cubic foot for 1 hour, make a small mark/symbol for 1 hour, or create a tiny trinket/illusory image until the end of your next turn.",
+      "collapsed": true
+    },
+    {
+      "name": "Fey Step (Eladrin)",
+      "source": "Elf (Eladrin)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Bonus Action",
+      "resourceName": "Fey Step",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "range": "Self (30 feet)",
+      "duration": "Instantaneous",
+      "description": "As a bonus action, you can magically teleport up to 30 feet to an unoccupied space you can see (cast Misty Step). Once you use this trait, you can't do so again until you finish a short or long rest.",
+      "collapsed": true
+    },
+    {
+      "name": "Magic Initiate",
+      "source": "Feat (PHB)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Action",
+      "description": "Choose a class: bard, cleric, druid, sorcerer, warlock, or wizard. You learn two cantrips of your choice from that class's spell list.\n\nIn addition, choose one 1st-level spell to learn from that same list. Using this feat, you can cast the spell once at its lowest level, and you must finish a long rest before you can cast it in this way again.",
+      "collapsed": true
+    },
+    {
+      "name": "Darkvision (60 ft)",
+      "source": "Elf (PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "Accustomed to twilit forests and the night sky, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray.",
+      "collapsed": true
+    },
+    {
+      "name": "Fey Ancestry",
+      "source": "Elf (PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You have advantage on saving throws against being charmed, and magic can't put you to sleep.",
+      "collapsed": true
+    },
+    {
+      "name": "Trance",
+      "source": "Elf (PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "Elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. After resting in this way, you gain the same benefit that a human does from 8 hours of sleep.",
+      "collapsed": true
+    },
+    {
+      "name": "City Secrets",
+      "source": "Urchin (PHB)",
+      "level": 1,
+      "category": "background",
+      "actionType": "Passive",
+      "description": "You know the secret patterns and flow to cities and can find passages through the urban sprawl that others would miss. When you are not in combat, you (and companions you lead) can travel between any two locations in the city twice as fast as your speed would normally allow.",
+      "collapsed": true
+    },
+    {
+      "name": "Fighting Style: Archery",
+      "source": "Fighter 1 (PHB)",
+      "level": 1,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "You gain a +2 bonus to attack rolls you make with ranged weapons.",
+      "collapsed": true
+    },
+    {
+      "name": "Arcane Shot: Shadow Arrow",
+      "source": "Arcane Archer 3 (XGE)",
+      "level": 3,
+      "category": "optional",
+      "actionType": "On Hit / Trigger",
+      "resourceName": "Arcane Shot",
+      "resourceCost": "1 Shot",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "You weave illusion magic into your arrow, causing it to occlude your foe's vision with shadows. The creature hit by the arrow takes an extra 2d6 psychic damage, and it must succeed on a Wisdom saving throw against your Arcane Shot save DC or be unable to see anything farther than 5 feet away until the start of your next turn.\n\nThe psychic damage increases to 4d6 when you reach 18th level in this class.",
+      "collapsed": true
+    },
+    {
+      "name": "Arcane Shot: Grasping Arrow",
+      "source": "Arcane Archer 3 (XGE)",
+      "level": 3,
+      "category": "optional",
+      "actionType": "On Hit / Trigger",
+      "resourceName": "Arcane Shot",
+      "resourceCost": "1 Shot",
+      "costAmount": 1,
+      "costMax": 1,
+      "description": "When this arrow strikes its target, conjuration magic creates grasping, poisonous brambles, which wrap around the target. The creature hit by the arrow takes an extra 2d6 poison damage, its speed is reduced by 10 feet, and it takes 2d6 slashing damage the first time on each turn it moves 1 foot or more without teleporting. The target or any creature that can reach it can use its action to remove the brambles with a successful Strength (Athletics) check against your Arcane Shot save DC. Otherwise, the brambles last for 1 minute or until you use this option again.",
+      "collapsed": true
+    },
+    {
+      "name": "Magic Initiate: Sword Burst",
+      "source": "Feat: Magic Initiate (TCE)",
+      "level": 1,
+      "category": "feature_spell",
+      "actionType": "Action",
+      "resourceCost": "Cantrip",
+      "range": "Self (5-foot radius)",
+      "duration": "Instantaneous",
+      "description": "Conjuration cantrip\nCasting Time: Action\nRange: Self (5-foot radius)\nComponents: V\nDuration: Instantaneous\n\nYou create a momentary circle of spectral blades that sweep around you. All other creatures within 5 feet of you must succeed on a Dexterity saving throw or take 2d6 force damage (at 5th level; 1d6 at 1st, 3d6 at 11th, 4d6 at 17th).",
+      "collapsed": true
+    },
+    {
+      "name": "Magic Initiate: Message",
+      "source": "Feat: Magic Initiate (PHB)",
+      "level": 1,
+      "category": "feature_spell",
+      "actionType": "Action",
+      "resourceCost": "Cantrip",
+      "range": "120 feet",
+      "duration": "1 round",
+      "description": "Transmutation cantrip\nCasting Time: Action\nRange: 120 feet\nComponents: V, S, M (a short piece of copper wire)\nDuration: 1 round\n\nYou point your finger toward a creature within range and whisper a message. The target (and only the target) hears the message and can reply in a whisper that only you can hear.",
+      "collapsed": true
+    },
+    {
+      "name": "Magic Initiate: Grease",
+      "source": "Feat: Magic Initiate (PHB)",
+      "level": 1,
+      "category": "feature_spell",
+      "actionType": "Action",
+      "resourceName": "Magic Initiate: Grease",
+      "resourceCost": "1/Long Rest",
+      "costAmount": 1,
+      "costMax": 1,
+      "range": "60 feet",
+      "duration": "1 minute",
+      "description": "1st-level conjuration\nCasting Time: Action\nRange: 60 feet\nComponents: V, S, M (a bit of pork rind or butter)\nDuration: 1 minute\n\nSlick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.\n\nWhen the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Dexterity saving throw or fall prone.",
+      "collapsed": true
+    }
+  ],
+  "spellcasting": {
+    "isCaster": false,
+    "levels": [
+      {
+        "level": 0,
+        "spells": null
+      },
+      {
+        "level": 1,
+        "spells": null
+      },
+      {
+        "level": 2,
+        "spells": null
+      },
+      {
+        "level": 3,
+        "spells": null
+      },
+      {
+        "level": 4,
+        "spells": null
+      },
+      {
+        "level": 5,
+        "spells": null
+      },
+      {
+        "level": 6,
+        "spells": null
+      },
+      {
+        "level": 7,
+        "spells": null
+      },
+      {
+        "level": 8,
+        "spells": null
+      },
+      {
+        "level": 9,
+        "spells": null
+      }
+    ]
+  },
+  "personality": {
+    "traits": "I bluntly say what others are hinting at or hiding.",
+    "ideals": "\tChange. The low are lifted up, and the high and mighty are brought down. Change is the nature of things. (Chaotic)",
+    "bonds": "No one else should have to endure the hardships I've been through.",
+    "flaws": "I will never fully trust anyone other than myself."
+  },
+  "companionInventory": "==Party Cart & Treasure==\n300 gold\n2 pieces of dagger broken blade\n100 platinum pices\n30 azarite gemstones 2 lbs\nall stuffbs in cart\n3100 lbs cart and mule\"Agar\"\nanother horse cart\n5 platinum pieces.",
+  "expandedSections": {
+    "campaign_notes": false,
+    "class_resources": true,
+    "companion_inventory": true,
+    "death_saves": false,
+    "deity": true,
+    "experience_points": false,
+    "personality": true,
+    "private_notes": false,
+    "quests_statblock": false,
+    "spell_level_0": false,
+    "spell_level_1": false,
+    "spell_level_2": false,
+    "spell_level_3": false,
+    "spell_level_4": false,
+    "spell_level_5": false,
+    "spell_level_6": false,
+    "spell_level_7": false,
+    "spell_level_8": false,
+    "spell_level_9": false,
+    "spellbook_notes": false,
+    "spellcasting": false
+  },
+  "rawMythWeavers": {
+    "__txt_bonds": "No one else should have to endure the hardships I've been through.",
+    "__txt_features_traits": "KNOWS SECRET Passages travel twice as fast through the city\n\narchery +2 to ranged weapon attacks\n\nSecond wind : 1:d10 plus fighter level\nYou have a limited well of stamina that you can draw on to protect yourself from harm. On your turn, you can use a bonus action to regain hit points equal to 1d10 + your fighter level.\nOnce you use this feature, you must finish a short or long rest before you can use it again.\n\n\nAction surge\nStarting at 2nd level, you can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action.\n\nOnce you use this feature, you must finish a short or long rest before you can use it again. Starting at 17th level, you can use it twice before a rest, but only once on the same turn.\nThis spell is a minor magical trick that novice spellcasters use for practice. You create one of the following magical effects within range:\n\nPredesttidiation\nYou create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.\nYou instantaneously light or snuff out a candle, a torch, or a small campfire.\nYou instantaneously clean or soil an object no larger than 1 cubic foot.\nYou chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour.\nYou make a color, a small mark, or a symbol appear on an object or a surface for 1 hour.\nYou create a nonmagical trinket or an illusory image that can fit in your hand and that lasts until the end of your next turn.\nIf you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time, and you can dismiss such an effect as an action.\n\nShadow Arrow. You weave illusion magic into your arrow, causing it to occlude your foe's vision with shadows. The creature hit by the arrow takes an extra 2d6 psychic damage, and it must succeed on a Wisdom saving throw or be unable to see anything farther than 5 feet away until the start of your next turn.\nThe psychic damage increases to 4d6 when you reach 18th level in this class.\n\nGrasping Arrow. When this arrow strikes its target, conjuration magic creates grasping, poisonous brambles, which wrap around the target. The creature hit by the arrow takes an extra 2d6 poison damage, its speed is reduced by 10 feet, and it takes 2d6 slashing damage the first time on each turn it moves 1 foot or more without teleporting. The target or any creature that can reach it can use its action to remove the brambles with a successful Strength (Athletics) check against your Arcane Shot save DC. Otherwise, the brambles last for 1 minute or until you use this option again.\n\nmisty step teleport 30 ft away\n\ngrease:\nSlick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.\n\nWhen the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a Dexterity saving throw or fall prone.\n\nsword burst:\nYou create a momentary circle of spectral blades that sweep around you. All other creatures within 5 feet of you must succeed on a Dexterity saving throw or take 1d6 force damage.\nThis spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6).\n\nMessage:\nYou point your finger toward a creature within range and whisper a message. The target (and only the target) hears the message and can reply in a whisper that only you can hear.\n\nYou can cast this spell through solid objects if you are familiar with the target and know it is beyond the barrier. Magical silence, 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood blocks the spell. The spell doesn't have to follow a straight line and can travel freely around corners or through openings.\n\nExtra Attack\nPHB p72\n[–]\nBeginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.\n\ninvisibility\nLevel 2 Illusion\nCasting Time: Action\nRange: Touch\nComponents: V, S, M (an eyelash in gum arabic)\nDuration: Concentration, up to 1 hour\nA creature you touch has the Invisible condition until the spell ends. The spell ends early immediately after the target makes an attack roll, deals damage, or casts a spell.\n\nUsing a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 2.\n\n",
+    "__txt_flaws": "I will never fully trust anyone other than myself.",
+    "__txt_ideals": "\tChange. The low are lifted up, and the high and mighty are brought down. Change is the nature of things. (Chaotic)",
+    "__txt_personality": "I bluntly say what others are hinting at or hiding.",
+    "_meta_sheet_data_version": "1",
+    "acrobatics_cc": "1",
+    "acrobatics_mod": "+6",
+    "age": "434",
+    "alignment": "cn",
+    "animal_handling_mod": "+1",
+    "arcana_cc": "1",
+    "arcana_mod": "+6",
+    "armor_class": "15",
+    "athletics_mod": "0",
+    "background": "urchin",
+    "campaign": "curse of strad",
+    "caster": "1",
+    "casting_ability": "+3",
+    "charisma": "8",
+    "charisma_mod": "-1",
+    "class": "fighter",
+    "constitution": "12",
+    "constitution_mod": "1",
+    "constitution_save": "+4",
+    "constitution_save_cc": "1",
+    "currency_gp": "7",
+    "currency_sp": "5",
+    "deception_mod": "-1",
+    "deity": "corellon lathrian",
+    "dexterity": "16",
+    "dexterity_mod": "3",
+    "equip10_": "1 torches",
+    "equip10_weight": "1lbs",
+    "equip11_": "pack of cards",
+    "equip12_": "leather eye patch",
+    "equip13_": "30 silver",
+    "equip14_": "theives tools",
+    "equip15_": "47 ep",
+    "equip15_weight": "",
+    "equip16_": "chain armour",
+    "equip16_weight": "20 lbs",
+    "equip18_": "diguise kit",
+    "equip18_weight": "3lbs",
+    "equip1_": "SMALL KNIFE",
+    "equip2_": "MAP OF THE CITY I GREW UP ITN",
+    "equip3_": "PET MOUSE",
+    "equip4_": "TOKEN TO REMEMBER MY PARENTS BY",
+    "equip5_": "SET OF COMMON CLOTHES",
+    "equip5_weight": "3LBS",
+    "equip6_": "POUCH",
+    "equip6_weight": "1 LB",
+    "equip7_": "leather armor",
+    "equip7_weight": "10lbs",
+    "equip8_": "back pack",
+    "equip8_weight": "5lbs",
+    "equip9_": "5  days of rations",
+    "equip9_weight": "10lbs",
+    "eyes_color": "green",
+    "gender": "excuse me!",
+    "hair_color": "black",
+    "height": "5 9",
+    "history_cc": "1",
+    "history_mod": "+6",
+    "hit_dice": "4 d10",
+    "hp": "40",
+    "insight_mod": "+1",
+    "intelligence": "16",
+    "intelligence_mod": "3",
+    "intimidation_mod": "-1",
+    "investigation_mod": "+3",
+    "language_1": "elven",
+    "language_2": "common",
+    "level": "4",
+    "max_hp": "46",
+    "medicine_mod": "+1",
+    "name": "Kriegar",
+    "nature_mod": "+3",
+    "passive_perception": "13+",
+    "perception_cc": "1",
+    "perception_mod": "+4",
+    "performance_mod": "-1",
+    "persuasion_mod": "-1",
+    "player": "aaron",
+    "proficiency_1": "disguise kit",
+    "proficiency_11": "weight",
+    "proficiency_12": "40lbs",
+    "proficiency_3": "theives tools",
+    "proficiency_5": " light armor, medium armor, heavy armor, shields",
+    "proficiency_7": ": simple weapons, martial weapons",
+    "proficiency_bonus": "+3",
+    "race": "elf eledrin",
+    "religion_mod": "+3",
+    "save_dc": "13",
+    "skin_color": "light",
+    "sleight_of_hand_cc": "1",
+    "sleight_of_hand_mod": "+6",
+    "speed": "30",
+    "spell_0_1": "prestidigitation",
+    "spell_0_13": "sheild 5 lbs",
+    "spell_0_2": "misty step teleport 30 ft once short rest to restore",
+    "spell_0_5": "small harmless magical act",
+    "spell_2_2": "300 gold",
+    "spell_2_3": "2 pieces of dagger broken blade",
+    "spell_2_4": "100 platinum pices",
+    "spell_2_5": "30 azarite gemstones 2 lbs",
+    "spell_2_6": "all stuffbs in cart",
+    "spell_2_7": " 3100 lbs cart and mule\"Agar\"",
+    "spell_2_8": "another horse cart",
+    "spell_2_9": "5 platinum pieces.",
+    "stealth_cc": "1",
+    "stealth_mod": "+6",
+    "strength": "10",
+    "strength_mod": "0",
+    "strength_save": "+3",
+    "strength_save_cc": "1",
+    "survival_mod": "+1",
+    "temp_hp": "8",
+    "weapon_1_attack": "+7 2lbs",
+    "weapon_1_dmg": "1 D8 pierce",
+    "weapon_1_name": "longbow",
+    "weapon_2_attack": "+5 to hit",
+    "weapon_2_dmg": "1 d8 piercing",
+    "weapon_2_name": "rapier 2lbs",
+    "weapon_3_attack": "+2 AC when equipped",
+    "weapon_3_dmg": "6 LBS",
+    "weapon_3_name": "sheild",
+    "weapon_4_attack": "+7 to hit if thrown",
+    "weapon_4_dmg": "1d6 slashing ",
+    "weapon_4_name": " duel hand axes",
+    "weapon_5_attack": "4lbs",
+    "weight": "180",
+    "wisdom": "13",
+    "wisdom_mod": "1"
+  }
+}
