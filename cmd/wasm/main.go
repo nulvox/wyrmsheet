@@ -154,6 +154,24 @@ func normalizeClassFeaturesJS() js.Func {
 	})
 }
 
+func parseMythWeaversURLJS() js.Func {
+	return js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 {
+			return errorResult(errMissingArg)
+		}
+		id, err := character.ParseMythWeaversSheetID(args[0].String())
+		if err != nil {
+			return errorResult(err)
+		}
+		res := map[string]string{
+			"sheetId": id,
+			"apiUrl":  "https://www.myth-weavers.com/api/sheets/" + id + "/data",
+		}
+		out, _ := json.Marshal(res)
+		return string(out)
+	})
+}
+
 func main() {
 	js.Global().Set("createCharacter", createCharacter())
 	js.Global().Set("updateCharacter", updateCharacter())
@@ -161,6 +179,7 @@ func main() {
 	js.Global().Set("exportCharacter", exportCharacter())
 	js.Global().Set("validateCharacter", validateCharacterJS())
 	js.Global().Set("normalizeClassFeatures", normalizeClassFeaturesJS())
+	js.Global().Set("parseMythWeaversURL", parseMythWeaversURLJS())
 	js.Global().Get("console").Call("log", "Wyrmsheet WASM loaded")
 
 	select {}

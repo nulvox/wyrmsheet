@@ -41,15 +41,21 @@ async function initWasm() {
         }
     });
 
+    function handleImportedCharacter(char, envelope) {
+        characters[char.id] = char;
+        Storage.saveCharacter(char);
+        TabManager.createTab(char.id, char.name || "Unnamed");
+        if (envelope && envelope.sourceFormat === "mythweavers") {
+            Share.showToast("Imported Myth-Weavers 5e sheet: " + (char.name || "Character"));
+        }
+    }
+
     document.getElementById("import-btn").addEventListener("click", function () {
-        ImportExport.importJSON(function (char, envelope) {
-            characters[char.id] = char;
-            Storage.saveCharacter(char);
-            TabManager.createTab(char.id, char.name || "Unnamed");
-            if (envelope && envelope.sourceFormat === "mythweavers") {
-                Share.showToast("Imported Myth-Weavers 5e sheet: " + (char.name || "Character"));
-            }
-        });
+        ImportExport.importJSON(handleImportedCharacter);
+    });
+
+    document.getElementById("import-mw-url-btn").addEventListener("click", function () {
+        ImportExport.openMythWeaversURLModal(handleImportedCharacter);
     });
 
     document.getElementById("share-btn").addEventListener("click", function () {
@@ -135,6 +141,13 @@ function showEmptyState() {
         newCharacterTab();
     });
 
+    var importUrlBtn = document.createElement("button");
+    importUrlBtn.className = "btn";
+    importUrlBtn.textContent = "Import from Myth-Weavers URL";
+    importUrlBtn.addEventListener("click", function () {
+        document.getElementById("import-mw-url-btn").click();
+    });
+
     var importBtn = document.createElement("button");
     importBtn.className = "btn";
     importBtn.textContent = "Import Myth-Weavers / Wyrmsheet JSON";
@@ -143,6 +156,7 @@ function showEmptyState() {
     });
 
     btnRow.appendChild(createBtn);
+    btnRow.appendChild(importUrlBtn);
     btnRow.appendChild(importBtn);
 
     empty.appendChild(heading);

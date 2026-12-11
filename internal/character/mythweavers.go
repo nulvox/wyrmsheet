@@ -2,36 +2,177 @@ package character
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 )
 
-// IsMythWeaversJSON detects whether raw JSON bytes represent a Myth-Weavers sheet export.
-func IsMythWeaversJSON(data []byte) bool {
-	var raw map[string]any
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return false
+var (
+	reValidMWSheetID = regexp.MustCompile(`^(?:[0-9]+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$`)
+	reMWAPIPathID    = regexp.MustCompile(`/api/sheets/([0-9]+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?:/|$)`)
+)
+
+// ParseMythWeaversSheetID extracts and validates a numeric or UUID sheet ID from a Myth-Weavers URL or raw ID.
+func ParseMythWeaversSheetID(input string) (string, error) {
+	raw := strings.TrimSpace(input)
+	if raw == "" {
+		return "", errors.New("empty Myth-Weavers sheet URL or ID")
 	}
-	if _, ok := raw["_meta_sheet_data_version"]; ok {
+	if reValidMWSheetID.MatchString(raw) {
+		return raw, nil
+	}
+
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "", fmt.Errorf("invalid Myth-Weavers URL: %w", err)
+	}
+	if u.Scheme != "" && u.Scheme != "http" && u.Scheme != "https" {
+		return "", fmt.Errorf("unsupported URL scheme %q", u.Scheme)
+	}
+	host := strings.ToLower(u.Hostname())
+	if host != "" && host != "myth-weavers.com" && !strings.HasSuffix(host, ".myth-weavers.com") {
+		return "", fmt.Errorf("URL host %q is not myth-weavers.com", host)
+	}
+
+	// 1. Check query parameters (?id=2530223 or ?sheetid=2530223)
+	q := u.Query()
+	for _, key := range []string{"id", "sheetid", "sheet_id"} {
+		if candidate := strings.TrimSpace(q.Get(key)); reValidMWSheetID.MatchString(candidate) {
+			return candidate, nil
+		}
+	}
+
+	// 2. Check URL fragment (#id=2530223)
+	frag := strings.TrimLeft(u.Fragment, "#?")
+	if frag != "" {
+		if reValidMWSheetID.MatchString(frag) {
+			return frag, nil
+		}
+		if fq, err := url.ParseQuery(frag); err == nil {
+			for _, key := range []string{"id", "sheetid", "sheet_id"} {
+				if candidate := strings.TrimSpace(fq.Get(key)); reValidMWSheetID.MatchString(candidate) {
+					return candidate, nil
+				}
+			}
+		}
+	}
+
+	// 3. Check /api/sheets/<id>/data path
+	if m := reMWAPIPathID.FindStringSubmatch(u.Path); len(m) >= 2 {
+		return m[1], nil
+	}
+
+	return "", fmt.Errorf("could not extract a valid Myth-Weavers sheet ID from %q", raw)
+}
+
+func isFlatMythWeaversMap(m map[string]any) bool {
+	if _, ok := m["_meta_sheet_data_version"]; ok {
 		return true
 	}
-	// Also check if wrapped in sheet_data.jsondata or has typical Myth-Weavers keys without "abilities" array
-	if _, hasAbilities := raw["abilities"]; !hasAbilities {
-		if _, hasEquip := raw["equip1_"]; hasEquip {
+	if _, hasAbilities := m["abilities"]; !hasAbilities {
+		if _, hasEquip := m["equip1_"]; hasEquip {
 			return true
 		}
-		if _, hasTxt := raw["__txt_features_traits"]; hasTxt {
+		if _, hasTxt := m["__txt_features_traits"]; hasTxt {
 			return true
 		}
 	}
 	return false
 }
 
-// FromMythWeaversJSON parses a Myth-Weavers D&D 5e JSON export into a Character.
+// unwrapMythWeaversPayload handles flat Myth-Weavers JSON backups as well as
+// full `/api/sheets/<id>/data` responses (`{"data":{"sheet_data":{...}}}`)
+// and nested `sheet_data.jsondata` envelopes.
+func unwrapMythWeaversPayload(top map[string]any) (map[string]any, error) {
+	if canView, ok := top["can_view"].(bool); ok && !canView {
+		return nil, errors.New("this Myth-Weavers sheet is private (can_view is false)")
+	}
+
+	// Case 1: Full /api/sheets/<id>/data envelope: {"data": {"sheet_data": {...}, ...}}
+	if dataObj, ok := top["data"].(map[string]any); ok {
+		if tmpl, ok := dataObj["sheet_template"].(map[string]any); ok {
+			tmplPath, _ := tmpl["path"].(string)
+			tmplName, _ := tmpl["name"].(string)
+			if tmplPath != "" && !strings.EqualFold(tmplPath, "dnd5e") {
+				label := tmplName
+				if label == "" {
+					label = tmplPath
+				}
+				return nil, fmt.Errorf("unsupported Myth-Weavers sheet template %q (only Dungeons & Dragons 5e sheets are supported)", label)
+			}
+		}
+		sd, ok := dataObj["sheet_data"].(map[string]any)
+		if !ok {
+			return nil, errors.New("Myth-Weavers API payload does not contain sheet_data")
+		}
+		if jd, ok := sd["jsondata"].(map[string]any); ok {
+			sd = jd
+		}
+		copied := make(map[string]any, len(sd)+2)
+		for k, v := range sd {
+			copied[k] = v
+		}
+		if existingName, _ := copied["name"].(string); strings.TrimSpace(existingName) == "" {
+			if envName, _ := dataObj["name"].(string); strings.TrimSpace(envName) != "" {
+				copied["name"] = strings.TrimSpace(envName)
+			}
+		}
+		return copied, nil
+	}
+
+	// Case 2: Top-level {"sheet_data": {...}} wrapper
+	if sd, ok := top["sheet_data"].(map[string]any); ok {
+		if jd, ok := sd["jsondata"].(map[string]any); ok {
+			return jd, nil
+		}
+		return sd, nil
+	}
+
+	return top, nil
+}
+
+// IsMythWeaversJSON detects whether raw JSON bytes represent a Myth-Weavers sheet export or API payload.
+func IsMythWeaversJSON(data []byte) bool {
+	var raw map[string]any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return false
+	}
+	if isFlatMythWeaversMap(raw) {
+		return true
+	}
+	if canView, ok := raw["can_view"].(bool); ok && !canView {
+		return true
+	}
+	if dataObj, ok := raw["data"].(map[string]any); ok {
+		if _, hasSD := dataObj["sheet_data"]; hasSD {
+			return true
+		}
+		if _, hasTmpl := dataObj["sheet_template"]; hasTmpl {
+			return true
+		}
+	}
+	if sd, ok := raw["sheet_data"].(map[string]any); ok {
+		if isFlatMythWeaversMap(sd) {
+			return true
+		}
+		if jd, ok := sd["jsondata"].(map[string]any); ok && isFlatMythWeaversMap(jd) {
+			return true
+		}
+	}
+	return false
+}
+
+// FromMythWeaversJSON parses a Myth-Weavers D&D 5e JSON export or `/api/sheets/<id>/data` response into a Character.
 func FromMythWeaversJSON(data []byte) (*Character, error) {
-	var rawAny map[string]any
-	if err := json.Unmarshal(data, &rawAny); err != nil {
+	var topAny map[string]any
+	if err := json.Unmarshal(data, &topAny); err != nil {
+		return nil, err
+	}
+	rawAny, err := unwrapMythWeaversPayload(topAny)
+	if err != nil {
 		return nil, err
 	}
 

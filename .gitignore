@@ -10,6 +10,10 @@
 *.test
 *.out
 
+# Python
+__pycache__/
+*.py[cod]
+
 # Local Makefile overrides (e.g. custom PORT)
 Makefile.local
 
