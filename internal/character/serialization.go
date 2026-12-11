@@ -25,6 +25,7 @@ func FromJSON(data []byte) (*Character, error) {
 		return nil, err
 	}
 	c.SyncHitDice()
+	c.SyncClassLevels()
 	return c, nil
 }
 

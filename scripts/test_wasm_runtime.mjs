@@ -386,6 +386,79 @@ if (hd2.hitDice !== "5/5d8 / 3/3d10") {
     throw new Error(`Expected summary "5/5d8 / 3/3d10" after Long Rest, got ${JSON.stringify(hd2.hitDice)}`);
 }
 
+// 8c. Test the class levels bar: rows, steppers, derived total level
+const clChar = JSON.parse(createdEnv.character);
+clChar.id = "class-levels-ui-test";
+globalThis.characters[clChar.id] = clChar;
+const clContainer = new MockElement("div");
+bodyEl.appendChild(clContainer);
+globalThis.CharacterUI.renderCharacterSheetInto(clChar, clContainer);
+if (clChar.classLevels && clChar.classLevels.length !== 0) {
+    throw new Error(`Expected no class level rows initially, got ${JSON.stringify(clChar.classLevels)}`);
+}
+const findClassBtn = (text) => clContainer.querySelectorAll("button").find((b) => b.textContent.includes(text));
+const addClassBtn = findClassBtn("+ New Class");
+if (!addClassBtn) {
+    throw new Error("Could not find '+ New Class' button");
+}
+addClassBtn.click();
+let nameInputs = clContainer.querySelectorAll(".class-level-name");
+if (nameInputs.length !== 1) {
+    throw new Error(`Expected 1 class name input after adding a row, got ${nameInputs.length}`);
+}
+nameInputs[0].value = "Fighter";
+for (const fn of nameInputs[0].listeners["input"] || []) fn();
+if (clChar.classLevels[0].name !== "Fighter") {
+    throw new Error(`Expected class name to persist, got ${JSON.stringify(clChar.classLevels)}`);
+}
+const plusBtn = () => clContainer.querySelectorAll(".class-level-adjust").find((b) => b.textContent === "+");
+plusBtn().click();
+plusBtn().click();
+if (clChar.classLevels[0].levels !== 3) {
+    throw new Error(`Expected Fighter levels 3 after two + clicks, got ${clChar.classLevels[0].levels}`);
+}
+if (clChar.level !== 3) {
+    throw new Error(`Expected derived level 3, got ${clChar.level}`);
+}
+findClassBtn("+ New Class").click();
+nameInputs = clContainer.querySelectorAll(".class-level-name");
+if (nameInputs.length !== 2) {
+    throw new Error(`Expected 2 class name inputs after second row, got ${nameInputs.length}`);
+}
+nameInputs[1].value = "Rogue";
+for (const fn of nameInputs[1].listeners["input"] || []) fn();
+const minusBtns = () => clContainer.querySelectorAll(".class-level-adjust").filter((b) => b.textContent === "\u2212");
+if (minusBtns().length !== 2) {
+    throw new Error(`Expected 2 minus buttons, got ${minusBtns().length}`);
+}
+// Rogue row starts at 1 level; bump it to 2 then derived level must be 5
+plusBtn().click();
+if (clChar.level !== 5) {
+    throw new Error(`Expected derived level 5 (Fighter 3 + Rogue 2), got ${clChar.level}`);
+}
+const clTotalBadge = clContainer.querySelectorAll(".class-level-total")[0];
+if (!clTotalBadge || clTotalBadge.textContent !== "Total 5") {
+    throw new Error(`Expected total badge 'Total 5', got ${clTotalBadge && clTotalBadge.textContent}`);
+}
+// Identity Level input must be disabled while rows are tracked
+const levelWrap = clContainer.querySelectorAll(".field-level")[0];
+const levelInput = levelWrap && levelWrap.querySelectorAll("input")[0];
+if (!levelInput || !levelInput.disabled) {
+    throw new Error("Expected identity Level input to be disabled when class rows exist");
+}
+// Removing all rows returns to legacy mode
+const removeBtns = () => clContainer.querySelectorAll(".class-level-remove");
+removeBtns()[0].click();
+removeBtns()[0].click();
+if (clChar.classLevels && clChar.classLevels.length !== 0) {
+    throw new Error(`Expected all class rows removed, got ${JSON.stringify(clChar.classLevels)}`);
+}
+const levelWrapAfter = clContainer.querySelectorAll(".field-level")[0];
+const levelInputAfter = levelWrapAfter && levelWrapAfter.querySelectorAll("input")[0];
+if (levelInputAfter && levelInputAfter.disabled) {
+    throw new Error("Expected identity Level input to be re-enabled after clearing rows");
+}
+
 // 9. Test ImportExport.openMythWeaversURLModal (1-click local fetch, CORS static fallback, and Escape abort)
 MockElement.prototype.focus = function () {
     globalThis.document.activeElement = this;
@@ -598,7 +671,7 @@ for (const savedFile of [
     }
 }
 
-// 8c. Test Additional Inventories UI: add inventory, add items, toggle encumbrance, live weight badges
+// 8d. Test Additional Inventories UI: add inventory, add items, toggle encumbrance, live weight badges
 const invUiChar = JSON.parse(createdEnv.character);
 invUiChar.equipment = [{ name: "Longsword", weight: "3" }];
 globalThis.characters[invUiChar.id] = invUiChar;

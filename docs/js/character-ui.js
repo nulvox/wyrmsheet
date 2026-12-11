@@ -321,6 +321,12 @@ var CharacterUI = (function () {
                 saveCharacter(char);
             }
         }, { type: "number", min: 1, max: 20, className: "field-level" });
+        if ((char.classLevels || []).length > 0) {
+            // With class-level rows tracked, total level is derived from them.
+            var lvlInput = levelField.querySelector("input");
+            lvlInput.disabled = true;
+            lvlInput.title = "Derived from the Class Levels bar (sum of class levels)";
+        }
 
         var raceField = createFieldGroup("Race / Species", char.race, "e.g. Human (Variant), Elf (Eladrin)", function (v) {
             char.race = v;
@@ -514,6 +520,8 @@ var CharacterUI = (function () {
         ));
 
         section.appendChild(vitalsGrid);
+        // Class levels bar (multiclass tracking) sits above the hit dice bar.
+        section.appendChild(renderClassLevelsBar(char, container));
         // Hit dice tracker lives below the grid as a full-width bar (like the
         // death saves bar) so its pool rows never overflow a 100px vitals track.
         section.appendChild(renderHitDiceBar(char, container));
@@ -895,6 +903,134 @@ var CharacterUI = (function () {
 
     function rollDie(sides) {
         return 1 + Math.floor(Math.random() * sides);
+    }
+
+    // Class levels bar: one row per tracked class (name + level steppers) with
+    // a "+ New class" control. When any row exists the character's total level
+    // is derived from the rows (WASM SyncClassLevels).
+    function renderClassLevelsBar(char, container) {
+        var bar = document.createElement("div");
+        bar.className = "class-levels-bar";
+
+        var lbl = document.createElement("label");
+        lbl.textContent = "Class Levels";
+        bar.appendChild(lbl);
+
+        var charLevels = char.classLevels || [];
+        var rows = document.createElement("div");
+        rows.className = "class-level-rows";
+
+        // One shared datalist of the 13 standard classes for all name inputs.
+        var classDl = null;
+        if (typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes) {
+            classDl = document.createElement("datalist");
+            classDl.id = "class-levels-datalist-" + char.id;
+            Object.keys(ClassCatalogData.classes).sort().forEach(function (clsName) {
+                var opt = document.createElement("option");
+                opt.value = clsName;
+                classDl.appendChild(opt);
+            });
+            bar.appendChild(classDl);
+        }
+
+        charLevels.forEach(function (cl, idx) {
+            var row = document.createElement("div");
+            row.className = "class-level-row";
+
+            var nameIn = document.createElement("input");
+            nameIn.type = "text";
+            nameIn.className = "class-level-name";
+            nameIn.value = cl.name || "";
+            nameIn.placeholder = "e.g. Fighter";
+            nameIn.addEventListener("input", function () {
+                if (!char.classLevels) return;
+                char.classLevels[idx].name = nameIn.value;
+                saveCharacter(char);
+            });
+            if (classDl) {
+                nameIn.setAttribute("list", classDl.id);
+            }
+            row.appendChild(nameIn);
+
+            var minus = document.createElement("button");
+            minus.type = "button";
+            minus.className = "btn btn-small class-level-adjust";
+            minus.textContent = "\u2212";
+            minus.title = "Remove one level from " + (cl.name || "this class");
+            minus.disabled = (cl.levels || 0) <= 0;
+            minus.addEventListener("click", function () {
+                if (!char.classLevels || !char.classLevels[idx]) return;
+                char.classLevels[idx].levels = Math.max(0, (char.classLevels[idx].levels || 0) - 1);
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            row.appendChild(minus);
+
+            var count = document.createElement("span");
+            count.className = "class-level-count";
+            count.textContent = String(cl.levels || 0);
+            row.appendChild(count);
+
+            var plus = document.createElement("button");
+            plus.type = "button";
+            plus.className = "btn btn-small class-level-adjust";
+            plus.textContent = "+";
+            plus.title = "Add one level to " + (cl.name || "this class");
+            plus.addEventListener("click", function () {
+                if (!char.classLevels || !char.classLevels[idx]) return;
+                char.classLevels[idx].levels = Math.min(20, (char.classLevels[idx].levels || 0) + 1);
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            row.appendChild(plus);
+
+            var remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn btn-small class-level-remove";
+            remove.textContent = "\u00d7";
+            remove.title = "Remove this class row";
+            remove.addEventListener("click", function () {
+                if (!char.classLevels) return;
+                char.classLevels.splice(idx, 1);
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            row.appendChild(remove);
+
+            rows.appendChild(row);
+        });
+
+        if (charLevels.length === 0) {
+            var hint = document.createElement("div");
+            hint.className = "class-level-hint";
+            hint.textContent = "No class levels tracked";
+            rows.appendChild(hint);
+        }
+
+        bar.appendChild(rows);
+
+        var addWrap = document.createElement("div");
+        addWrap.className = "class-level-add";
+        var addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn btn-small";
+        addBtn.textContent = "+ New Class";
+        addBtn.title = "Track levels in an additional class (multiclass)";
+        addBtn.addEventListener("click", function () {
+            if (!char.classLevels) char.classLevels = [];
+            char.classLevels.push({ name: "", levels: 1 });
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        });
+        addWrap.appendChild(addBtn);
+
+        var total = document.createElement("span");
+        total.className = "class-level-total";
+        total.textContent = "Total " + (char.level || 1);
+        addWrap.appendChild(total);
+
+        bar.appendChild(addWrap);
+        return bar;
     }
 
     function constitutionModifier(char) {

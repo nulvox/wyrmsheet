@@ -971,3 +971,70 @@ func TestHitDiceMythWeaversImport(t *testing.T) {
 		}
 	}
 }
+
+func TestClassLevelsSync(t *testing.T) {
+	c := NewCharacter()
+	if len(c.ClassLevels) != 0 {
+		t.Fatalf("expected 0 class levels on new character, got %d", len(c.ClassLevels))
+	}
+	if c.Level != 1 {
+		t.Fatalf("expected level 1, got %d", c.Level)
+	}
+
+	// Legacy mode: with no rows the free-form Level stays the source of truth.
+	c.Level = 7
+	c.SyncClassLevels()
+	if c.Level != 7 {
+		t.Errorf("legacy level changed by sync: %d", c.Level)
+	}
+
+	// Rows become the source of truth for total level & proficiency bonus.
+	c.ClassLevels = []ClassLevel{{Name: "Fighter", Levels: 3}, {Name: "Rogue", Levels: 2}}
+	c.SyncClassLevels()
+	if c.Level != 5 {
+		t.Errorf("derived level = %d, want 5", c.Level)
+	}
+	if c.ProficiencyBonus != 3 {
+		t.Errorf("derived PB = %d, want 3", c.ProficiencyBonus)
+	}
+	if c.TotalClassLevels() != 5 {
+		t.Errorf("TotalClassLevels = %d, want 5", c.TotalClassLevels())
+	}
+
+	// Negative and over-cap rows are clamped on sync.
+	c.ClassLevels[0].Levels = -4
+	c.ClassLevels[1].Levels = 25
+	c.SyncClassLevels()
+	if c.ClassLevels[0].Levels != 0 || c.ClassLevels[1].Levels != 20 {
+		t.Errorf("clamped rows = %+v", c.ClassLevels)
+	}
+	if c.Level != 20 {
+		t.Errorf("derived level after clamp = %d, want 20", c.Level)
+	}
+
+	// JSON round-trip preserves rows and the derived level.
+	data, err := c.ToJSON()
+	if err != nil {
+		t.Fatalf("ToJSON failed: %v", err)
+	}
+	c2, err := FromJSON(data)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+	if len(c2.ClassLevels) != 2 {
+		t.Fatalf("round-tripped class levels = %+v", c2.ClassLevels)
+	}
+	if c2.ClassLevels[0].Name != "Fighter" || c2.ClassLevels[0].Levels != 0 {
+		t.Errorf("round-tripped row 0 = %+v", c2.ClassLevels[0])
+	}
+	if c2.Level != 20 {
+		t.Errorf("round-tripped level = %d, want 20", c2.Level)
+	}
+
+	// Removing all rows returns to legacy mode; level keeps its last derived value.
+	c2.ClassLevels = nil
+	c2.SyncClassLevels()
+	if c2.Level != 20 {
+		t.Errorf("level after clearing rows = %d, want unchanged 20", c2.Level)
+	}
+}

@@ -18,6 +18,9 @@ A static, local-first D&D 5e character sheet manager. Core rules, calculations, 
   - Interactive resource trackers with clickable pips, `-1`/`+1`/`Full` controls, level-progression sync alerts, and one-click **Short Rest** / **Long Rest** recharge buttons.
   - Structured **Class Features, Techniques & Feature Spells** cards with action badges, collapsible full rules text, and direct **`Spend X Ki/Resource`** buttons that deduct from the linked resource pool.
   - Automatic migration of non-caster specialization spells (such as a Way of Shadow Monk's *Shadow Arts* spells stored in Myth-Weavers spell slots) into resource-linked class features so non-slot classes don't have to keep a Vancian spellbook section open.
+- **Multiclass class-level tracking**:
+  - A **Class Levels** bar above the hit dice tracker lets players mark per-class levels (e.g. Fighter 3 + Rogue 2) with class-name suggestions from the 13-class catalog, `-1`/`+1` steppers, per-row removal, and a live total badge.
+  - When any class row is tracked, the character's total level and proficiency bonus are derived from the sum of the rows (the identity Level field becomes read-only); with no rows, the legacy free-form Class/Level fields remain the source of truth.
 - **Structured hit dice tracking**:
   - Hit dice are tracked as per-die-size pools, so multiclass characters can mix pools (e.g. Fighter d10 + Ranger d8) with independent current/max counts, `-1`/`+1` steppers, and pool add/remove controls.
   - Per-pool **Spend** buttons consume a hit die as a short-rest resource: the die is rolled, the Constitution modifier is added, and HP is topped up automatically when the sheet tracks HP as a plain integer.
