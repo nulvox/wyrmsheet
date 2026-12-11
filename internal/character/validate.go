@@ -72,6 +72,21 @@ func ValidateCharacter(c *Character) []string {
 		}
 	}
 
+	// Check hit dice pools (current vs max, and total vs character level)
+	totalHitDice := 0
+	for _, p := range c.HitDicePools {
+		if p.Current < 0 {
+			warnings = append(warnings, fmt.Sprintf("%s hit dice current (%d) is negative", p.Die, p.Current))
+		}
+		if p.Current > p.Max {
+			warnings = append(warnings, fmt.Sprintf("%s hit dice current (%d) exceeds max (%d)", p.Die, p.Current, p.Max))
+		}
+		totalHitDice += p.Max
+	}
+	if len(c.HitDicePools) > 0 && c.Level >= 1 && totalHitDice != c.Level {
+		warnings = append(warnings, fmt.Sprintf("Total hit dice (%d) differs from character level (%d)", totalHitDice, c.Level))
+	}
+
 	// Check carrying capacity (15 * STR score)
 	var strScore int
 	for _, a := range c.Abilities {

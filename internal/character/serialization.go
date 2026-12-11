@@ -20,6 +20,16 @@ func (c *Character) ToJSON() ([]byte, error) {
 // FromJSON deserializes a character from JSON bytes.
 // It transparently handles both native Wyrmsheet JSON and Myth-Weavers D&D 5e JSON exports.
 func FromJSON(data []byte) (*Character, error) {
+	c, err := decodeCharacter(data)
+	if err != nil {
+		return nil, err
+	}
+	c.SyncHitDice()
+	c.SyncClassLevels()
+	return c, nil
+}
+
+func decodeCharacter(data []byte) (*Character, error) {
 	if IsMythWeaversJSON(data) {
 		return FromMythWeaversJSON(data)
 	}

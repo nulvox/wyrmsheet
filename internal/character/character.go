@@ -231,17 +231,26 @@ type Character struct {
 	ExperiencePoints string `json:"experiencePoints,omitempty"`
 
 	// Combat & vitals
-	ArmorClass        string     `json:"armorClass"`
-	Initiative        string     `json:"initiative"`
-	Speed             string     `json:"speed"`
-	HP                string     `json:"hp"`
-	MaxHP             string     `json:"maxHp"`
-	TempHP            string     `json:"tempHp"`
-	HitDice           string     `json:"hitDice"`
-	ProficiencyBonus  int        `json:"proficiencyBonus"`
-	PassivePerception string     `json:"passivePerception"`
-	AttackBonus       string     `json:"attackBonus,omitempty"`
-	DeathSaves        DeathSaves `json:"deathSaves"`
+	ArmorClass string `json:"armorClass"`
+	Initiative string `json:"initiative"`
+	Speed      string `json:"speed"`
+	HP         string `json:"hp"`
+	MaxHP      string `json:"maxHp"`
+	TempHP     string `json:"tempHp"`
+	HitDice    string `json:"hitDice"`
+	// HitDicePools tracks hit dice per die size (multiclass characters can mix
+	// pools, e.g. Fighter d10 + Ranger d8). SyncHitDice migrates the legacy
+	// free-form HitDice string into these pools and keeps HitDice as a derived
+	// summary for round-trip export.
+	HitDicePools []HitDicePool `json:"hitDicePools,omitempty"`
+	// ClassLevels tracks per-class levels for multiclass builds (e.g. Fighter 3
+	// + Rogue 2). When any rows exist they drive Level/ProficiencyBonus via
+	// SyncClassLevels; with no rows the legacy free-form Class/Level fields win.
+	ClassLevels       []ClassLevel `json:"classLevels,omitempty"`
+	ProficiencyBonus  int          `json:"proficiencyBonus"`
+	PassivePerception string       `json:"passivePerception"`
+	AttackBonus       string       `json:"attackBonus,omitempty"`
+	DeathSaves        DeathSaves   `json:"deathSaves"`
 
 	// Core stats
 	Abilities []AbilityScore `json:"abilities"`
@@ -293,6 +302,8 @@ func NewCharacter() *Character {
 		Languages:        []string{"Common"},
 		ClassResources:   []ClassResource{},
 		ClassFeatures:    []ClassFeature{},
+		HitDicePools:     []HitDicePool{},
+		ClassLevels:      []ClassLevel{},
 		Spellcasting: Spellcasting{
 			IsCaster: false,
 			Levels:   DefaultSpellLevels(),
