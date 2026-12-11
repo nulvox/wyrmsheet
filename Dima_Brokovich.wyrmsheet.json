@@ -1,0 +1,740 @@
+{
+  "version": "1.0",
+  "id": "bfcec05c-19c6-ac6a-5174-71ae495531e4",
+  "name": "Dima Brokovich",
+  "class": "Archfey Warlock 4 (Titania)",
+  "subclass": "The Archfey",
+  "level": 5,
+  "race": "Human Variant",
+  "background": "Entertainer",
+  "alignment": "NG",
+  "player": "e",
+  "campaign": "CoS: Tyler DM",
+  "deity": "Tatiana",
+  "armorClass": "14",
+  "initiative": "+2",
+  "speed": "30",
+  "hp": "43",
+  "maxHp": "43",
+  "tempHp": "0",
+  "hitDice": "5/5d8",
+  "proficiencyBonus": 3,
+  "passivePerception": "11",
+  "attackBonus": "+6",
+  "deathSaves": {},
+  "abilities": [
+    {
+      "key": "strength",
+      "label": "Strength",
+      "abbr": "STR",
+      "score": 8,
+      "saveProficient": false
+    },
+    {
+      "key": "dexterity",
+      "label": "Dexterity",
+      "abbr": "DEX",
+      "score": 14,
+      "saveProficient": false
+    },
+    {
+      "key": "constitution",
+      "label": "Constitution",
+      "abbr": "CON",
+      "score": 14,
+      "saveProficient": false
+    },
+    {
+      "key": "intelligence",
+      "label": "Intelligence",
+      "abbr": "INT",
+      "score": 10,
+      "saveProficient": false
+    },
+    {
+      "key": "wisdom",
+      "label": "Wisdom",
+      "abbr": "WIS",
+      "score": 12,
+      "saveProficient": true
+    },
+    {
+      "key": "charisma",
+      "label": "Charisma",
+      "abbr": "CHA",
+      "score": 17,
+      "saveProficient": true
+    }
+  ],
+  "skills": [
+    {
+      "key": "acrobatics",
+      "name": "Acrobatics",
+      "ability": "dexterity",
+      "proficient": false
+    },
+    {
+      "key": "animal_handling",
+      "name": "Animal Handling",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "arcana",
+      "name": "Arcana",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "athletics",
+      "name": "Athletics",
+      "ability": "strength",
+      "proficient": false
+    },
+    {
+      "key": "deception",
+      "name": "Deception",
+      "ability": "charisma",
+      "proficient": false,
+      "modOverride": "+6"
+    },
+    {
+      "key": "history",
+      "name": "History",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "insight",
+      "name": "Insight",
+      "ability": "wisdom",
+      "proficient": true
+    },
+    {
+      "key": "intimidation",
+      "name": "Intimidation",
+      "ability": "charisma",
+      "proficient": false,
+      "modOverride": "+6"
+    },
+    {
+      "key": "investigation",
+      "name": "Investigation",
+      "ability": "intelligence",
+      "proficient": true
+    },
+    {
+      "key": "medicine",
+      "name": "Medicine",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "nature",
+      "name": "Nature",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "perception",
+      "name": "Perception",
+      "ability": "wisdom",
+      "proficient": false
+    },
+    {
+      "key": "performance",
+      "name": "Performance",
+      "ability": "charisma",
+      "proficient": true
+    },
+    {
+      "key": "persuasion",
+      "name": "Persuasion",
+      "ability": "charisma",
+      "proficient": true
+    },
+    {
+      "key": "religion",
+      "name": "Religion",
+      "ability": "intelligence",
+      "proficient": false
+    },
+    {
+      "key": "sleight_of_hand",
+      "name": "Sleight of Hand",
+      "ability": "dexterity",
+      "proficient": false
+    },
+    {
+      "key": "stealth",
+      "name": "Stealth",
+      "ability": "dexterity",
+      "proficient": true
+    },
+    {
+      "key": "survival",
+      "name": "Survival",
+      "ability": "wisdom",
+      "proficient": false
+    }
+  ],
+  "weapons": [
+    {
+      "name": "Eldritch Blast*2",
+      "attackBonus": "+6",
+      "damage": "1d10 force"
+    },
+    {
+      "name": "Primal Savagery",
+      "attackBonus": "+6",
+      "damage": "2d10 acid"
+    },
+    {
+      "name": "Produce Flame",
+      "attackBonus": "+6",
+      "damage": "2d8 fire"
+    }
+  ],
+  "equipment": [
+    {
+      "name": "Scroll of Bless",
+      "location": "In Book"
+    },
+    {
+      "name": "Leather Armor",
+      "location": "Worn",
+      "weight": "10"
+    },
+    {
+      "name": "Dagger x2",
+      "location": "Belt",
+      "weight": "1"
+    },
+    {
+      "name": "Potion of Healing",
+      "weight": "1"
+    },
+    {
+      "name": "Red dragon crush",
+      "location": "X2",
+      "weight": "0.5"
+    },
+    {
+      "name": "Orb Focus",
+      "location": "Hand",
+      "weight": "3"
+    },
+    {
+      "name": "Patron's Tome",
+      "location": "Hand",
+      "weight": "3"
+    },
+    {
+      "name": "Cloak of Protection",
+      "location": "Worn",
+      "weight": "0"
+    },
+    {
+      "name": "Donkey + Cart"
+    },
+    {
+      "name": "Broach of Titania",
+      "location": "Cloak",
+      "weight": "0"
+    },
+    {
+      "name": "human Flesh coin purse",
+      "location": "Belt",
+      "weight": "1"
+    },
+    {
+      "name": "Component Pouch",
+      "location": "Belt",
+      "weight": "2"
+    },
+    {
+      "name": "Hack Saw",
+      "location": "Bag",
+      "weight": "1.5"
+    },
+    {
+      "name": "Rations*3",
+      "weight": "6"
+    },
+    {
+      "name": "Ballbearings",
+      "weight": "2"
+    },
+    {
+      "name": "Costume Clothes",
+      "location": "Worn",
+      "weight": "4"
+    }
+  ],
+  "currency": {
+    "sp": "43",
+    "ep": "32",
+    "gp": "0"
+  },
+  "proficiencies": [
+    "Stringed Instruments",
+    "Light Armor",
+    "Disguise Kit",
+    "=WEIGHT=",
+    "Current: 23",
+    "Encumbered: 40lbs",
+    "Max: 80lbs"
+  ],
+  "languages": [
+    "Common",
+    "Sylvan"
+  ],
+  "featuresTraits": "== Human Variant\n+ 1 Cha / +1 Con\nFeat: Eldritch Adept (Devil's Sight)\nInsight\n\n== Warlock (Archfey Patron)\n=== Pact of the Tome\n=== Invocations\n# Book of Ancient Secrets\n# Devil's Sight\n# Aspect of the Moon\n#Far Scribe\n",
+  "classResources": [
+    {
+      "name": "Fey Touched: Misty Step",
+      "current": "1",
+      "max": "1",
+      "recharge": "Long Rest",
+      "notes": "Bonus Action: 1 free cast per Long Rest without expending a spell slot"
+    },
+    {
+      "name": "Fey Touched: Hex",
+      "current": "1",
+      "max": "1",
+      "recharge": "Long Rest",
+      "notes": "1 free cast per Long Rest without expending a spell slot"
+    },
+    {
+      "name": "Pact Magic Slots",
+      "current": "2",
+      "max": "2",
+      "recharge": "Short Rest",
+      "die": "3rd level",
+      "saveDC": "14",
+      "notes": "All Pact slots cast at 3rd level"
+    },
+    {
+      "name": "Fey Presence",
+      "current": "1",
+      "max": "1",
+      "recharge": "Short Rest",
+      "saveDC": "14",
+      "notes": "Action: 10-ft cube WIS save DC 14 or Charmed/Frightened until end of next turn"
+    }
+  ],
+  "classFeatures": [
+    {
+      "name": "Fey Touched: Misty Step",
+      "source": "Feat: Fey Touched (TCE)",
+      "level": 1,
+      "category": "feature_spell",
+      "actionType": "Bonus Action",
+      "resourceName": "Fey Touched: Misty Step",
+      "resourceCost": "1 Free/Long Rest (or Slot)",
+      "costAmount": 1,
+      "costMax": 1,
+      "range": "Self",
+      "duration": "Instantaneous",
+      "description": "2nd-level conjuration\nCasting Time: Bonus Action\nRange: Self\nComponents: V\nDuration: Instantaneous\n\nBriefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space that you can see.\n\nGranted by Fey Touched: You can cast this spell once without expending a spell slot (regained on a Long Rest), or using spell slots you have of 2nd level or higher.",
+      "collapsed": true
+    },
+    {
+      "name": "Fey Touched: Hex",
+      "source": "Feat: Fey Touched (TCE)",
+      "level": 1,
+      "category": "feature_spell",
+      "actionType": "Bonus Action",
+      "resourceName": "Fey Touched: Hex",
+      "resourceCost": "1 Free/Long Rest (or Slot)",
+      "costAmount": 1,
+      "costMax": 1,
+      "range": "90 feet",
+      "duration": "Conc, up to 1 hour",
+      "description": "1st-level enchantment\nCasting Time: Bonus Action\nRange: 90 feet\nComponents: V, S, M (the petrified eye of a newt)\nDuration: Conc, up to 1 hour\n\nYou place a curse on a creature that you can see within range. Until the spell ends, you deal an extra 1d6 necrotic damage to the target whenever you hit it with an attack. Also, choose one ability when you cast the spell. The target has disadvantage on ability checks made with the chosen ability.\n\nIf the target drops to 0 hit points before this spell ends, you can use a bonus action on a subsequent turn of yours to curse a new creature.\n\nGranted by Fey Touched: You can cast this spell once without expending a spell slot (regained on a Long Rest), or using spell slots you have.",
+      "collapsed": true
+    },
+    {
+      "name": "Eldritch Adept (Devil's Sight)",
+      "source": "Feat (TCE)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Passive",
+      "description": "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class.",
+      "collapsed": true
+    },
+    {
+      "name": "Fey Touched",
+      "source": "Feat (TCE)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Bonus Action / Action",
+      "description": "Your exposure to the Feywild's magic has changed you, granting you the following benefits:\n\n• Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n• You learn the misty step spell and one 1st-level spell of your choice from the divination or enchantment school of magic. You can cast each of these spells without expending a spell slot. Once you cast either of these spells in this way, you can't cast that spell in this way again until you finish a long rest. You can also cast these spells using spell slots you have of the appropriate level.",
+      "collapsed": true
+    },
+    {
+      "name": "By Popular Demand",
+      "source": "Entertainer (PHB)",
+      "level": 1,
+      "category": "background",
+      "actionType": "Passive",
+      "description": "You can always find a place to perform, usually in an inn or tavern but possibly with a circus, at a theater, or even in a noble's court. At such a place, you receive free lodging and food of a modest or comfortable standard (depending on the quality of the establishment), as long as you perform each night. In addition, your performance makes you something of a local figure. When strangers recognize you in a town where you have performed, they typically take a liking to you.",
+      "collapsed": true
+    },
+    {
+      "name": "Fey Presence",
+      "source": "The Archfey 1",
+      "level": 1,
+      "category": "subclass",
+      "actionType": "Action",
+      "resourceName": "Fey Presence",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "range": "Self (10-foot cube)",
+      "duration": "Until end of your next turn",
+      "description": "Starting at 1st level, your patron bestows upon you the ability to project the beguiling and fearsome presence of the fey. As an action, you can cause each creature in a 10-foot cube originating from you to make a Wisdom saving throw against your warlock spell save DC (14). The creatures that fail their saving throws are all charmed or frightened by you (your choice) until the end of your next turn.\n\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
+      "collapsed": true
+    },
+    {
+      "name": "Pact Boon: Pact of the Tome",
+      "source": "Warlock 3",
+      "level": 3,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list (Produce Flame, Primal Savagery, Gust). While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. Any cantrip you cast with this feature is considered a warlock cantrip for you.",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Book of Ancient Secrets",
+      "source": "Eldritch Invocations (PHB)",
+      "level": 3,
+      "category": "optional",
+      "actionType": "Ritual",
+      "description": "Prerequisite: Pact of the Tome.\nYou can now inscribe magical rituals in your Book of Shadows. Choose two 1st-level spells that have the ritual tag from any class's spell list. With your Book of Shadows in hand, you can cast the chosen spells as rituals. On your adventures, you can add other ritual spells to your Book of Shadows if the spell's level is equal to or less than half your warlock level (rounded up), taking 2 hours and 50 gp per level of the spell.",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Aspect of the Moon",
+      "source": "Eldritch Invocations (XGE)",
+      "level": 3,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "Prerequisite: Pact of the Tome.\nYou no longer need to sleep and can't be forced to sleep by any means. To gain the benefits of a long rest, you can spend all 8 hours doing light activity, such as reading your Book of Shadows and keeping watch.",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Far Scribe",
+      "source": "Eldritch Invocations (TCE)",
+      "level": 5,
+      "category": "optional",
+      "actionType": "Action",
+      "resourceCost": "At-Will (Sending)",
+      "range": "Unlimited",
+      "duration": "1 round",
+      "description": "Prerequisite: 5th level, Pact of the Tome.\nA new page appears in your Book of Shadows. With your permission, a creature can use its action to write its name on that page, which can contain a number of names equal to your proficiency bonus (3).\n\nYou can cast the sending spell, targeting a creature whose name is on the page, without using a spell slot and without using material components. To do so, you must write the message on the page. The target hears the message in their mind, and if the target replies, their message appears on the page, rather than in your mind. The writing disappears after 1 minute.",
+      "collapsed": true
+    }
+  ],
+  "spellcasting": {
+    "isCaster": true,
+    "castingAbility": "+3",
+    "spellSaveDC": "14",
+    "spellAttackBonus": "+6",
+    "levels": [
+      {
+        "level": 0,
+        "spells": [
+          "Eldritch Blast",
+          "Prestidigitation",
+          "Produce Flame*",
+          "Primal Savagery*",
+          "Gust*",
+          "Swordburst"
+        ]
+      },
+      {
+        "level": 1,
+        "preparedCount": "5",
+        "spells": [
+          "Faerie Fire",
+          "Sleep",
+          "Detect Magic*",
+          "Alarm*",
+          "Identify*",
+          "Detect Poison and Disease*",
+          "Hex&"
+        ]
+      },
+      {
+        "level": 2,
+        "spells": [
+          "Shadow Blade",
+          "Misty Step&",
+          "Hold Person"
+        ]
+      },
+      {
+        "level": 3,
+        "slotsTotal": "2",
+        "slotsRemaining": "2",
+        "spells": [
+          "Counterspell",
+          "Blink"
+        ]
+      },
+      {
+        "level": 4,
+        "spells": []
+      },
+      {
+        "level": 5,
+        "spells": []
+      },
+      {
+        "level": 6,
+        "spells": []
+      },
+      {
+        "level": 7,
+        "spells": []
+      },
+      {
+        "level": 8,
+        "spells": []
+      },
+      {
+        "level": 9,
+        "spells": []
+      }
+    ]
+  },
+  "personality": {
+    "traits": "I know a story relevant to almost every situation.",
+    "ideals": "Honesty. Art should reflect the soul; it should come from within and reveal who we really are. (Any)",
+    "bonds": "My instrument is my most treasured possession, and it reminds me of someone I love.",
+    "flaws": "I have trouble keeping my true feelings hidden. My sharp tongue lands me in trouble."
+  },
+  "spellbookNotes": "== Spellbook1==\nDisguise Self\nIdentify (Ritual)\nMage Armor\nMagic Missile\nProtection from Good and Evil\n\nDark Vision\nHold Person\nInvisibility\nMagic Weapon\n\n==Scrolls==\nBless ",
+  "companionInventory": "==Cart Contents==\n10ft Ladder\n50ft Rope\nMerchant's Scale\nBlock and Tackle\nChest\nBackpack\nLute\nWooden Staff\nHand Axe\nFeed for Donkey\n\n==Chest==\n3 Moss Agate\n1 Gold Ring\n\n==Backpack==\nParchment (10 pages)\nDeed to Death House\nDeed to Old Bone Grinder\nBlank Book\nBook of Lore\nInk Pen\nInk Bottle x3\nSmall Bag of Sand\nSpellbook1",
+  "campaignNotes": "\n:4 houses in Vellaki of interest in the search for Irena\n:VonReg -- Excellent Toymaker, made a clockwork man (likely in Ravenloft), :Blinsky would die to see the clockwork man\n:encountered skeletal rider west of Vellaki, headed south",
+  "questsStatblock": "==Dima's Quests==\nCheck church for loot. Behind sun?\nCheck Tracks to Random Home\nCheck Tracks to Burgomaster's house\nCheck Tracks out of the north of town\nSave Wizard of Wines?\nRemove burgomaster from power?\nPowerful important item in werewolf den, near lake baratok -- Sunsword",
+  "expandedSections": {
+    "campaign_notes": true,
+    "class_resources": true,
+    "companion_inventory": true,
+    "death_saves": false,
+    "deity": true,
+    "experience_points": false,
+    "personality": true,
+    "private_notes": false,
+    "quests_statblock": true,
+    "spell_level_0": true,
+    "spell_level_1": true,
+    "spell_level_2": true,
+    "spell_level_3": true,
+    "spell_level_4": false,
+    "spell_level_5": false,
+    "spell_level_6": false,
+    "spell_level_7": false,
+    "spell_level_8": false,
+    "spell_level_9": false,
+    "spellbook_notes": true,
+    "spellcasting": true
+  },
+  "rawMythWeavers": {
+    "__txt_bonds": "My instrument is my most treasured possession, and it reminds me of someone I love.",
+    "__txt_character_1": "\n:4 houses in Vellaki of interest in the search for Irena\n:VonReg -- Excellent Toymaker, made a clockwork man (likely in Ravenloft), :Blinsky would die to see the clockwork man\n:encountered skelletal rider west of vellaki, headed south",
+    "__txt_character_2": "==Cart Contents==\n10ft Ladder\n50ft Rope\nMerchant's Scale\nBlock and Tackle\nChest\nBackpack\nLute\nWooden Staff\nHand Axe\nFeed for Donkey\n\n==Chest==\n3 Moss Agate\n1 Gold Ring\n\n==Backpack==\nParchment (10 pages)\nDeed to Death House\nDeed to Old Bone Grinder\nBlank Book\nBook of Lore\nInk Pen\nInk Bottle x3\nSmall Bag of Sand\nSpellbook1",
+    "__txt_features_traits": "== Human Variant\n+ 1 Cha / +1 Con\nFeat: Eldritch Adept (Devil's Sight)\nInsight\n\n== Warlock (Archfey Patron)\n=== Pact of the Tome\n=== Invocations\n# Book of Ancient Secrets\n# Devil's Sight\n# Aspect of the Moon\n#Far Scribe\n",
+    "__txt_flaws": "I have trouble keeping my true feelings hidden. My sharp tongue lands me in trouble.",
+    "__txt_ideals": "Honesty. Art should reflect the soul; it should come from within and reveal who we really are. (Any)",
+    "__txt_other_notes": "== Spellbook1==\nDisguise Self\nIdentify (Ritual)\nMage Armor\nMagic Missile\nProtection from Good and Evil\n\nDark Vision\nHold Person\nInvisibility\nMagic Weapon\n\n==Scrolls==\nBless ",
+    "__txt_personality": "I know a story relevant to almost every situation.",
+    "__txt_statblock": "==Dima's Quests==\nCheck church for loot. Behind sun?\nCheck Tracks to Random Home\nCheck Tracks to Burgomaster's house\nCheck Tracks out of the north of town\nSave Wizard of Wines?\nRemove burgomaster from power?\nPowerful important item in werewolf den, near lake baratok -- Sunsword",
+    "_meta_sheet_data_version": "1",
+    "acrobatics_mod": "+2",
+    "alignment": "NG",
+    "animal_handling_mod": "+1",
+    "arcana_cc": "",
+    "arcana_mod": "0",
+    "armor_class": "14",
+    "athletics_mod": "-1",
+    "attack_bonus": "+6",
+    "background": "Entertainer",
+    "campaign": "CoS: Tyler DM",
+    "caster": "1",
+    "casting_ability": "+3",
+    "charisma": "17",
+    "charisma_mod": "3",
+    "charisma_save": "+6",
+    "charisma_save_cc": "1",
+    "class": "Archfey Warlock 4 (Titania) ",
+    "constitution": "14",
+    "constitution_mod": "2",
+    "constitution_save": "+2",
+    "currency_ep": "32",
+    "currency_gp": "0",
+    "currency_sp": "43",
+    "deception_mod": "+6",
+    "deity": "Tatiana",
+    "dexterity": "14",
+    "dexterity_mod": "2",
+    "dexterity_save": "+2",
+    "dexterity_save_cc": "",
+    "equip10_": "Patron's Tome",
+    "equip10_weight": "3",
+    "equip10_worth": "Hand",
+    "equip11_": "Cloak of Protection",
+    "equip11_weight": "0",
+    "equip11_worth": "Worn",
+    "equip12_": "Donkey + Cart",
+    "equip13_": "Broach of Titania",
+    "equip13_weight": "0",
+    "equip13_worth": "Cloak",
+    "equip14_": "human Flesh coin purse",
+    "equip14_weight": "1",
+    "equip14_worth": "Belt",
+    "equip15_": "Component Pouch",
+    "equip15_weight": "2",
+    "equip15_worth": "Belt",
+    "equip16_": "Hack Saw",
+    "equip16_weight": "1.5",
+    "equip16_worth": "Bag",
+    "equip17_": "Rations*3",
+    "equip17_weight": "6",
+    "equip17_worth": "",
+    "equip18_": "",
+    "equip18_weight": "",
+    "equip18_worth": "",
+    "equip19_": "Ballbearings",
+    "equip19_weight": "2",
+    "equip19_worth": "",
+    "equip1_": "Scroll of Bless",
+    "equip1_weight": "",
+    "equip1_worth": "In Book",
+    "equip20_": "Costume Clothes",
+    "equip20_weight": "4",
+    "equip20_worth": "Worn",
+    "equip2_": "Leather Armor",
+    "equip2_weight": "10",
+    "equip2_worth": "Worn",
+    "equip3_": "Dagger x2",
+    "equip3_weight": "1",
+    "equip3_worth": "Belt",
+    "equip4_": "Potion of Healing",
+    "equip4_weight": "1",
+    "equip4_worth": "",
+    "equip5_": "",
+    "equip5_weight": "",
+    "equip5_worth": "",
+    "equip6_": "",
+    "equip6_weight": "",
+    "equip6_worth": "",
+    "equip7_": "Red dragon crush",
+    "equip7_loc": "X2",
+    "equip7_weight": "0.5",
+    "equip7_worth": "",
+    "equip8_": "Orb Focus",
+    "equip8_weight": "3",
+    "equip8_worth": "Hand",
+    "equip9_": "",
+    "equip9_weight": "",
+    "equip9_worth": "",
+    "history_mod": "0",
+    "hit_dice": "5/5d8",
+    "hp": "43",
+    "initiative": "+2",
+    "insight_cc": "1",
+    "insight_mod": "+4",
+    "intelligence": "10",
+    "intelligence_mod": "0",
+    "intelligence_save": "0",
+    "intimidation_mod": "+6",
+    "investigation_cc": "1",
+    "investigation_mod": "+3",
+    "language_1": "Common",
+    "language_2": "Sylvan",
+    "level": "4",
+    "max_hp": "43",
+    "medicine_mod": "+1",
+    "name": "Dima Brokovich",
+    "nature_mod": "0",
+    "passive_perception": "11",
+    "perception_mod": "+1",
+    "performance_cc": "1",
+    "performance_mod": "+6",
+    "persuasion_cc": "1",
+    "persuasion_mod": "+6",
+    "player": "e",
+    "proficiency_1": "Stringed Instruments",
+    "proficiency_10": "Encumbered: 40lbs",
+    "proficiency_12": "Max: 80lbs",
+    "proficiency_2": "",
+    "proficiency_3": "Light Armor",
+    "proficiency_5": "Disguise Kit",
+    "proficiency_6": "=WEIGHT=",
+    "proficiency_8": "Current: 23",
+    "proficiency_bonus": "3",
+    "race": "Human Variant",
+    "religion_mod": "0",
+    "save_dc": "14",
+    "sleight_of_hand_mod": "+2",
+    "speed": "30",
+    "spell_0_1": "Eldritch Blast",
+    "spell_0_10": "",
+    "spell_0_11": "",
+    "spell_0_12": "",
+    "spell_0_13": "misty step slot: 1",
+    "spell_0_14": "hex slot: 1",
+    "spell_0_15": "",
+    "spell_0_16": "& faetouched",
+    "spell_0_2": "Prestidigitation",
+    "spell_0_3": "Produce Flame*",
+    "spell_0_4": "Primal Savagery*",
+    "spell_0_5": "Gust*",
+    "spell_0_6": "Swordburst",
+    "spell_0_7": "",
+    "spell_0_8": "",
+    "spell_0_9": "",
+    "spell_1_1": "Faerie Fire",
+    "spell_1_2": "Sleep",
+    "spell_1_3": "Detect Magic*",
+    "spell_1_4": "Alarm*",
+    "spell_1_5": "Identify*",
+    "spell_1_6": "Detect Poison and Disease*",
+    "spell_1_7": "",
+    "spell_1_8": "Hex&",
+    "spell_1_prepared": "5",
+    "spell_2_1": "Shadow Blade",
+    "spell_2_2": "Misty Step&",
+    "spell_2_3": "Hold Person",
+    "spell_2_4": "",
+    "spell_2_slots": "",
+    "spell_2_slots_left": "",
+    "spell_3_1": "Counterspell",
+    "spell_3_2": "Blink",
+    "spell_3_slots": "2",
+    "spell_3_slots_left": "2",
+    "stealth_cc": "1",
+    "stealth_mod": "+5",
+    "strength": "8",
+    "strength_mod": "-1",
+    "strength_save": "-1",
+    "survival_mod": "+1",
+    "temp_hp": "0",
+    "weapon_1_attack": "+6",
+    "weapon_1_dmg": "1d10 force",
+    "weapon_1_name": "Eldritch Blast*2",
+    "weapon_2_attack": "+6",
+    "weapon_2_dmg": "2d10 acid",
+    "weapon_2_name": "Primal Savagery",
+    "weapon_3_attack": "+6",
+    "weapon_3_dmg": "2d8 fire",
+    "weapon_3_name": "Produce Flame",
+    "wisdom": "12",
+    "wisdom_mod": "1",
+    "wisdom_save": "+4",
+    "wisdom_save_cc": "1"
+  }
+}

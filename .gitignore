@@ -23,6 +23,9 @@ Makefile.local
 *.swp
 *.swo
 
-# OS
+# OS & Python cache
 .DS_Store
 Thumbs.db
+__pycache__/
+*.pyc
+

@@ -7,7 +7,7 @@ import urllib.request
 
 BASE_URL = "http://localhost:8080/data"
 
-VALID_SOURCES = {"PHB", "XGE", "TCE", "SCAG", "DMG", "FTD", "VRGR", "ERLW", "EGW"}
+VALID_SOURCES = {"PHB", "XGE", "TCE", "SCAG", "DMG", "FTD", "VRGR", "ERLW", "EGW", "MTF", "VGM", "MPMM"}
 
 SCHOOL_NAMES = {
     "A": "Abjuration",
@@ -754,7 +754,222 @@ def main():
     for pool in pools_out.values():
         pool["items"].sort(key=lambda x: (x["level"], x["name"]))
 
-    # 4. Build compact spell lookup for all spells (for converting spells to class features)
+    # 4. Extract Feats from feats.json
+    feats_data = fetch_json("feats.json")
+    feats_out = {}
+    for ft in feats_data.get("feat", []):
+        if ft.get("source") not in VALID_SOURCES or ft.get("edition") == "one":
+            continue
+        ft_name = ft["name"]
+        ft_src = ft.get("source", "PHB")
+        desc = extract_text(ft.get("entries", []))
+        act, rname, rcost, cmin, cmax = infer_feature_meta(ft_name, desc)
+        if ft_name == "Fey Touched":
+            act = "Bonus Action / Action"
+            rname = "Fey Touched"
+            rcost = "1/Long Rest each"
+        elif ft_name == "Shadow Touched":
+            act = "Action"
+            rname = "Shadow Touched"
+            rcost = "1/Long Rest each"
+        elif ft_name == "Magic Initiate":
+            act = "Action"
+            rname = "Magic Initiate (1st-Lvl Spell)"
+            rcost = "1/Long Rest"
+            cmin = 1
+            cmax = 1
+        elif ft_name == "Lucky":
+            act = "Special (Trigger)"
+            rname = "Luck Points"
+            rcost = "1 Luck"
+            cmin = 1
+            cmax = 1
+        elif ft_name == "Heavy Armor Master":
+            act = "Passive (DR 3)"
+        elif ft_name == "Shield Master":
+            act = "Bonus Action / Reaction / Passive"
+        elif ft_name == "Telekinetic":
+            act = "Bonus Action"
+        elif ft_name == "Telepathic":
+            act = "Action / Passive"
+            rname = "Telepathic: Detect Thoughts"
+            rcost = "1/Long Rest"
+            cmin = 1
+            cmax = 1
+        elif ft_name == "Fey Teleportation":
+            act = "Bonus Action"
+            rname = "Fey Teleportation: Misty Step"
+            rcost = "1/Short Rest"
+            cmin = 1
+            cmax = 1
+
+        feats_out[ft_name] = {
+            "name": ft_name,
+            "level": 1,
+            "source": f"Feat ({ft_src})",
+            "category": "feat",
+            "actionType": act,
+            "resourceName": rname,
+            "resourceCost": rcost,
+            "costAmount": cmin,
+            "costMax": cmax,
+            "description": desc,
+        }
+
+    # 5. Extract Races & Subraces from races.json
+    races_data = fetch_json("races.json")
+    base_races = {}
+    for r in races_data.get("race", []):
+        if r.get("source") not in VALID_SOURCES or r.get("edition") == "one":
+            continue
+        base_races[(r["name"], r["source"])] = r
+
+    races_out = {}
+    SKIP_RACE_TRAITS = {"age", "size", "speed", "alignment", "languages", "language", "creature type"}
+
+    def extract_race_traits(entries, label_src):
+        traits = []
+        for e in entries or []:
+            if not isinstance(e, dict) or not e.get("name"):
+                continue
+            tname = clean_tag(e["name"]).strip()
+            if tname.lower() in SKIP_RACE_TRAITS:
+                continue
+            tdesc = extract_text(e.get("entries", []))
+            if not tdesc:
+                continue
+            act, rname, rcost, cmin, cmax = infer_feature_meta(tname, tdesc)
+            if tname == "Fey Step":
+                act = "Bonus Action"
+                rname = "Fey Step"
+                rcost = "1 Use"
+                cmin = 1
+                cmax = 1
+            elif tname == "Breath Weapon":
+                act = "Action"
+                rname = "Breath Weapon"
+                rcost = "1 Use"
+                cmin = 1
+                cmax = 1
+            elif tname == "Relentless Endurance":
+                act = "On 0 HP (Trigger)"
+                rname = "Relentless Endurance"
+                rcost = "1/Long Rest"
+                cmin = 1
+                cmax = 1
+            elif tname == "Stone's Endurance":
+                act = "Reaction"
+                rname = "Stone's Endurance"
+                rcost = "1 Use"
+                cmin = 1
+                cmax = 1
+            elif tname == "Healing Hands":
+                act = "Action"
+                rname = "Healing Hands"
+                rcost = "1/Long Rest"
+                cmin = 1
+                cmax = 1
+            elif tname == "Hidden Step":
+                act = "Bonus Action"
+                rname = "Hidden Step"
+                rcost = "1 Use"
+                cmin = 1
+                cmax = 1
+            elif tname == "Blessing of the Raven Queen":
+                act = "Bonus Action"
+                rname = "Blessing of the Raven Queen"
+                rcost = "1 Use"
+                cmin = 1
+                cmax = 1
+            traits.append({
+                "name": tname,
+                "level": 1,
+                "source": label_src,
+                "category": "racial",
+                "actionType": act,
+                "resourceName": rname,
+                "resourceCost": rcost,
+                "costAmount": cmin,
+                "costMax": cmax,
+                "description": tdesc,
+            })
+        return traits
+
+    for (rname, rsrc), r in sorted(base_races.items()):
+        label = rname if rsrc == "PHB" else f"{rname} ({rsrc})"
+        traits = extract_race_traits(r.get("entries", []), f"{rname} ({rsrc})")
+        if traits or rname == "Human":
+            races_out[label] = {
+                "name": label,
+                "raceName": rname,
+                "subraceName": "",
+                "source": rsrc,
+                "speed": r.get("speed", 30) if isinstance(r.get("speed"), int) else (r.get("speed", {}).get("walk", 30) if isinstance(r.get("speed"), dict) else 30),
+                "traits": traits,
+            }
+
+    for sr in races_data.get("subrace", []):
+        sr_src = sr.get("source", "")
+        r_name = sr.get("raceName", "")
+        r_src = sr.get("raceSource", "PHB")
+        sr_name = sr.get("name", "")
+        if sr_src not in VALID_SOURCES or not sr_name or sr.get("edition") == "one":
+            continue
+        base_r = base_races.get((r_name, r_src))
+        base_traits = extract_race_traits(base_r.get("entries", []), f"{r_name} ({r_src})") if base_r else []
+        sub_label = f"{r_name} ({sr_name})" if sr_src in ("PHB", "DMG") else f"{r_name} ({sr_name}, {sr_src})"
+        sub_traits = extract_race_traits(sr.get("entries", []), f"{r_name} ({sr_name}, {sr_src})")
+        merged = list(base_traits)
+        seen_t = {t["name"].lower() for t in merged}
+        for st in sub_traits:
+            if st["name"].lower() in seen_t:
+                merged = [st if t["name"].lower() == st["name"].lower() else t for t in merged]
+            else:
+                merged.append(st)
+                seen_t.add(st["name"].lower())
+        races_out[sub_label] = {
+            "name": sub_label,
+            "raceName": r_name,
+            "subraceName": sr_name,
+            "source": sr_src,
+            "speed": sr.get("speed", 30) if isinstance(sr.get("speed"), int) else 30,
+            "traits": merged,
+        }
+
+    # 6. Extract Backgrounds from backgrounds.json
+    bg_data = fetch_json("backgrounds.json")
+    backgrounds_out = {}
+    for bg in bg_data.get("background", []):
+        if bg.get("source") not in VALID_SOURCES or bg.get("edition") == "one" or bg.get("_copy"):
+            continue
+        bg_name = bg["name"]
+        bg_src = bg.get("source", "PHB")
+        bg_feats = []
+        for e in bg.get("entries", []):
+            if isinstance(e, dict) and (e.get("data", {}).get("isFeature") or (e.get("name") or "").startswith("Feature:")):
+                fnm = clean_tag(e.get("name", "")).replace("Feature:", "").strip()
+                fdesc = extract_text(e.get("entries", []))
+                if fnm and fdesc:
+                    bg_feats.append({
+                        "name": fnm,
+                        "level": 1,
+                        "source": f"{bg_name} ({bg_src})",
+                        "category": "background",
+                        "actionType": "Passive",
+                        "resourceName": "",
+                        "resourceCost": "",
+                        "costAmount": 0,
+                        "costMax": 0,
+                        "description": fdesc,
+                    })
+        if bg_feats:
+            backgrounds_out[bg_name] = {
+                "name": bg_name,
+                "source": bg_src,
+                "features": bg_feats,
+            }
+
+    # 7. Build compact spell lookup for all spells (for converting spells to class features)
     spell_lookup = {}
     for k, sp in sorted(spells_by_name.items()):
         spell_lookup[k] = {
@@ -769,6 +984,9 @@ def main():
     catalog_obj = {
         "classes": classes_out,
         "optionalPools": pools_out,
+        "feats": feats_out,
+        "races": races_out,
+        "backgrounds": backgrounds_out,
         "spells": spell_lookup,
     }
 
@@ -784,7 +1002,10 @@ def main():
         fp.write(js_code)
 
     print(f"Wrote web/js/class-catalog.js ({len(js_code) // 1024} KB)")
-    print(f"Classes: {len(classes_out)}, Optional Pools: {len(pools_out)}, Spells: {len(spell_lookup)}")
+    print(
+        f"Classes: {len(classes_out)}, Optional Pools: {len(pools_out)}, "
+        f"Feats: {len(feats_out)}, Races: {len(races_out)}, Backgrounds: {len(backgrounds_out)}, Spells: {len(spell_lookup)}"
+    )
 
 
 if __name__ == "__main__":
