@@ -555,12 +555,22 @@ func (c *Character) detectFeyTouchedSpell() string {
 			if strings.HasSuffix(low, "slot: 1") {
 				clean := strings.TrimSpace(strings.TrimSuffix(low, "slot: 1"))
 				if clean != "" && clean != "misty step" {
-					return strings.Title(clean)
+					return titleCaseWords(clean)
 				}
 			}
 		}
 	}
 	return "Hex"
+}
+
+func titleCaseWords(s string) string {
+	words := strings.Fields(s)
+	for i, w := range words {
+		if len(w) > 0 {
+			words[i] = strings.ToUpper(w[:1]) + strings.ToLower(w[1:])
+		}
+	}
+	return strings.Join(words, " ")
 }
 
 var (
