@@ -915,6 +915,498 @@ var CharacterUI = (function () {
         }
     }
 
+    function isTceOptionsEnabled() {
+        return typeof TceOptions !== "undefined" && typeof TceOptions.isEnabled === "function"
+            ? TceOptions.isEnabled()
+            : false;
+    }
+
+    function isTceOptionalFeature(feat) {
+        if (!feat) return false;
+        if (feat.isTceOptional) return true;
+        var src = (feat.source || "").toLowerCase();
+        var nm = (feat.name || "").toLowerCase();
+        if (feat.category === "optional" && src.indexOf("(tce)") !== -1 && src.indexOf("eldritch invocations") === -1) {
+            return true;
+        }
+        if (src.indexOf("(tce)") !== -1 && (
+            nm.indexOf("versatility") !== -1 ||
+            nm.indexOf("harness divine power") !== -1 ||
+            nm.indexOf("dedicated weapon") !== -1 ||
+            nm.indexOf("ki-fueled attack") !== -1 ||
+            nm.indexOf("quickened healing") !== -1 ||
+            nm.indexOf("focused aim") !== -1 ||
+            nm.indexOf("deft explorer") !== -1 ||
+            nm.indexOf("favored foe") !== -1 ||
+            nm.indexOf("steady aim") !== -1 ||
+            nm.indexOf("cantrip formulas") !== -1 ||
+            nm.indexOf("primal knowledge") !== -1 ||
+            nm.indexOf("instinctive pounce") !== -1 ||
+            nm.indexOf("magical inspiration") !== -1 ||
+            nm.indexOf("wild companion") !== -1 ||
+            nm.indexOf("magical guidance") !== -1 ||
+            nm.indexOf("metamagic options") !== -1
+        )) {
+            return true;
+        }
+        return false;
+    }
+
+    function enrichFeatureCatalogChoiceMetadata(feat, char, detectedCls, detectedSub, charLevel) {
+        if (!feat || typeof ClassCatalogData === "undefined") return;
+        var nmLow = (feat.name || "").toLowerCase().trim();
+        var lvl = charLevel || 1;
+        var allFeats = (char && char.classFeatures) || [];
+
+        if (nmLow === "eldritch invocations") {
+            feat.choicePool = "EI";
+            var invKnown = 2;
+            if (lvl >= 18) invKnown = 8;
+            else if (lvl >= 15) invKnown = 7;
+            else if (lvl >= 12) invKnown = 6;
+            else if (lvl >= 9) invKnown = 5;
+            else if (lvl >= 7) invKnown = 4;
+            else if (lvl >= 5) invKnown = 3;
+            feat.choiceCount = invKnown;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                var foundInvs = [];
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Invocation: ") === 0) {
+                        foundInvs.push(cf.name.substring("Invocation: ".length).trim());
+                    }
+                });
+                if (foundInvs.length > 0) feat.selectedChoices = foundInvs;
+            }
+        } else if (nmLow === "pact boon") {
+            feat.choicePool = "PB";
+            feat.choiceCount = 1;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Pact Boon: ") === 0) {
+                        feat.selectedChoices = [cf.name.substring("Pact Boon: ".length).trim()];
+                    }
+                });
+            }
+        } else if (nmLow === "fighting style") {
+            if (detectedCls === "Paladin") feat.choicePool = "FS:P";
+            else if (detectedCls === "Ranger") feat.choicePool = "FS:R";
+            else if (detectedCls === "Bard") feat.choicePool = "FS:B";
+            else feat.choicePool = "FS:F";
+            feat.choiceCount = 1;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Fighting Style: ") === 0) {
+                        feat.selectedChoices = [cf.name.substring("Fighting Style: ".length).trim()];
+                    }
+                });
+            }
+        } else if (nmLow === "arcane shot" || nmLow === "arcane shot options") {
+            feat.choicePool = "AS";
+            var shotsKnown = 2;
+            if (lvl >= 18) shotsKnown = 6;
+            else if (lvl >= 15) shotsKnown = 5;
+            else if (lvl >= 10) shotsKnown = 4;
+            else if (lvl >= 7) shotsKnown = 3;
+            feat.choiceCount = shotsKnown;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                var foundShots = [];
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Arcane Shot: ") === 0) {
+                        foundShots.push(cf.name.substring("Arcane Shot: ".length).trim());
+                    }
+                });
+                if (foundShots.length > 0) feat.selectedChoices = foundShots;
+            }
+        } else if (nmLow === "maneuvers" || nmLow === "maneuver options") {
+            feat.choicePool = "MV:B";
+            var manKnown = 3;
+            if (lvl >= 15) manKnown = 9;
+            else if (lvl >= 10) manKnown = 7;
+            else if (lvl >= 7) manKnown = 5;
+            feat.choiceCount = manKnown;
+        } else if (nmLow === "elemental disciplines" || nmLow === "disciple of the elements") {
+            feat.choicePool = "ED";
+            var edKnown = 2;
+            if (lvl >= 17) edKnown = 5;
+            else if (lvl >= 11) edKnown = 4;
+            else if (lvl >= 6) edKnown = 3;
+            feat.choiceCount = edKnown;
+        } else if (nmLow === "rune carver") {
+            feat.choicePool = "RN";
+            var rnKnown = 2;
+            if (lvl >= 15) rnKnown = 5;
+            else if (lvl >= 10) rnKnown = 4;
+            else if (lvl >= 7) rnKnown = 3;
+            feat.choiceCount = rnKnown;
+        } else if (nmLow === "metamagic") {
+            feat.choicePool = "MM";
+            var mmKnown = 2;
+            if (lvl >= 17) mmKnown = 4;
+            else if (lvl >= 10) mmKnown = 3;
+            feat.choiceCount = mmKnown;
+        } else if (nmLow === "infuse item" || nmLow === "infusions known") {
+            feat.choicePool = "AI";
+            var aiKnown = 4;
+            if (lvl >= 18) aiKnown = 12;
+            else if (lvl >= 14) aiKnown = 10;
+            else if (lvl >= 10) aiKnown = 8;
+            else if (lvl >= 6) aiKnown = 6;
+            feat.choiceCount = aiKnown;
+        } else if (nmLow.indexOf("eldritch adept") === 0) {
+            feat.choicePool = "EI";
+            feat.choiceCount = 1;
+            var mInv = (feat.name || "").match(/\(\s*([^)]+?)\s*\)/);
+            if (mInv && mInv[1] && (!feat.selectedChoices || feat.selectedChoices.length === 0)) {
+                feat.selectedChoices = [mInv[1].trim()];
+            }
+        } else if (nmLow === "fey touched") {
+            feat.choicePool = "SPELL:FEY_TOUCHED";
+            feat.choiceCount = 1;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Fey Touched: ") === 0) {
+                        var spName = cf.name.substring("Fey Touched: ".length).trim();
+                        if (spName.toLowerCase() !== "misty step") {
+                            feat.selectedChoices = [spName];
+                        }
+                    }
+                });
+            }
+        } else if (nmLow === "shadow touched") {
+            feat.choicePool = "SPELL:SHADOW_TOUCHED";
+            feat.choiceCount = 1;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Shadow Touched: ") === 0) {
+                        var spName = cf.name.substring("Shadow Touched: ".length).trim();
+                        if (spName.toLowerCase() !== "invisibility") {
+                            feat.selectedChoices = [spName];
+                        }
+                    }
+                });
+            }
+        } else if (nmLow === "magic initiate") {
+            feat.choicePool = "SPELL:MAGIC_INITIATE";
+            feat.choiceCount = 3;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                var foundMi = [];
+                allFeats.forEach(function (cf) {
+                    if ((cf.name || "").indexOf("Magic Initiate: ") === 0) {
+                        foundMi.push(cf.name.substring("Magic Initiate: ".length).trim());
+                    }
+                });
+                if (foundMi.length > 0) feat.selectedChoices = foundMi;
+            }
+        } else if (nmLow === "ritual caster") {
+            feat.choicePool = "SPELL:RITUAL_1";
+            feat.choiceCount = 2;
+        } else if (nmLow === "spell sniper" || nmLow === "wood elf magic" || nmLow === "cantrip") {
+            feat.choicePool = "SPELL:CANTRIP";
+            feat.choiceCount = 1;
+        } else if (nmLow === "artificer initiate" || nmLow === "aberrant dragonmark") {
+            feat.choicePool = "SPELL:MAGIC_INITIATE";
+            feat.choiceCount = 2;
+        } else if (nmLow === "fighting initiate") {
+            feat.choicePool = "FS:F";
+            feat.choiceCount = 1;
+        } else if (nmLow === "martial adept") {
+            feat.choicePool = "MV:B";
+            feat.choiceCount = 2;
+        } else if (nmLow === "metamagic adept") {
+            feat.choicePool = "MM";
+            feat.choiceCount = 2;
+        } else if (nmLow === "feat" || nmLow === "variant human: feat" || nmLow === "custom lineage: feat") {
+            feat.choicePool = "FEAT";
+            feat.choiceCount = 1;
+            if (!feat.selectedChoices || feat.selectedChoices.length === 0) {
+                for (var fi = 0; fi < allFeats.length; fi++) {
+                    if (allFeats[fi].category === "feat" && allFeats[fi].name) {
+                        feat.selectedChoices = [allFeats[fi].name.split("(")[0].trim()];
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Also pull inline choiceOptions from ClassCatalogData if present on matching subclass feature
+        if ((!feat.choiceOptions || feat.choiceOptions.length === 0) && detectedCls && ClassCatalogData.classes && ClassCatalogData.classes[detectedCls]) {
+            var clsEntry = ClassCatalogData.classes[detectedCls];
+            (clsEntry.subclasses || []).forEach(function (sc) {
+                if (detectedSub && sc.name.toLowerCase() !== detectedSub.toLowerCase() && sc.shortName.toLowerCase() !== detectedSub.toLowerCase()) {
+                    return;
+                }
+                (sc.features || []).forEach(function (scf) {
+                    if (scf.name.toLowerCase() === nmLow && scf.choiceOptions && scf.choiceOptions.length > 0) {
+                        feat.choiceOptions = scf.choiceOptions;
+                        feat.choiceCount = scf.choiceCount || 1;
+                    }
+                });
+            });
+        }
+    }
+
+    function getAvailableChoicesForFeature(feat) {
+        if (!feat || typeof ClassCatalogData === "undefined") return [];
+        if (feat.choiceOptions && feat.choiceOptions.length > 0) {
+            return feat.choiceOptions;
+        }
+        var pool = feat.choicePool || "";
+        if (!pool) return [];
+
+        if (ClassCatalogData.optionalPools && ClassCatalogData.optionalPools[pool]) {
+            return ClassCatalogData.optionalPools[pool].items || [];
+        }
+        if (pool === "FEAT" && ClassCatalogData.feats) {
+            return Object.keys(ClassCatalogData.feats).sort().map(function (k) {
+                return ClassCatalogData.feats[k];
+            });
+        }
+        if (pool.indexOf("SPELL:") === 0 && ClassCatalogData.spells) {
+            var parentBase = (feat.name || "Feat").split("(")[0].trim();
+            var spellItems = [];
+            Object.keys(ClassCatalogData.spells).sort().forEach(function (sk) {
+                var sp = ClassCatalogData.spells[sk];
+                var match = false;
+                if (pool === "SPELL:FEY_TOUCHED") {
+                    match = sp.level === 1 && (sp.school === "D" || sp.school === "E");
+                } else if (pool === "SPELL:SHADOW_TOUCHED") {
+                    match = sp.level === 1 && (sp.school === "I" || sp.school === "N");
+                } else if (pool === "SPELL:MAGIC_INITIATE") {
+                    match = sp.level === 0 || sp.level === 1;
+                } else if (pool === "SPELL:RITUAL_1") {
+                    match = sp.level === 1 && !!sp.ritual;
+                } else if (pool === "SPELL:CANTRIP") {
+                    match = sp.level === 0;
+                }
+                if (match) {
+                    var isLvl1Daily = sp.level === 1 && (pool === "SPELL:FEY_TOUCHED" || pool === "SPELL:SHADOW_TOUCHED" || pool === "SPELL:MAGIC_INITIATE");
+                    var resName = isLvl1Daily ? (parentBase + ": " + sp.name) : "";
+                    var resCost = sp.level === 0 ? "Cantrip" : (pool === "SPELL:RITUAL_1" ? "Ritual" : "1/Long Rest");
+                    spellItems.push({
+                        name: parentBase + ": " + sp.name,
+                        label: sp.name + (sp.level === 0 ? " (Cantrip)" : " (1st-Lvl)"),
+                        rawSpellName: sp.name,
+                        level: sp.level,
+                        source: "Feat: " + parentBase,
+                        category: "feature_spell",
+                        actionType: sp.actionType || "Action",
+                        resourceName: resName,
+                        resourceCost: resCost,
+                        costAmount: isLvl1Daily ? 1 : 0,
+                        costMax: isLvl1Daily ? 1 : 0,
+                        range: sp.range || "",
+                        duration: sp.duration || "",
+                        description: sp.description || ""
+                    });
+                }
+            });
+            return spellItems;
+        }
+        return [];
+    }
+
+    function getPoolPrefixForChoice(poolCode, parentFeatureName) {
+        if (poolCode === "FEAT") return "";
+        if (poolCode === "EI") return "Invocation: ";
+        if (poolCode === "PB") return "Pact Boon: ";
+        if (poolCode && poolCode.indexOf("FS:") === 0) return "Fighting Style: ";
+        if (poolCode === "AS") return "Arcane Shot: ";
+        if (poolCode === "MV:B") return "Maneuver: ";
+        if (poolCode === "MM") return "Metamagic: ";
+        if (poolCode === "ED") return "Elemental Discipline: ";
+        if (poolCode === "RN") return "Rune: ";
+        if (poolCode === "AI") return "Infusion: ";
+        if (parentFeatureName) return parentFeatureName.split("(")[0].trim() + ": ";
+        return "";
+    }
+
+    function applyFeatureChoiceSelection(char, container, meta, fIdx, chosenOption) {
+        var feat = char.classFeatures[fIdx];
+        if (!feat || !chosenOption) return;
+        if (!feat.selectedChoices) feat.selectedChoices = [];
+        if (!char.classResources) char.classResources = [];
+
+        var label = chosenOption.rawSpellName || chosenOption.label || chosenOption.name;
+        var maxChoices = feat.choiceCount || 1;
+        var isSingleChoice = maxChoices === 1;
+
+        // If single-choice (e.g. Variant Human: Feat, Fey Touched 1st-lvl spell, Arcane Archer Lore, Fighting Style, Pact Boon),
+        // remove any previously spawned feature card (and its dedicated resource tracker) from the old choice before recording the new one.
+        if (isSingleChoice && feat.selectedChoices.length > 0) {
+            var prevChoices = feat.selectedChoices.slice();
+            var prefix = getPoolPrefixForChoice(feat.choicePool, feat.name).toLowerCase();
+            var parentPrefix = (feat.name || "").split("(")[0].trim().toLowerCase() + ": ";
+            for (var i = char.classFeatures.length - 1; i >= 0; i--) {
+                if (i === fIdx) continue;
+                var existName = (char.classFeatures[i].name || "").toLowerCase();
+                var matchesPrev = prevChoices.some(function (pc) {
+                    var pcLow = pc.toLowerCase();
+                    return existName === pcLow ||
+                        existName.indexOf(pcLow + " (") === 0 ||
+                        (prefix && existName === (prefix + pcLow)) ||
+                        existName === (parentPrefix + pcLow);
+                });
+                if (matchesPrev) {
+                    var removedResName = (char.classFeatures[i].resourceName || "").toLowerCase();
+                    char.classFeatures.splice(i, 1);
+                    if (i < fIdx) fIdx--;
+                    if (removedResName && removedResName.indexOf(":") !== -1) {
+                        for (var rIdx = char.classResources.length - 1; rIdx >= 0; rIdx--) {
+                            if ((char.classResources[rIdx].name || "").toLowerCase() === removedResName) {
+                                char.classResources.splice(rIdx, 1);
+                            }
+                        }
+                    }
+                }
+            }
+            feat.selectedChoices = [label];
+        } else {
+            var exists = feat.selectedChoices.some(function (c) { return c.toLowerCase() === label.toLowerCase(); });
+            if (!exists) {
+                feat.selectedChoices.push(label);
+            }
+        }
+
+        // Case 1: Eldritch Adept choosing an Invocation — update the Eldritch Adept card title & also spawn the Invocation card
+        if ((feat.name || "").toLowerCase().indexOf("eldritch adept") === 0) {
+            feat.name = "Eldritch Adept (" + label + ")";
+            feat.description = "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n\u2022 " +
+                label + ": " + (chosenOption.description || "");
+        }
+
+        // Case 2: Spawn or update the concrete chosen feature card on the character sheet
+        var cardPrefix = getPoolPrefixForChoice(feat.choicePool, feat.name);
+        var fullCardName = (feat.choicePool === "FEAT" || chosenOption.name.indexOf(":") !== -1)
+            ? chosenOption.name
+            : (cardPrefix + chosenOption.name);
+        var alreadyOnSheet = char.classFeatures.some(function (cf, idx) {
+            if (idx === fIdx) return false;
+            var nLow = (cf.name || "").toLowerCase();
+            return nLow === fullCardName.toLowerCase() || nLow === chosenOption.name.toLowerCase() || nLow.indexOf(chosenOption.name.toLowerCase() + " (") === 0;
+        });
+        if (!alreadyOnSheet) {
+            var spawnedCard = Object.assign({}, chosenOption, {
+                name: fullCardName,
+                source: chosenOption.source || feat.source,
+                level: chosenOption.level || feat.level || 1,
+                category: chosenOption.category || (feat.choicePool === "FEAT" ? "feat" : "optional"),
+                actionType: chosenOption.actionType || "Passive",
+                collapsed: false
+            });
+            delete spawnedCard.label;
+            delete spawnedCard.rawSpellName;
+            char.classFeatures.push(spawnedCard);
+
+            // If the chosen feat is Fey Touched or Shadow Touched, also spawn its fixed signature spell (Misty Step / Invisibility)
+            if (feat.choicePool === "FEAT" && typeof ClassCatalogData !== "undefined" && ClassCatalogData.spells) {
+                if (chosenOption.name === "Fey Touched" && ClassCatalogData.spells["misty step"]) {
+                    var ms = ClassCatalogData.spells["misty step"];
+                    char.classFeatures.push({
+                        name: "Fey Touched: Misty Step",
+                        source: "Feat: Fey Touched (TCE)",
+                        level: 1,
+                        category: "feature_spell",
+                        actionType: "Bonus Action",
+                        resourceName: "Fey Touched: Misty Step",
+                        resourceCost: "1 Free/Long Rest (or Slot)",
+                        costAmount: 1,
+                        costMax: 1,
+                        range: ms.range || "Self",
+                        duration: ms.duration || "Instantaneous",
+                        description: ms.description || "",
+                        collapsed: true
+                    });
+                    if (findLinkedResourceIndex(char, "Fey Touched: Misty Step") < 0 || (char.classResources[findLinkedResourceIndex(char, "Fey Touched: Misty Step")].name || "").toLowerCase() !== "fey touched: misty step") {
+                        char.classResources.push({
+                            name: "Fey Touched: Misty Step",
+                            current: "1",
+                            max: "1",
+                            recharge: "Long Rest",
+                            notes: "Bonus Action: 1 free cast per Long Rest without expending a spell slot"
+                        });
+                    }
+                } else if (chosenOption.name === "Shadow Touched" && ClassCatalogData.spells["invisibility"]) {
+                    var invSp = ClassCatalogData.spells["invisibility"];
+                    char.classFeatures.push({
+                        name: "Shadow Touched: Invisibility",
+                        source: "Feat: Shadow Touched (TCE)",
+                        level: 1,
+                        category: "feature_spell",
+                        actionType: "Action",
+                        resourceName: "Shadow Touched: Invisibility",
+                        resourceCost: "1 Free/Long Rest (or Slot)",
+                        costAmount: 1,
+                        costMax: 1,
+                        range: invSp.range || "Touch",
+                        duration: invSp.duration || "Conc, up to 1 hour",
+                        description: invSp.description || "",
+                        collapsed: true
+                    });
+                    char.classResources.push({
+                        name: "Shadow Touched: Invisibility",
+                        current: "1",
+                        max: "1",
+                        recharge: "Long Rest",
+                        notes: "Action: 1 free cast per Long Rest without expending a spell slot"
+                    });
+                }
+            }
+        }
+
+        // Case 3: If the chosen option requires a 1/Long Rest resource tracker (e.g. Fey Touched: Bless, Magic Initiate: Grease), ensure it exists
+        if (chosenOption.resourceName && chosenOption.costAmount > 0 && chosenOption.resourceName.indexOf(":") !== -1) {
+            var hasRes = char.classResources.some(function (r) {
+                return (r.name || "").toLowerCase() === chosenOption.resourceName.toLowerCase();
+            });
+            if (!hasRes) {
+                char.classResources.push({
+                    name: chosenOption.resourceName,
+                    current: String(chosenOption.costAmount),
+                    max: String(chosenOption.costAmount),
+                    recharge: "Long Rest",
+                    notes: "1 free cast per Long Rest without expending a spell slot"
+                });
+            }
+        }
+
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            Share.showToast("Selected " + label + " for " + (feat.name || "feature"));
+        }
+    }
+
+    function removeFeatureChoiceSelection(char, container, meta, fIdx, choiceLabel) {
+        var feat = char.classFeatures[fIdx];
+        if (!feat || !feat.selectedChoices) return;
+        feat.selectedChoices = feat.selectedChoices.filter(function (c) {
+            return c.toLowerCase() !== choiceLabel.toLowerCase();
+        });
+        var prefix = getPoolPrefixForChoice(feat.choicePool, feat.name).toLowerCase();
+        var parentPrefix = (feat.name || "").split("(")[0].trim().toLowerCase() + ": ";
+        var targetLow = choiceLabel.toLowerCase();
+        for (var i = char.classFeatures.length - 1; i >= 0; i--) {
+            if (i === fIdx) continue;
+            var existLow = (char.classFeatures[i].name || "").toLowerCase();
+            if (existLow === targetLow ||
+                existLow.indexOf(targetLow + " (") === 0 ||
+                (prefix && existLow === (prefix + targetLow)) ||
+                existLow === (parentPrefix + targetLow)) {
+                var removedRes = (char.classFeatures[i].resourceName || "").toLowerCase();
+                char.classFeatures.splice(i, 1);
+                if (removedRes && removedRes.indexOf(":") !== -1 && char.classResources) {
+                    for (var rIdx = char.classResources.length - 1; rIdx >= 0; rIdx--) {
+                        if ((char.classResources[rIdx].name || "").toLowerCase() === removedRes) {
+                            char.classResources.splice(rIdx, 1);
+                        }
+                    }
+                }
+            }
+        }
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+    }
+
     function sync5eCatalogToCharacter(char, container, meta) {
         var computed = (meta && meta.computed) || {};
         var clsName = computed.detectedClass || "";
@@ -951,11 +1443,22 @@ var CharacterUI = (function () {
         });
 
         // 2. Sync official 5e.tools class & subclass features up to char.level
+        var tceEnabled = isTceOptionsEnabled();
+        if (!tceEnabled) {
+            for (var rIdx = char.classFeatures.length - 1; rIdx >= 0; rIdx--) {
+                if (isTceOptionalFeature(char.classFeatures[rIdx])) {
+                    delete existingNames[(char.classFeatures[rIdx].name || "").toLowerCase().trim()];
+                    char.classFeatures.splice(rIdx, 1);
+                }
+            }
+        }
+
         var addedCount = 0;
         if (clsName && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes && ClassCatalogData.classes[clsName]) {
             var clsEntry = ClassCatalogData.classes[clsName];
 
             (clsEntry.features || []).forEach(function (cf) {
+                if (!tceEnabled && isTceOptionalFeature(cf)) return;
                 if (cf.level <= lvl && !existingNames[cf.name.toLowerCase()]) {
                     char.classFeatures.push(Object.assign({ collapsed: true }, cf));
                     existingNames[cf.name.toLowerCase()] = true;
@@ -970,6 +1473,7 @@ var CharacterUI = (function () {
                 if (subObj) {
                     if (!char.subclass) char.subclass = subObj.name;
                     (subObj.features || []).forEach(function (scf) {
+                        if (!tceEnabled && isTceOptionalFeature(scf)) return;
                         if (scf.level <= lvl && !existingNames[scf.name.toLowerCase()]) {
                             char.classFeatures.push(Object.assign({ collapsed: true }, scf));
                             existingNames[scf.name.toLowerCase()] = true;
@@ -1473,10 +1977,18 @@ var CharacterUI = (function () {
 
     function renderTrackedClassFeaturesSubsection(char, container, parentBody, meta) {
         if (!char.classFeatures) char.classFeatures = [];
-        var features = char.classFeatures;
+        var tceEnabled = isTceOptionsEnabled();
         var computed = (meta && meta.computed) || {};
         var detectedCls = computed.detectedClass || "";
         var detectedSub = computed.detectedSubclass || char.subclass || "";
+
+        char.classFeatures.forEach(function (f) {
+            enrichFeatureCatalogChoiceMetadata(f, char, detectedCls, detectedSub, char.level || 1);
+        });
+
+        var features = char.classFeatures.filter(function (f) {
+            return tceEnabled || !isTceOptionalFeature(f);
+        });
 
         var subsec = document.createElement("div");
         subsec.className = "class-features-subsection";
@@ -1587,6 +2099,7 @@ var CharacterUI = (function () {
                 var grpClass = document.createElement("optgroup");
                 grpClass.label = clsEntry.name + " Class Features";
                 (clsEntry.features || []).forEach(function (cf) {
+                    if (!tceEnabled && isTceOptionalFeature(cf)) return;
                     var idx = catalogCandidates.length;
                     catalogCandidates.push(cf);
                     var opt = document.createElement("option");
@@ -1603,6 +2116,7 @@ var CharacterUI = (function () {
                     var grpSub = document.createElement("optgroup");
                     grpSub.label = clsEntry.name + ": " + sc.name + " (" + sc.source + ")";
                     (sc.features || []).forEach(function (scf) {
+                        if (!tceEnabled && isTceOptionalFeature(scf)) return;
                         var idx = catalogCandidates.length;
                         catalogCandidates.push(scf);
                         var opt = document.createElement("option");
@@ -1723,18 +2237,21 @@ var CharacterUI = (function () {
         var featListEl = document.createElement("div");
         featListEl.className = "class-features-list";
 
-        features.forEach(function (feat, fIdx) {
+        char.classFeatures.forEach(function (feat, fIdx) {
+            if (!tceEnabled && isTceOptionalFeature(feat)) return;
             if (curFilter === "active" && !isActiveFeat(feat)) return;
             if (curFilter === "spells" && feat.category !== "feature_spell") return;
             if (curFilter === "feats_race" && feat.category !== "feat" && feat.category !== "racial" && feat.category !== "background") return;
             if (curFilter === "passive" && isActiveFeat(feat)) return;
 
+            var hasChoices = !!(feat.choicePool || (feat.choiceOptions && feat.choiceOptions.length > 0));
+            var selectedChoices = feat.selectedChoices || [];
             var hasCost = (feat.costAmount && feat.costAmount > 0) || feat.category === "feature_spell";
             var isEditing = !!(editingFeatures[char.id] && editingFeatures[char.id][fIdx]);
             var isExpanded = !feat.collapsed || isEditing;
 
             var card = document.createElement("div");
-            card.className = "class-feature-card" + (hasCost ? " has-cost" : "");
+            card.className = "class-feature-card" + (hasCost ? " has-cost" : "") + (hasChoices ? " has-choices" : "");
 
             var header = document.createElement("div");
             header.className = "class-feature-header";
@@ -1758,6 +2275,24 @@ var CharacterUI = (function () {
 
             var badges = document.createElement("div");
             badges.className = "feature-badges";
+
+            if (hasChoices) {
+                var choiceBadge = document.createElement("span");
+                if (selectedChoices.length > 0) {
+                    choiceBadge.className = "feature-badge badge-spell";
+                    choiceBadge.textContent = "Chosen: " + selectedChoices.join(", ");
+                } else {
+                    choiceBadge.className = "feature-badge badge-action";
+                    choiceBadge.textContent = "Choose " + (feat.choiceCount || 1) + "\u2026";
+                }
+                badges.appendChild(choiceBadge);
+            }
+            if (isTceOptionalFeature(feat)) {
+                var tceBadge = document.createElement("span");
+                tceBadge.className = "feature-badge";
+                tceBadge.textContent = "TCE Optional";
+                badges.appendChild(tceBadge);
+            }
 
             if (feat.category === "feature_spell") {
                 var spBadge = document.createElement("span");
@@ -1844,6 +2379,48 @@ var CharacterUI = (function () {
                     })(cAmt);
                 }
                 header.appendChild(spendGroup);
+            }
+
+            // Inline Player Choice Selector (for Variant Human Feat, Eldritch Invocations, Fey Touched / Magic Initiate spells, Pact Boon, Fighting Style, Arcane Shot, Arcane Archer Lore, etc.)
+            if (hasChoices && typeof ClassCatalogData !== "undefined") {
+                var availableOptions = getAvailableChoicesForFeature(feat);
+                if (availableOptions.length > 0) {
+                    var choiceSelect = document.createElement("select");
+                    choiceSelect.className = "feature-choice-select";
+                    var placeholderOpt = document.createElement("option");
+                    placeholderOpt.value = "";
+                    var maxC = feat.choiceCount || 1;
+                    if (maxC === 1 && selectedChoices.length > 0) {
+                        placeholderOpt.textContent = "\u2713 " + selectedChoices[0] + " (Change\u2026)";
+                    } else if (maxC > 1) {
+                        placeholderOpt.textContent = "+ Choose option (" + selectedChoices.length + "/" + maxC + ")\u2026";
+                    } else {
+                        placeholderOpt.textContent = "+ Choose option\u2026";
+                    }
+                    choiceSelect.appendChild(placeholderOpt);
+
+                    availableOptions.forEach(function (optItem, oIdx) {
+                        var optEl = document.createElement("option");
+                        optEl.value = String(oIdx);
+                        var optLabel = optItem.label || optItem.name;
+                        var optRaw = optItem.rawSpellName || optLabel;
+                        var isChosen = selectedChoices.some(function (c) {
+                            var cLow = c.toLowerCase();
+                            return cLow === optLabel.toLowerCase() || cLow === optRaw.toLowerCase();
+                        });
+                        optEl.textContent = (isChosen ? "\u2713 " : "") + (optItem.level && optItem.level > 1 && !optItem.rawSpellName ? "L" + optItem.level + " " : "") + optLabel;
+                        choiceSelect.appendChild(optEl);
+                    });
+
+                    choiceSelect.addEventListener("change", function () {
+                        if (choiceSelect.value === "") return;
+                        var picked = availableOptions[parseInt(choiceSelect.value, 10)];
+                        if (picked) {
+                            applyFeatureChoiceSelection(char, container, meta, fIdx, picked);
+                        }
+                    });
+                    header.appendChild(choiceSelect);
+                }
             }
 
             var editBtn = document.createElement("button");
@@ -1938,6 +2515,31 @@ var CharacterUI = (function () {
                     descWrap.appendChild(descTa);
                     bodyEl.appendChild(descWrap);
                 } else {
+                    if (hasChoices && selectedChoices.length > 0) {
+                        var choicesRow = document.createElement("div");
+                        choicesRow.className = "feature-selected-choices-row";
+                        var choicesLbl = document.createElement("strong");
+                        choicesLbl.textContent = "Recorded Choice(s): ";
+                        choicesRow.appendChild(choicesLbl);
+                        selectedChoices.forEach(function (choiceLabel) {
+                            var chip = document.createElement("span");
+                            chip.className = "feature-choice-chip";
+                            var chipText = document.createElement("span");
+                            chipText.textContent = choiceLabel;
+                            chip.appendChild(chipText);
+                            var remBtn = document.createElement("button");
+                            remBtn.type = "button";
+                            remBtn.className = "feature-choice-remove";
+                            remBtn.textContent = "\u00d7";
+                            remBtn.title = "Remove choice " + choiceLabel;
+                            remBtn.addEventListener("click", function () {
+                                removeFeatureChoiceSelection(char, container, meta, fIdx, choiceLabel);
+                            });
+                            chip.appendChild(remBtn);
+                            choicesRow.appendChild(chip);
+                        });
+                        bodyEl.appendChild(choicesRow);
+                    }
                     if (feat.range || feat.duration || feat.resourceCost) {
                         var metaLine = document.createElement("div");
                         metaLine.className = "feature-meta-line";

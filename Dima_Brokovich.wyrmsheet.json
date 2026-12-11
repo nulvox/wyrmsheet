@@ -361,6 +361,11 @@
       "category": "feat",
       "actionType": "Passive",
       "description": "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class.",
+      "choicePool": "EI",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Devil's Sight"
+      ],
       "collapsed": true
     },
     {
@@ -370,6 +375,11 @@
       "category": "feat",
       "actionType": "Bonus Action / Action",
       "description": "Your exposure to the Feywild's magic has changed you, granting you the following benefits:\n\n• Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n• You learn the misty step spell and one 1st-level spell of your choice from the divination or enchantment school of magic. You can cast each of these spells without expending a spell slot. Once you cast either of these spells in this way, you can't cast that spell in this way again until you finish a long rest. You can also cast these spells using spell slots you have of the appropriate level.",
+      "choicePool": "SPELL:FEY_TOUCHED",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Hex"
+      ],
       "collapsed": true
     },
     {
@@ -433,6 +443,59 @@
       "range": "Unlimited",
       "duration": "1 round",
       "description": "Prerequisite: 5th level, Pact of the Tome.\nA new page appears in your Book of Shadows. With your permission, a creature can use its action to write its name on that page, which can contain a number of names equal to your proficiency bonus (3).\n\nYou can cast the sending spell, targeting a creature whose name is on the page, without using a spell slot and without using material components. To do so, you must write the message on the page. The target hears the message in their mind, and if the target replies, their message appears on the page, rather than in your mind. The writing disappears after 1 minute.",
+      "collapsed": true
+    },
+    {
+      "name": "Pact Boon",
+      "source": "Warlock 3",
+      "level": 3,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "At 3rd level, your otherworldly patron bestows a gift upon you for your loyal service. You gain one of the following features of your choice: Pact of the Chain, Pact of the Blade, Pact of the Tome, or Pact of the Talisman.",
+      "choicePool": "PB",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Pact of the Tome"
+      ],
+      "collapsed": true
+    },
+    {
+      "name": "Eldritch Invocations",
+      "source": "Warlock 2",
+      "level": 2,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "In your study of occult lore, you have unearthed eldritch invocations, fragments of forbidden knowledge that imbue you with an abiding magical ability.\n\nAt 2nd level, you gain two eldritch invocations of your choice. When you gain certain warlock levels, you gain additional invocations of your choice, as shown in the Invocations Known column of the Warlock table.",
+      "choicePool": "EI",
+      "choiceCount": 3,
+      "selectedChoices": [
+        "Book of Ancient Secrets",
+        "Aspect of the Moon",
+        "Far Scribe"
+      ],
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Devil's Sight",
+      "source": "Eldritch Invocations (PHB) · via Eldritch Adept",
+      "level": 1,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.",
+      "collapsed": true
+    },
+    {
+      "name": "Variant Human: Feat",
+      "source": "Human (Variant, PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You gain one feat of your choice.",
+      "choicePool": "FEAT",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Eldritch Adept"
+      ],
       "collapsed": true
     }
   ],

@@ -329,6 +329,11 @@
       "category": "class",
       "actionType": "Passive",
       "description": "You adopt a particular style of fighting as your specialty. Choose one of the following options. You can't take the same Fighting Style option more than once, even if you get to choose again.",
+      "choicePool": "FS:F",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Archery"
+      ],
       "collapsed": true
     },
     {
@@ -362,6 +367,7 @@
       "source": "Fighter 4 (TCE)",
       "level": 4,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "Passive",
       "description": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can do one of the following, as you shift the focus of your martial practice:\n\n• Replace a fighting style you know with another fighting style available to fighters.\n\n• If you know any maneuvers from the Battle Master archetype, you can replace one maneuver you know with a different maneuver.",
       "collapsed": true
@@ -382,6 +388,9 @@
       "category": "subclass",
       "actionType": "Passive",
       "description": "At 3rd level, you learn magical theory or some of the secrets of nature—typical for practitioners of this elven martial tradition. You choose to gain proficiency in either the Arcana or the Nature skill, and you choose to learn either the prestidigitation or the druidcraft cantrip.",
+      "selectedChoices": [
+        "Prestidigitation"
+      ],
       "collapsed": true
     },
     {
@@ -391,6 +400,12 @@
       "category": "subclass",
       "actionType": "Passive",
       "description": "At 3rd level, you learn to unleash special magical effects with some of your shots. When you gain this feature, you learn two Arcane Shot options of your choice (see \"Arcane Shot Options\" below).\n\nOnce per turn when you fire an arrow from a shortbow or longbow as part of the Attack action, you can apply one of your Arcane Shot options to that arrow. You decide to use the option when the arrow hits a creature, unless the option doesn't involve an attack roll. You have two uses of this ability, and you regain all expended uses of it when you finish a short or long rest.\n\nYou gain an additional Arcane Shot option of your choice when you reach certain levels in this class: 7th, 10th, 15th, and 18th level. Each option also improves when you become an 18th-level fighter.",
+      "choicePool": "AS",
+      "choiceCount": 2,
+      "selectedChoices": [
+        "Shadow Arrow",
+        "Grasping Arrow"
+      ],
       "collapsed": true
     },
     {
@@ -400,6 +415,12 @@
       "category": "subclass",
       "actionType": "Passive",
       "description": "The Arcane Shot feature lets you choose options for it at certain levels. The options are presented here in alphabetical order. They are all magical effects, and each one is associated with one of the schools of magic.\n\nIf an option requires a saving throw, your Arcane Shot save DC is calculated as follows:\n\nArcane Shot save DC = 8 + your proficiency bonus + your INT modifier",
+      "choicePool": "AS",
+      "choiceCount": 2,
+      "selectedChoices": [
+        "Shadow Arrow",
+        "Grasping Arrow"
+      ],
       "collapsed": true
     },
     {
@@ -436,6 +457,13 @@
       "category": "feat",
       "actionType": "Action",
       "description": "Choose a class: bard, cleric, druid, sorcerer, warlock, or wizard. You learn two cantrips of your choice from that class's spell list.\n\nIn addition, choose one 1st-level spell to learn from that same list. Using this feat, you can cast the spell once at its lowest level, and you must finish a long rest before you can cast it in this way again.",
+      "choicePool": "SPELL:MAGIC_INITIATE",
+      "choiceCount": 3,
+      "selectedChoices": [
+        "Sword Burst",
+        "Message",
+        "Grease"
+      ],
       "collapsed": true
     },
     {

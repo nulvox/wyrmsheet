@@ -434,19 +434,49 @@ def main():
 
             desc = extract_text(f.get("entries", []))
             act, rname, rcost, cmin, cmax = infer_feature_meta(fname_feat, desc, cname)
-            is_opt = any(isinstance(e, str) and "optional feature" in e.lower() for e in f.get("entries", []))
-            cfs_out.append({
+            is_tce_opt = fsrc == "TCE" and csource != "TCE"
+            choice_pool = ""
+            choice_count = 0
+            choice_options = []
+            fn_low = fname_feat.lower()
+            if fn_low == "fighting style":
+                choice_pool = f"FS:{cname[0]}"
+                choice_count = 1
+            elif fn_low == "eldritch invocations":
+                choice_pool = "EI"
+                choice_count = 2
+            elif fn_low == "pact boon":
+                choice_pool = "PB"
+                choice_count = 1
+            elif fn_low == "metamagic":
+                choice_pool = "MM"
+                choice_count = 2 if flvl == 3 else 1
+            elif fn_low == "metamagic options":
+                choice_pool = "MM"
+                choice_count = 0
+            elif fn_low in ("infuse item", "infusions known"):
+                choice_pool = "AI"
+                choice_count = 4 if fn_low == "infusions known" else 0
+
+            feat_dict = {
                 "name": fname_feat,
                 "level": flvl,
                 "source": f"{cname} {flvl}" + (f" ({fsrc})" if fsrc != "PHB" else ""),
-                "category": "optional" if is_opt else "class",
+                "category": "optional" if is_tce_opt else "class",
+                "isTceOptional": is_tce_opt,
                 "actionType": act,
                 "resourceName": rname,
                 "resourceCost": rcost,
                 "costAmount": cmin,
                 "costMax": cmax,
                 "description": desc,
-            })
+            }
+            if choice_pool:
+                feat_dict["choicePool"] = choice_pool
+                feat_dict["choiceCount"] = choice_count
+            if choice_options:
+                feat_dict["choiceOptions"] = choice_options
+            cfs_out.append(feat_dict)
         cfs_out.sort(key=lambda x: (x["level"], 0 if x["category"] == "class" else 1, x["name"]))
 
         # Extract subclasses
@@ -464,18 +494,55 @@ def main():
                 continue
             seen_sub.add(sc_name.lower())
 
-            sc_features = []
-            seen_scf = set()
+            # First pass on subclass features: collect all subclassFeature objects for this subclass
+            raw_scfs = []
+            option_child_keys = set()
+            scf_by_name_lvl = {}
             for scf in cdata.get("subclassFeature", []):
                 if scf.get("classSource") != csource or scf.get("subclassShortName") != sc_short:
                     continue
                 if scf.get("source") not in VALID_SOURCES:
                     continue
+                raw_scfs.append(scf)
+                scf_by_name_lvl[(scf["name"], scf.get("level", subclass_level))] = scf
+                for e in scf.get("entries", []):
+                    if isinstance(e, dict) and e.get("type") == "options":
+                        refs = [
+                            r.get("subclassFeature", "").split("|")[0]
+                            for r in e.get("entries", [])
+                            if isinstance(r, dict) and r.get("type") == "refSubclassFeature"
+                        ]
+                        # If count == 1 or mutual-exclusive sub-options (Totem Spirit, Storm Aura, Hunter's Prey, etc.), mark children
+                        if e.get("count") == 1 or sc_short in ("Totem Warrior", "Storm Herald", "Hunter"):
+                            for rname_child in refs:
+                                option_child_keys.add((rname_child.lower(), scf.get("level", subclass_level)))
+
+            # Check if additionalSpells has multiple mutually-exclusive cantrip choice blocks (e.g. Arcane Archer Prestidigitation vs Druidcraft, Path of the Giant)
+            cantrip_choices_by_lvl = {}
+            if not is_caster and not sc.get("casterProgression"):
+                for asp in sc.get("additionalSpells", []):
+                    for key_type in ("known", "innate"):
+                        for lvl_str, sp_list in (asp.get(key_type) or {}).items():
+                            if not isinstance(sp_list, list):
+                                continue
+                            lvl_num = int(lvl_str) if str(lvl_str).isdigit() else subclass_level
+                            for sp_raw in sp_list:
+                                if isinstance(sp_raw, str) and ("#c" in sp_raw or key_type == "known"):
+                                    sp_clean = sp_raw.split("#")[0].split("|")[0].strip().lower()
+                                    sp_obj = spells_by_name.get(sp_clean)
+                                    if sp_obj:
+                                        cantrip_choices_by_lvl.setdefault(lvl_num, []).append(sp_obj)
+
+            sc_features = []
+            seen_scf = set()
+            for scf in raw_scfs:
                 scf_name = scf["name"]
                 scf_lvl = scf.get("level", subclass_level)
                 # Skip top-level subclass lore wrapper if it has refSubclassFeature children
                 has_refs = any(isinstance(e, dict) and e.get("type") == "refSubclassFeature" for e in scf.get("entries", []))
                 if scf_name == sc_name and has_refs:
+                    continue
+                if (scf_name.lower(), scf_lvl) in option_child_keys:
                     continue
                 dedup_scf = (scf_name.lower(), scf_lvl)
                 if dedup_scf in seen_scf:
@@ -484,7 +551,77 @@ def main():
 
                 desc = extract_text(scf.get("entries", []))
                 act, rname, rcost, cmin, cmax = infer_feature_meta(scf_name, desc, cname, sc_name)
-                sc_features.append({
+                choice_pool = ""
+                choice_count = 0
+                choice_options = []
+
+                scf_low = scf_name.lower()
+                if scf_low in ("arcane shot", "arcane shot options", "additional arcane shot option"):
+                    choice_pool = "AS"
+                    choice_count = 2 if scf_low in ("arcane shot", "arcane shot options") else 1
+                elif scf_low in ("maneuvers", "maneuver options", "additional maneuvers"):
+                    choice_pool = "MV:B"
+                    choice_count = 3 if scf_low in ("maneuvers", "maneuver options") else 2
+                elif scf_low in ("elemental disciplines", "disciple of the elements", "extra elemental discipline"):
+                    choice_pool = "ED"
+                    choice_count = 2 if scf_lvl == 3 else 1
+                elif scf_low in ("rune carver", "additional rune known"):
+                    choice_pool = "RN"
+                    choice_count = 2 if scf_lvl == 3 else 1
+                elif scf_low == "fighting style" and sc_short == "Swords":
+                    choice_pool = "FS:B"
+                    choice_count = 1
+
+                # Check inline refSubclassFeature choice options (e.g. Totem Spirit, Hunter's Prey, Storm Aura)
+                for e in scf.get("entries", []):
+                    if isinstance(e, dict) and e.get("type") == "options":
+                        for r in e.get("entries", []):
+                            if isinstance(r, dict) and r.get("type") == "refSubclassFeature":
+                                child_nm = r.get("subclassFeature", "").split("|")[0]
+                                if (child_nm.lower(), scf_lvl) in option_child_keys:
+                                    child_scf = scf_by_name_lvl.get((child_nm, scf_lvl))
+                                    if child_scf:
+                                        cdesc = extract_text(child_scf.get("entries", []))
+                                        cact, crname, crcost, ccmin, ccmax = infer_feature_meta(child_nm, cdesc, cname, sc_name)
+                                        choice_options.append({
+                                            "name": f"{scf_name}: {child_nm}",
+                                            "label": child_nm,
+                                            "level": scf_lvl,
+                                            "source": f"{sc_name} {scf_lvl}",
+                                            "category": "subclass",
+                                            "actionType": cact,
+                                            "resourceName": crname,
+                                            "resourceCost": crcost,
+                                            "costAmount": ccmin,
+                                            "costMax": ccmax,
+                                            "description": cdesc,
+                                        })
+                                        choice_count = e.get("count") or 1
+
+                # Check mutually-exclusive cantrip choices (e.g. Arcane Archer Lore: Prestidigitation or Druidcraft)
+                if scf_lvl in cantrip_choices_by_lvl and len(cantrip_choices_by_lvl[scf_lvl]) > 1 and (
+                    "cantrip" in desc.lower() or "prestidigitation" in desc.lower() or "druidcraft" in desc.lower()
+                ):
+                    for sp_obj in cantrip_choices_by_lvl[scf_lvl]:
+                        referenced_spells.add(sp_obj["name"].lower())
+                        choice_options.append({
+                            "name": f"{scf_name}: {sp_obj['name']}",
+                            "label": sp_obj["name"],
+                            "level": scf_lvl,
+                            "source": f"{sc_name} {scf_lvl}",
+                            "category": "feature_spell",
+                            "actionType": format_spell_time(sp_obj.get("time")),
+                            "resourceName": "",
+                            "resourceCost": "Cantrip",
+                            "costAmount": 0,
+                            "costMax": 0,
+                            "range": format_spell_range(sp_obj.get("range")),
+                            "duration": format_spell_duration(sp_obj.get("duration")),
+                            "description": format_spell_full_description(sp_obj),
+                        })
+                    choice_count = 1
+
+                scf_dict = {
                     "name": scf_name,
                     "level": scf_lvl,
                     "source": f"{sc_name} {scf_lvl}" + (f" ({sc_src})" if sc_src != "PHB" else ""),
@@ -495,16 +632,25 @@ def main():
                     "costAmount": cmin,
                     "costMax": cmax,
                     "description": desc,
-                })
+                }
+                if choice_pool:
+                    scf_dict["choicePool"] = choice_pool
+                    scf_dict["choiceCount"] = choice_count
+                if choice_options:
+                    scf_dict["choiceOptions"] = choice_options
+                    scf_dict["choiceCount"] = choice_count or 1
+                sc_features.append(scf_dict)
 
-            # Extract innate / resource-cast feature spells from additionalSpells
+            # Extract innate / resource-cast feature spells from additionalSpells (excluding mutually-exclusive cantrip choice blocks)
             for asp in sc.get("additionalSpells", []):
                 res_label = asp.get("resourceName", "")
                 res_pool = "Ki Points" if res_label.lower() == "ki" else res_label
-                # 1. Known cantrips on non-casters (like Way of Shadow's Minor Illusion)
+                # 1. Known cantrips on non-casters (like Way of Shadow's Minor Illusion) — skip if part of a multi-option cantrip choice
                 if not is_caster and not sc.get("casterProgression"):
                     for lvl_str, sp_list in (asp.get("known") or {}).items():
                         lvl_num = int(lvl_str) if str(lvl_str).isdigit() else subclass_level
+                        if len(cantrip_choices_by_lvl.get(lvl_num, [])) > 1:
+                            continue
                         for sp_raw in sp_list:
                             if not isinstance(sp_raw, str):
                                 continue
@@ -533,6 +679,10 @@ def main():
                 for lvl_str, innate_block in (asp.get("innate") or {}).items():
                     lvl_num = int(lvl_str) if str(lvl_str).isdigit() else subclass_level
                     if isinstance(innate_block, list):
+                        if len(cantrip_choices_by_lvl.get(lvl_num, [])) > 1 and any(
+                            isinstance(s, str) and "#c" in s for s in innate_block
+                        ):
+                            continue
                         for sp_raw in innate_block:
                             if not isinstance(sp_raw, str):
                                 continue
@@ -803,7 +953,46 @@ def main():
             cmin = 1
             cmax = 1
 
-        feats_out[ft_name] = {
+        choice_pool = ""
+        choice_count = 0
+        if ft_name == "Eldritch Adept":
+            choice_pool = "EI"
+            choice_count = 1
+        elif ft_name == "Fighting Initiate":
+            choice_pool = "FS:F"
+            choice_count = 1
+        elif ft_name == "Martial Adept":
+            choice_pool = "MV:B"
+            choice_count = 2
+        elif ft_name == "Metamagic Adept":
+            choice_pool = "MM"
+            choice_count = 2
+        elif ft_name == "Fey Touched":
+            choice_pool = "SPELL:FEY_TOUCHED"
+            choice_count = 1
+        elif ft_name == "Shadow Touched":
+            choice_pool = "SPELL:SHADOW_TOUCHED"
+            choice_count = 1
+        elif ft_name == "Magic Initiate":
+            choice_pool = "SPELL:MAGIC_INITIATE"
+            choice_count = 3
+        elif ft_name == "Ritual Caster":
+            choice_pool = "SPELL:RITUAL_1"
+            choice_count = 2
+        elif ft_name == "Spell Sniper":
+            choice_pool = "SPELL:CANTRIP"
+            choice_count = 1
+        elif ft_name == "Artificer Initiate":
+            choice_pool = "SPELL:MAGIC_INITIATE"
+            choice_count = 2
+        elif ft_name == "Aberrant Dragonmark":
+            choice_pool = "SPELL:MAGIC_INITIATE"
+            choice_count = 2
+        elif ft_name == "Wood Elf Magic":
+            choice_pool = "SPELL:CANTRIP"
+            choice_count = 1
+
+        feat_entry = {
             "name": ft_name,
             "level": 1,
             "source": f"Feat ({ft_src})",
@@ -815,6 +1004,10 @@ def main():
             "costMax": cmax,
             "description": desc,
         }
+        if choice_pool:
+            feat_entry["choicePool"] = choice_pool
+            feat_entry["choiceCount"] = choice_count
+        feats_out[ft_name] = feat_entry
 
     # 5. Extract Races & Subraces from races.json
     races_data = fetch_json("races.json")
@@ -881,7 +1074,11 @@ def main():
                 rcost = "1 Use"
                 cmin = 1
                 cmax = 1
-            traits.append({
+            if tname.lower() == "feat" and "human" in label_src.lower():
+                tname = "Variant Human: Feat"
+            elif tname.lower() == "feat" and "custom lineage" in label_src.lower():
+                tname = "Custom Lineage: Feat"
+            trait_dict = {
                 "name": tname,
                 "level": 1,
                 "source": label_src,
@@ -892,7 +1089,14 @@ def main():
                 "costAmount": cmin,
                 "costMax": cmax,
                 "description": tdesc,
-            })
+            }
+            if "feat" in tname.lower():
+                trait_dict["choicePool"] = "FEAT"
+                trait_dict["choiceCount"] = 1
+            elif tname.lower() == "cantrip":
+                trait_dict["choicePool"] = "SPELL:CANTRIP"
+                trait_dict["choiceCount"] = 1
+            traits.append(trait_dict)
         return traits
 
     for (rname, rsrc), r in sorted(base_races.items()):
@@ -969,12 +1173,14 @@ def main():
                 "features": bg_feats,
             }
 
-    # 7. Build compact spell lookup for all spells (for converting spells to class features)
+    # 7. Build compact spell lookup for all spells (for converting spells to class features & feat spell choices)
     spell_lookup = {}
     for k, sp in sorted(spells_by_name.items()):
         spell_lookup[k] = {
             "name": sp["name"],
             "level": sp.get("level", 0),
+            "school": sp.get("school", ""),
+            "ritual": bool(sp.get("meta", {}).get("ritual")),
             "actionType": format_spell_time(sp.get("time")),
             "range": format_spell_range(sp.get("range")),
             "duration": format_spell_duration(sp.get("duration")),

@@ -4,6 +4,74 @@ var characters = {};
 var splitMode = false;
 var splitSelections = { left: null, right: null };
 
+var TceOptions = (function () {
+    var STORAGE_KEY = "wyrmsheet_tce_optional_features";
+    var enabled = false;
+
+    function init() {
+        try {
+            var saved = localStorage.getItem(STORAGE_KEY);
+            if (saved !== null) {
+                enabled = saved === "true";
+            }
+        } catch (e) {}
+        applyToButton();
+        var btn = document.getElementById("tce-optional-toggle");
+        if (btn) {
+            btn.addEventListener("click", toggle);
+        }
+    }
+
+    function applyToButton() {
+        var btn = document.getElementById("tce-optional-toggle");
+        if (!btn) return;
+        btn.textContent = enabled ? "TCE Options: On" : "TCE Options: Off";
+        btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+        if (enabled) {
+            btn.className = "btn btn-small btn-primary";
+        } else {
+            btn.className = "btn btn-small";
+        }
+    }
+
+    function set(val) {
+        enabled = !!val;
+        try {
+            localStorage.setItem(STORAGE_KEY, enabled ? "true" : "false");
+        } catch (e) {}
+        applyToButton();
+    }
+
+    function toggle() {
+        set(!enabled);
+        refreshActiveView();
+        if (typeof Share !== "undefined" && Share.showToast) {
+            Share.showToast("TCE Optional Class Features: " + (enabled ? "Enabled" : "Disabled"));
+        }
+    }
+
+    function isEnabled() {
+        return enabled;
+    }
+
+    return {
+        init: init,
+        isEnabled: isEnabled,
+        set: set,
+        toggle: toggle
+    };
+})();
+
+function refreshActiveView() {
+    var id = TabManager.getActiveTabId();
+    if (!id || !characters[id]) return;
+    if (splitMode) {
+        renderSplitPanes();
+    } else {
+        CharacterUI.renderCharacterSheet(characters[id]);
+    }
+}
+
 async function initWasm() {
     var go = new Go();
     var result = await WebAssembly.instantiateStreaming(
@@ -78,6 +146,7 @@ async function initWasm() {
     });
 
     Theme.init();
+    TceOptions.init();
 
     TabManager.onRename = function (id, newName) {
         if (characters[id]) {

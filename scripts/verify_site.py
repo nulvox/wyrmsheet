@@ -160,6 +160,27 @@ def main():
         if sf.get("costAmount") != want_cost or not sf.get("range") or not sf.get("duration") or not sf.get("description"):
             fail(f"Way of Shadow feature spell {sp_name} has incomplete metadata: {sf}")
 
+    # Verify Arcane Archer does NOT put both Prestidigitation and Druidcraft as top-level subclass features,
+    # and instead attaches them as choiceOptions on Arcane Archer Lore
+    fighter = classes["Fighter"]
+    aa = next((sc for sc in fighter["subclasses"] if sc["name"] == "Arcane Archer"), None)
+    if not aa:
+        fail("Fighter is missing Arcane Archer subclass in ClassCatalogData")
+    aa_feats = {f["name"]: f for f in aa["features"]}
+    if "Druidcraft" in aa_feats or "Prestidigitation" in aa_feats:
+        fail("Arcane Archer should not dump both Druidcraft and Prestidigitation as top-level features")
+    aa_lore = aa_feats.get("Arcane Archer Lore")
+    if not aa_lore or len(aa_lore.get("choiceOptions", [])) != 2:
+        fail(f"Arcane Archer Lore missing 2 cantrip choiceOptions: {aa_lore}")
+
+    # Verify Warlock Eldritch Invocations is cat=class (not TCE optional) with choicePool=EI, and Eldritch Versatility is isTceOptional=True
+    warlock = classes["Warlock"]
+    w_feats = {f["name"]: f for f in warlock["features"]}
+    if w_feats["Eldritch Invocations"].get("isTceOptional") or w_feats["Eldritch Invocations"].get("choicePool") != "EI":
+        fail(f"Warlock Eldritch Invocations metadata invalid: {w_feats['Eldritch Invocations']}")
+    if not w_feats["Eldritch Versatility"].get("isTceOptional"):
+        fail("Warlock Eldritch Versatility should have isTceOptional=True")
+
     pools = catalog.get("optionalPools", {})
     if set(pools.keys()) != EXPECTED_POOLS:
         fail(f"ClassCatalogData optionalPools mismatch: got {sorted(pools.keys())}")
