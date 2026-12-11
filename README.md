@@ -18,6 +18,10 @@ A static, local-first D&D 5e character sheet manager. Core rules, calculations, 
   - Interactive resource trackers with clickable pips, `-1`/`+1`/`Full` controls, level-progression sync alerts, and one-click **Short Rest** / **Long Rest** recharge buttons.
   - Structured **Class Features, Techniques & Feature Spells** cards with action badges, collapsible full rules text, and direct **`Spend X Ki/Resource`** buttons that deduct from the linked resource pool.
   - Automatic migration of non-caster specialization spells (such as a Way of Shadow Monk's *Shadow Arts* spells stored in Myth-Weavers spell slots) into resource-linked class features so non-slot classes don't have to keep a Vancian spellbook section open.
+- **Structured hit dice tracking**:
+  - Hit dice are tracked as per-die-size pools, so multiclass characters can mix pools (e.g. Fighter d10 + Ranger d8) with independent current/max counts, `-1`/`+1` steppers, and pool add/remove controls.
+  - Per-pool **Spend** buttons consume a hit die as a short-rest resource: the die is rolled, the Constitution modifier is added, and HP is topped up automatically when the sheet tracks HP as a plain integer.
+  - Long rest (either the vitals card button or the resources-section toolbar) refills every hit dice pool to full. Legacy free-form `hitDice` strings (e.g. `5/5d8`, `5 d10`) are migrated to structured pools on load, and validation warns when total hit dice diverges from character level.
 - **Conditional class-specific & optional sections**:
   - Extraneous fields and sections used only by certain classes or playstyles (Deity/Patron, XP, Death Saves, Class Resources like Ki/Rage/Sorcery Points, Spellcasting, unused Spell Levels 0–9, Grimoire/Tome notes, Companion/Mount/Cart inventories, Personality, Quests, Campaign Notes, Private Notes) are **only visible when used and expanded**.
   - Unused sections stay tucked away as compact activation pills and are omitted from print output.

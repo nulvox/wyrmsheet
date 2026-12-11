@@ -481,6 +481,58 @@ select:focus {
     font-weight: 700;
 }
 
+/* Hit dice tracker card */
+.hit-dice-card {
+    text-align: left;
+}
+
+.hit-dice-card label {
+    display: block;
+    text-align: center;
+}
+
+.hit-dice-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+}
+
+.hit-dice-row {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.hit-dice-die {
+    font-weight: 700;
+    min-width: 2.2em;
+    text-align: center;
+}
+
+.hit-dice-count {
+    flex: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.hit-dice-hint {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    text-align: center;
+}
+
+.hit-dice-add {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.35rem;
+}
+
+.hit-dice-select {
+    flex: 1;
+    min-width: 0;
+}
+
 /* Death saves bar */
 .death-saves-bar {
     display: flex;

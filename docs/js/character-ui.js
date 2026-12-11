@@ -481,10 +481,7 @@ var CharacterUI = (function () {
             saveCharacter(char);
         }, { className: "vital-card" }));
 
-        vitalsGrid.appendChild(createFieldGroup("Hit Dice", char.hitDice, "1/1d8", function (v) {
-            char.hitDice = v;
-            saveCharacter(char);
-        }, { className: "vital-card" }));
+        vitalsGrid.appendChild(renderHitDiceCard(char, container));
 
         // Proficiency Bonus card
         var pbWrap = document.createElement("div");
@@ -895,19 +892,234 @@ var CharacterUI = (function () {
         }
     }
 
-    function triggerRest(char, container, restType) {
-        if (!char.classResources || char.classResources.length === 0) return;
-        var refilled = [];
-        char.classResources.forEach(function (res) {
-            var rech = (res.recharge || "").toLowerCase();
-            var isShort = rech.indexOf("short") !== -1;
-            if (restType === "long" || (restType === "short" && isShort)) {
-                if (res.max && res.current !== res.max) {
-                    res.current = res.max;
-                    refilled.push(res.name || "Resource");
+    function rollDie(sides) {
+        return 1 + Math.floor(Math.random() * sides);
+    }
+
+    function constitutionModifier(char) {
+        var abilities = char.abilities || [];
+        for (var i = 0; i < abilities.length; i++) {
+            if (abilities[i].key === "constitution") {
+                var ov = (abilities[i].modOverride || "").trim();
+                if (ov) {
+                    var v = parseInt(ov.replace("+", ""), 10);
+                    return isNaN(v) ? 0 : v;
+                }
+                return Math.floor(((abilities[i].score || 10) - 10) / 2);
+            }
+        }
+        return 0;
+    }
+
+    // Spend one hit die of the given pool: decrement the pool, roll the die,
+    // and (per the 5e short-rest rule) regain roll + CON modifier HP when the
+    // sheet tracks HP as a plain integer.
+    function spendHitDie(char, container, idx) {
+        if (!char.hitDicePools || !char.hitDicePools[idx]) return;
+        var pool = char.hitDicePools[idx];
+        if ((pool.current || 0) <= 0) {
+            if (typeof Share !== "undefined" && Share.showToast) {
+                Share.showToast("No " + (pool.die || "hit dice") + " remaining");
+            }
+            return;
+        }
+        pool.current -= 1;
+
+        var sides = parseInt(String(pool.die || "").replace(/^d/i, ""), 10);
+        var roll = (!isNaN(sides) && sides > 0) ? rollDie(sides) : 0;
+        var conMod = constitutionModifier(char);
+        var healed = Math.max(0, roll + conMod);
+
+        var hpStr = String(char.hp || "").trim();
+        var hpVal = parseInt(hpStr, 10);
+        var maxHpVal = parseInt(String(char.maxHp || "").trim(), 10);
+        var hpUpdated = false;
+        if (!isNaN(hpVal) && /^-?\d+$/.test(hpStr)) {
+            var newHp = hpVal + healed;
+            if (!isNaN(maxHpVal) && maxHpVal > 0) {
+                newHp = Math.min(newHp, maxHpVal);
+            }
+            char.hp = String(Math.max(0, newHp));
+            hpUpdated = true;
+        }
+
+        var newMeta = saveCharacter(char);
+        renderCharacterSheetInto(char, container, newMeta);
+        if (typeof Share !== "undefined" && Share.showToast) {
+            var msg = "Spent 1 " + (pool.die || "hit die") + " hit dice";
+            if (roll > 0) {
+                var rollDetail = "rolled " + roll;
+                if (conMod !== 0) {
+                    rollDetail += conMod > 0 ? (" + " + conMod + " CON") : (" - " + Math.abs(conMod) + " CON");
+                }
+                msg += " (" + rollDetail + ")";
+                if (hpUpdated) {
+                    msg += " \u2192 HP " + char.hp;
                 }
             }
+            msg += " \u2192 " + (pool.current || 0) + "/" + (pool.max || 0) + " remaining";
+            Share.showToast(msg);
+        }
+    }
+
+    // Structured hit dice tracker card: one row per die-size pool with
+    // -1/+1 steppers, a Spend button (short-rest healing), and pool removal.
+    function renderHitDiceCard(char, container) {
+        var card = document.createElement("div");
+        card.className = "vital-card hit-dice-card";
+
+        var lbl = document.createElement("label");
+        lbl.textContent = "Hit Dice";
+        card.appendChild(lbl);
+
+        var pools = char.hitDicePools || [];
+        var rows = document.createElement("div");
+        rows.className = "hit-dice-rows";
+
+        pools.forEach(function (pool, idx) {
+            var row = document.createElement("div");
+            row.className = "hit-dice-row";
+
+            var dieLbl = document.createElement("span");
+            dieLbl.className = "hit-dice-die";
+            dieLbl.textContent = pool.die || "d?";
+            row.appendChild(dieLbl);
+
+            var count = document.createElement("span");
+            count.className = "hit-dice-count";
+            count.textContent = (pool.current || 0) + "/" + (pool.max || 0);
+            row.appendChild(count);
+
+            var minus = document.createElement("button");
+            minus.type = "button";
+            minus.className = "btn btn-small hit-dice-adjust";
+            minus.textContent = "\u2212";
+            minus.title = "Remove one " + (pool.die || "hit die") + " from the pool";
+            minus.disabled = (pool.current || 0) <= 0;
+            minus.addEventListener("click", function () {
+                pool.current = Math.max(0, (pool.current || 0) - 1);
+                char.hitDice = "";
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            row.appendChild(minus);
+
+            var plus = document.createElement("button");
+            plus.type = "button";
+            plus.className = "btn btn-small hit-dice-adjust";
+            plus.textContent = "+";
+            plus.title = "Add one " + (pool.die || "hit die") + " to the pool";
+            plus.addEventListener("click", function () {
+                pool.current = Math.min(pool.max || 0, (pool.current || 0) + 1);
+                char.hitDice = "";
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            row.appendChild(plus);
+
+            var spend = document.createElement("button");
+            spend.type = "button";
+            spend.className = "btn btn-small hit-dice-spend";
+            spend.textContent = "Spend";
+            spend.title = "Spend 1 " + (pool.die || "hit die") + " (short rest): roll it, add CON modifier, and regain HP";
+            spend.disabled = (pool.current || 0) <= 0;
+            spend.addEventListener("click", function () {
+                spendHitDie(char, container, idx);
+            });
+            row.appendChild(spend);
+
+            var remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn btn-small hit-dice-remove";
+            remove.textContent = "\u00d7";
+            remove.title = "Remove this hit dice pool";
+            remove.addEventListener("click", function () {
+                if (!char.hitDicePools) return;
+                char.hitDicePools.splice(idx, 1);
+                char.hitDice = "";
+                var newMeta = saveCharacter(char);
+                renderCharacterSheetInto(char, container, newMeta);
+            });
+            row.appendChild(remove);
+
+            rows.appendChild(row);
         });
+
+        if (pools.length === 0) {
+            var hint = document.createElement("div");
+            hint.className = "hit-dice-hint";
+            hint.textContent = "No hit dice tracked";
+            rows.appendChild(hint);
+        }
+
+        card.appendChild(rows);
+
+        var addRow = document.createElement("div");
+        addRow.className = "hit-dice-add";
+        var dieSelect = document.createElement("select");
+        dieSelect.className = "hit-dice-select";
+        ["d4", "d6", "d8", "d10", "d12"].forEach(function (d) {
+            var opt = document.createElement("option");
+            opt.value = d;
+            opt.textContent = d;
+            dieSelect.appendChild(opt);
+        });
+        var addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn btn-small";
+        addBtn.textContent = "+ Pool";
+        addBtn.title = "Add a hit dice pool (e.g. a second die size for multiclass)";
+        addBtn.addEventListener("click", function () {
+            if (!char.hitDicePools) char.hitDicePools = [];
+            char.hitDicePools.push({ die: dieSelect.value, current: 1, max: 1 });
+            char.hitDice = "";
+            var newMeta = saveCharacter(char);
+            renderCharacterSheetInto(char, container, newMeta);
+        });
+        addRow.appendChild(dieSelect);
+        addRow.appendChild(addBtn);
+
+        var longRestBtn = document.createElement("button");
+        longRestBtn.type = "button";
+        longRestBtn.className = "btn btn-small hit-dice-longrest";
+        longRestBtn.textContent = "\u2600 Long Rest";
+        longRestBtn.title = "Long rest: restore all hit dice pools to full";
+        longRestBtn.addEventListener("click", function () {
+            triggerRest(char, container, "long");
+        });
+        addRow.appendChild(longRestBtn);
+
+        card.appendChild(addRow);
+
+        return card;
+    }
+
+    function triggerRest(char, container, restType) {
+        var refilled = [];
+        if (char.classResources) {
+            char.classResources.forEach(function (res) {
+                var rech = (res.recharge || "").toLowerCase();
+                var isShort = rech.indexOf("short") !== -1;
+                if (restType === "long" || (restType === "short" && isShort)) {
+                    if (res.max && res.current !== res.max) {
+                        res.current = res.max;
+                        refilled.push(res.name || "Resource");
+                    }
+                }
+            });
+        }
+        if (restType === "long" && char.hitDicePools && char.hitDicePools.length > 0) {
+            var restoredDice = 0;
+            char.hitDicePools.forEach(function (p) {
+                if ((p.current || 0) < (p.max || 0)) {
+                    restoredDice += (p.max || 0) - (p.current || 0);
+                }
+                p.current = p.max || 0;
+            });
+            if (restoredDice > 0) {
+                refilled.push(restoredDice + " Hit Die" + (restoredDice === 1 ? "" : "s"));
+            }
+        }
         var newMeta = saveCharacter(char);
         renderCharacterSheetInto(char, container, newMeta);
         if (typeof Share !== "undefined" && Share.showToast) {

@@ -1,7 +1,9 @@
 package character
 
 import (
+	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -804,5 +806,168 @@ func TestExtraInventoryEncumbrance(t *testing.T) {
 	}
 	if c3.Inventories == nil {
 		t.Error("expected non-nil empty inventories after legacy import")
+	}
+}
+
+func TestParseHitDiceString(t *testing.T) {
+	cases := []struct {
+		in   string
+		want []HitDicePool
+	}{
+		{"", nil},
+		{"5d8", []HitDicePool{{Die: "d8", Current: 5, Max: 5}}},
+		{"5/5d8", []HitDicePool{{Die: "d8", Current: 5, Max: 5}}},
+		{"5 d10", []HitDicePool{{Die: "d10", Current: 5, Max: 5}}},
+		{"5d8 / 5", []HitDicePool{{Die: "d8", Current: 5, Max: 5}}},
+		{"3/5d8", []HitDicePool{{Die: "d8", Current: 3, Max: 5}}},
+		{"3/5d8 / 2/3d10", []HitDicePool{{Die: "d8", Current: 3, Max: 5}, {Die: "d10", Current: 2, Max: 3}}},
+		{"5d8 / 5d10", []HitDicePool{{Die: "d8", Current: 5, Max: 5}, {Die: "d10", Current: 5, Max: 5}}},
+		{"1d6", []HitDicePool{{Die: "d6", Current: 1, Max: 1}}},
+		{"7/9d9", []HitDicePool{{Die: "d9", Current: 7, Max: 9}}},
+		{"9/7d9", []HitDicePool{{Die: "d9", Current: 7, Max: 7}}}, // current clamped to max
+		{"none", nil},
+	}
+	for _, tc := range cases {
+		got := ParseHitDiceString(tc.in)
+		if len(got) != len(tc.want) {
+			t.Errorf("ParseHitDiceString(%q) = %+v, want %+v", tc.in, got, tc.want)
+			continue
+		}
+		for i := range got {
+			if got[i] != tc.want[i] {
+				t.Errorf("ParseHitDiceString(%q)[%d] = %+v, want %+v", tc.in, i, got[i], tc.want[i])
+			}
+		}
+	}
+}
+
+func TestHitDiceMigrationAndRest(t *testing.T) {
+	// Legacy native JSON with a free-form hitDice string migrates to pools on load.
+	legacy := []byte(`{"version":"1.0","id":"hd-1","name":"Legacy","level":5,"hitDice":"5/5d8"}`)
+	c, err := FromJSON(legacy)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+	if len(c.HitDicePools) != 1 {
+		t.Fatalf("expected 1 migrated pool, got %+v", c.HitDicePools)
+	}
+	if c.HitDicePools[0] != (HitDicePool{Die: "d8", Current: 5, Max: 5}) {
+		t.Errorf("migrated pool = %+v", c.HitDicePools[0])
+	}
+	if c.HitDice != "5/5d8" {
+		t.Errorf("legacy summary = %q, want 5/5d8", c.HitDice)
+	}
+	if c.TotalHitDice() != 5 {
+		t.Errorf("TotalHitDice = %d, want 5", c.TotalHitDice())
+	}
+
+	// Spending decrements the pool and keeps the summary in sync.
+	if !c.SpendHitDie("d8") {
+		t.Error("SpendHitDie(d8) = false, want true")
+	}
+	if c.HitDicePools[0].Current != 4 || c.HitDice != "4/5d8" {
+		t.Errorf("after spend: pool=%+v summary=%q", c.HitDicePools[0], c.HitDice)
+	}
+	// Exhaust the pool; further spends must fail.
+	for i := 0; i < 4; i++ {
+		if !c.SpendHitDie("d8") {
+			t.Fatalf("SpendHitDie failed at iteration %d", i)
+		}
+	}
+	if c.SpendHitDie("d8") {
+		t.Error("SpendHitDie succeeded on an empty pool")
+	}
+	if c.SpendHitDie("D10") {
+		t.Error("SpendHitDie on a nonexistent die size should return false")
+	}
+
+	// Long rest restores every pool to max.
+	c.RestoreHitDice()
+	if c.HitDicePools[0].Current != 5 || c.HitDice != "5/5d8" {
+		t.Errorf("after restore: pool=%+v summary=%q", c.HitDicePools[0], c.HitDice)
+	}
+
+	// Mixed pools survive a JSON round-trip and stay normalized.
+	c.HitDicePools = append(c.HitDicePools, HitDicePool{Die: "1D10", Current: 99, Max: 3})
+	data, err := c.ToJSON()
+	if err != nil {
+		t.Fatalf("ToJSON failed: %v", err)
+	}
+	c2, err := FromJSON(data)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+	if len(c2.HitDicePools) != 2 {
+		t.Fatalf("round-tripped pools = %+v", c2.HitDicePools)
+	}
+	if c2.HitDicePools[1] != (HitDicePool{Die: "d10", Current: 3, Max: 3}) {
+		t.Errorf("round-tripped mixed pool = %+v (want die normalized & current clamped)", c2.HitDicePools[1])
+	}
+	if c2.HitDice != "5/5d8 / 3/3d10" {
+		t.Errorf("round-tripped summary = %q", c2.HitDice)
+	}
+
+	// Removing all pools clears the legacy string too (0 -> 1 -> 0 boundary).
+	// (The UI clears char.hitDice alongside the pools so migration cannot
+	// resurrect the old string.)
+	c2.HitDicePools = nil
+	c2.HitDice = ""
+	c2.SyncHitDice()
+	if c2.HitDice != "" {
+		t.Errorf("summary after clearing pools = %q, want empty", c2.HitDice)
+	}
+
+	// Validation warns when total hit dice diverges from character level.
+	warnings := ValidateCharacter(c)
+	found := false
+	for _, w := range warnings {
+		if strings.Contains(w, "Total hit dice (8) differs from character level (5)") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("expected level-mismatch warning, got %v", warnings)
+	}
+}
+
+func TestHitDiceMythWeaversImport(t *testing.T) {
+	// Myth-Weavers hit_dice strings of every legacy shape migrate to pools.
+	cases := []struct {
+		raw  string
+		want []HitDicePool
+	}{
+		{"5/5d8", []HitDicePool{{Die: "d8", Current: 5, Max: 5}}},
+		{"5d8", []HitDicePool{{Die: "d8", Current: 5, Max: 5}}},
+		{"5 d10", []HitDicePool{{Die: "d10", Current: 5, Max: 5}}},
+		{"5d8 / 5", []HitDicePool{{Die: "d8", Current: 5, Max: 5}}},
+		{"3/5d8 / 2/3d10", []HitDicePool{{Die: "d8", Current: 3, Max: 5}, {Die: "d10", Current: 2, Max: 3}}},
+	}
+	for _, tc := range cases {
+		mw := []byte(`{"name":"Test","class":"Fighter 5","level":"5","_meta_sheet_data_version":"1","hit_dice":"` + tc.raw + `"}`)
+		c, err := FromJSON(mw)
+		if err != nil {
+			t.Fatalf("FromJSON(%q) failed: %v", tc.raw, err)
+		}
+		if len(c.HitDicePools) != len(tc.want) {
+			t.Errorf("hit_dice %q -> pools %+v, want %+v", tc.raw, c.HitDicePools, tc.want)
+			continue
+		}
+		for i := range tc.want {
+			if c.HitDicePools[i] != tc.want[i] {
+				t.Errorf("hit_dice %q pool %d = %+v, want %+v", tc.raw, i, c.HitDicePools[i], tc.want[i])
+			}
+		}
+		// Myth-Weavers export round-trips the derived summary back out.
+		out, err := c.ToMythWeaversJSON()
+		if err != nil {
+			t.Fatalf("ToMythWeaversJSON failed: %v", err)
+		}
+		var back map[string]string
+		if err := json.Unmarshal(out, &back); err != nil {
+			t.Fatalf("export JSON invalid: %v", err)
+		}
+		if back["hit_dice"] != c.HitDiceSummary() {
+			t.Errorf("exported hit_dice = %q, want %q", back["hit_dice"], c.HitDiceSummary())
+		}
 	}
 }
