@@ -55,6 +55,9 @@ func FromJSON(data []byte) (*Character, error) {
 	if c.Equipment == nil {
 		c.Equipment = []EquipmentItem{}
 	}
+	if c.Inventories == nil {
+		c.Inventories = []ExtraInventory{}
+	}
 	if c.Proficiencies == nil {
 		c.Proficiencies = []string{}
 	}

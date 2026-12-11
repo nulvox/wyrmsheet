@@ -73,6 +73,34 @@ if (createdChar.level !== 1 || createdChar.abilities.length !== 6 || createdChar
     throw new Error(`Unexpected default character from WASM: ${JSON.stringify(createdChar)}`);
 }
 
+// 4b. Test additional inventories & encumbrance weighting through updateCharacter()
+const invChar = JSON.parse(createdEnv.character);
+invChar.equipment = [{ name: "Longsword", weight: "3" }];
+invChar.inventories = [
+    { title: "Backpack", countsTowardEncumbrance: true, items: [{ name: "Rope", weight: "5" }, { name: "Torch", weight: "1" }] },
+    { title: "Cart", countsTowardEncumbrance: false, currency: { gp: "25" }, items: [{ name: "Chest of coins", weight: "10" }] }
+];
+const invEnv = JSON.parse(globalThis.updateCharacter(JSON.stringify(invChar)));
+if (invEnv.error) {
+    throw new Error(`updateCharacter failed: ${invEnv.error}`);
+}
+if (invEnv.computed.totalWeight !== 9) {
+    throw new Error(`Expected totalWeight 9 (3 worn + 6 backpack, cart excluded), got ${invEnv.computed.totalWeight}`);
+}
+if (!invEnv.computed.inventoryWeights || invEnv.computed.inventoryWeights.length !== 2 ||
+    invEnv.computed.inventoryWeights[0] !== 6 || invEnv.computed.inventoryWeights[1] !== 10) {
+    throw new Error(`Unexpected inventoryWeights: ${JSON.stringify(invEnv.computed.inventoryWeights)}`);
+}
+const invChar2 = JSON.parse(invEnv.character);
+invChar2.inventories[0].countsTowardEncumbrance = false;
+const invEnv2 = JSON.parse(globalThis.updateCharacter(JSON.stringify(invChar2)));
+if (invEnv2.computed.totalWeight !== 3) {
+    throw new Error(`Expected totalWeight 3 after untoggling backpack, got ${invEnv2.computed.totalWeight}`);
+}
+if (invEnv2.computed.inventoryWeights[0] !== 6) {
+    throw new Error("inventoryWeights should report raw weight regardless of encumbrance toggle");
+}
+
 // 5. Test importCharacter() and normalizeClassFeatures() with a Way of Shadow Monk
 const monkMW = JSON.stringify({
     _meta_sheet_data_version: "1",
@@ -505,6 +533,109 @@ for (const savedFile of [
             throw new Error("Expected Ohm's Eldritch Adept feat choice to surface 'Invocation: Devil's Sight' card");
         }
     }
+}
+
+// 8b. Test Additional Inventories UI: add inventory, add items, toggle encumbrance, live weight badges
+const invUiChar = JSON.parse(createdEnv.character);
+invUiChar.equipment = [{ name: "Longsword", weight: "3" }];
+globalThis.characters[invUiChar.id] = invUiChar;
+const invContainer = new MockElement("div");
+bodyEl.appendChild(invContainer);
+globalThis.CharacterUI.renderCharacterSheetInto(invUiChar, invContainer);
+
+function clickButtonIn(scope, text) {
+    const btn = scope.querySelectorAll("button").find((b) => b.textContent === text);
+    if (!btn) {
+        throw new Error(`Could not find button '${text}' in scope`);
+    }
+    btn.click();
+}
+
+clickButtonIn(invContainer, "+ Add Inventory"); // full re-render with one empty inventory
+if (!invUiChar.inventories || invUiChar.inventories.length !== 1) {
+    throw new Error("Expected 1 inventory after clicking '+ Add Inventory'");
+}
+
+// Fill in the title via the input listener
+let invTitle = invContainer.querySelectorAll(".extra-inventory-title")[0];
+if (!invTitle) {
+    throw new Error("Expected extra inventory title input to render");
+}
+invTitle.value = "Backpack";
+for (const fn of invTitle.listeners["input"] || []) {
+    fn();
+}
+if (invUiChar.inventories[0].title !== "Backpack") {
+    throw new Error(`Expected inventory title to persist, got ${invUiChar.inventories[0].title}`);
+}
+
+// Add two item rows inside the inventory
+const invWrap = () => invContainer.querySelectorAll(".extra-inventory")[0];
+clickButtonIn(invWrap(), "+ Add Item");
+clickButtonIn(invWrap(), "+ Add Item");
+if (!invUiChar.inventories[0].items || invUiChar.inventories[0].items.length !== 2) {
+    throw new Error(`Expected 2 inventory items, got ${invUiChar.inventories[0].items?.length}`);
+}
+
+// Set weights (5 and 1) on the inventory item rows and check the live badges
+let invWeightInputs = invWrap().querySelectorAll(".tabular-list")[0].querySelectorAll("input")
+    .filter((i) => i.placeholder === "0");
+if (invWeightInputs.length !== 2) {
+    throw new Error(`Expected 2 weight inputs inside the inventory item table, got ${invWeightInputs.length}`);
+}
+for (const [n, w] of invWeightInputs.entries()) {
+    w.value = n === 0 ? "5" : "1";
+    for (const fn of w.listeners["input"] || []) {
+        fn();
+    }
+}
+let invBadge = invWrap().querySelector('[data-inv-weight="0"]');
+if (!invBadge || invBadge.textContent !== "6 lbs") {
+    throw new Error(`Expected per-inventory weight badge to read '6 lbs', got ${invBadge && invBadge.textContent}`);
+}
+let totalBadge = invContainer.querySelector('[data-computed="total-weight"]');
+if (!totalBadge || !totalBadge.textContent.startsWith("9 /")) {
+    throw new Error(`Expected total-weight badge to include backpack (3 worn + 6), got ${totalBadge && totalBadge.textContent}`);
+}
+
+// Untoggling encumbrance must remove the weight from the total but keep the raw badge
+const encWrap = invWrap().querySelectorAll(".encumber-toggle")[0];
+if (!encWrap) {
+    throw new Error("Expected encumbrance checkbox to render");
+}
+const encCb = encWrap.querySelectorAll("input")[0];
+if (!encCb) {
+    throw new Error("Expected encumbrance checkbox input element");
+}
+encCb.checked = false;
+for (const fn of encCb.listeners["change"] || []) {
+    fn();
+}
+totalBadge = invContainer.querySelector('[data-computed="total-weight"]');
+if (!totalBadge || !totalBadge.textContent.startsWith("3 /")) {
+    throw new Error(`Expected total-weight badge to drop back to worn-only (3), got ${totalBadge && totalBadge.textContent}`);
+}
+invBadge = invWrap().querySelector('[data-inv-weight="0"]');
+if (!invBadge || invBadge.textContent !== "6 lbs") {
+    throw new Error(`Expected per-inventory weight badge to keep raw weight, got ${invBadge && invBadge.textContent}`);
+}
+
+// Remove one inventory item row (2 -> 1), then the whole inventory (1 -> 0)
+clickButtonIn(invWrap().querySelectorAll(".tabular-list")[0], "\u00d7");
+if (invUiChar.inventories[0].items.length !== 1) {
+    throw new Error(`Expected 1 inventory item after row removal, got ${invUiChar.inventories[0].items.length}`);
+}
+invBadge = invWrap().querySelector('[data-inv-weight="0"]');
+if (!invBadge || invBadge.textContent !== "1 lbs") {
+    throw new Error(`Expected badge to show 1 lbs after row removal, got ${invBadge && invBadge.textContent}`);
+}
+clickButtonIn(invWrap(), "\u00d7"); // removes the whole inventory
+if (invUiChar.inventories.length !== 0) {
+    throw new Error(`Expected 0 inventories after removal, got ${invUiChar.inventories.length}`);
+}
+totalBadge = invContainer.querySelector('[data-computed="total-weight"]');
+if (!totalBadge || !totalBadge.textContent.startsWith("3 /")) {
+    throw new Error(`Expected total-weight badge to return to 3 after inventory removal, got ${totalBadge && totalBadge.textContent}`);
 }
 
 console.log("WASM runtime, JS syntax, URL modal & CharacterUI DOM integration test passed");

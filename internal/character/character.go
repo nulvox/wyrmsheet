@@ -44,6 +44,17 @@ type EquipmentItem struct {
 	Weight   string `json:"weight,omitempty"`
 }
 
+// ExtraInventory represents an additional carried or stored container (e.g. backpack,
+// pack mule, cart, chest on a cart). Its item list mirrors the worn/held equipment list,
+// and when CountsTowardEncumbrance is set its item weights count against the character's
+// load (a backpack does; a cart being pulled does not).
+type ExtraInventory struct {
+	Title                   string          `json:"title"`
+	CountsTowardEncumbrance bool            `json:"countsTowardEncumbrance"`
+	Currency                Currency        `json:"currency,omitempty"`
+	Items                   []EquipmentItem `json:"items"`
+}
+
 // Currency holds standard D&D coinage.
 type Currency struct {
 	CP string `json:"cp,omitempty"`
@@ -237,11 +248,12 @@ type Character struct {
 	Skills    []Skill        `json:"skills"`
 
 	// Combat & gear
-	Weapons       []Weapon        `json:"weapons"`
-	Equipment     []EquipmentItem `json:"equipment"`
-	Currency      Currency        `json:"currency"`
-	Proficiencies []string        `json:"proficiencies"`
-	Languages     []string        `json:"languages"`
+	Weapons       []Weapon         `json:"weapons"`
+	Equipment     []EquipmentItem  `json:"equipment"`
+	Inventories   []ExtraInventory `json:"inventories,omitempty"`
+	Currency      Currency         `json:"currency"`
+	Proficiencies []string         `json:"proficiencies"`
+	Languages     []string         `json:"languages"`
 
 	// Features & traits
 	FeaturesTraits string `json:"featuresTraits"`
@@ -276,6 +288,7 @@ func NewCharacter() *Character {
 		Skills:           DefaultSkills(),
 		Weapons:          []Weapon{},
 		Equipment:        []EquipmentItem{},
+		Inventories:      []ExtraInventory{},
 		Proficiencies:    []string{},
 		Languages:        []string{"Common"},
 		ClassResources:   []ClassResource{},
@@ -378,16 +391,33 @@ func (c *Character) ComputedPassivePerception() int {
 	return 10 + c.AbilityMod("wisdom")
 }
 
-// TotalEquipmentWeight sums numeric weights from the character's equipment list.
-func (c *Character) TotalEquipmentWeight() float64 {
+// sumItemWeights sums the numeric weights of an equipment item list.
+func sumItemWeights(items []EquipmentItem) float64 {
 	var total float64
-	for _, item := range c.Equipment {
+	for _, item := range items {
 		w := strings.TrimSpace(item.Weight)
 		if w == "" {
 			continue
 		}
 		if v, err := strconv.ParseFloat(w, 64); err == nil && v > 0 {
 			total += v
+		}
+	}
+	return total
+}
+
+// InventoryTotalWeight returns the summed numeric weight of an extra inventory's items.
+func (inv ExtraInventory) InventoryTotalWeight() float64 {
+	return math.Round(sumItemWeights(inv.Items)*100) / 100
+}
+
+// TotalEquipmentWeight sums numeric weights from the character's worn/held equipment,
+// plus the contents of any extra inventories marked as counting toward encumbrance.
+func (c *Character) TotalEquipmentWeight() float64 {
+	total := sumItemWeights(c.Equipment)
+	for _, inv := range c.Inventories {
+		if inv.CountsTowardEncumbrance {
+			total += sumItemWeights(inv.Items)
 		}
 	}
 	return math.Round(total*100) / 100
@@ -430,21 +460,24 @@ func (c *Character) SyncExpandedSections() {
 
 // DerivedStats holds computed 5e modifiers and totals for UI rendering.
 type DerivedStats struct {
-	AbilityMods          map[string]string `json:"abilityMods"`
-	SaveMods             map[string]string `json:"saveMods"`
-	SkillMods            map[string]string `json:"skillMods"`
-	ProficiencyBonus     int               `json:"proficiencyBonus"`
-	PassivePerception    int               `json:"passivePerception"`
-	TotalWeight          float64           `json:"totalWeight"`
-	MaxCarryWeight       int               `json:"maxCarryWeight"`
-	DetectedClass        string            `json:"detectedClass,omitempty"`
-	DetectedSubclass     string            `json:"detectedSubclass,omitempty"`
-	SubclassTitle        string            `json:"subclassTitle,omitempty"`
-	DetectedRace         string            `json:"detectedRace,omitempty"`
-	DetectedBackground   string            `json:"detectedBackground,omitempty"`
-	DetectedFeats        []string          `json:"detectedFeats,omitempty"`
-	ClassMetrics         []ClassMetric     `json:"classMetrics,omitempty"`
-	RecommendedResources []ClassResource   `json:"recommendedResources,omitempty"`
+	AbilityMods       map[string]string `json:"abilityMods"`
+	SaveMods          map[string]string `json:"saveMods"`
+	SkillMods         map[string]string `json:"skillMods"`
+	ProficiencyBonus  int               `json:"proficiencyBonus"`
+	PassivePerception int               `json:"passivePerception"`
+	TotalWeight       float64           `json:"totalWeight"`
+	MaxCarryWeight    int               `json:"maxCarryWeight"`
+	// InventoryWeights holds the raw summed item weight of each extra inventory,
+	// parallel to Character.Inventories (regardless of the encumbrance toggle).
+	InventoryWeights     []float64       `json:"inventoryWeights,omitempty"`
+	DetectedClass        string          `json:"detectedClass,omitempty"`
+	DetectedSubclass     string          `json:"detectedSubclass,omitempty"`
+	SubclassTitle        string          `json:"subclassTitle,omitempty"`
+	DetectedRace         string          `json:"detectedRace,omitempty"`
+	DetectedBackground   string          `json:"detectedBackground,omitempty"`
+	DetectedFeats        []string        `json:"detectedFeats,omitempty"`
+	ClassMetrics         []ClassMetric   `json:"classMetrics,omitempty"`
+	RecommendedResources []ClassResource `json:"recommendedResources,omitempty"`
 }
 
 // ComputeDerived calculates all derived modifiers, passives, and encumbrance totals.
@@ -456,6 +489,12 @@ func (c *Character) ComputeDerived() DerivedStats {
 		ProficiencyBonus:  c.EffectiveProficiencyBonus(),
 		PassivePerception: c.ComputedPassivePerception(),
 		TotalWeight:       c.TotalEquipmentWeight(),
+	}
+	if len(c.Inventories) > 0 {
+		d.InventoryWeights = make([]float64, len(c.Inventories))
+		for i, inv := range c.Inventories {
+			d.InventoryWeights[i] = inv.InventoryTotalWeight()
+		}
 	}
 	for _, a := range c.Abilities {
 		d.AbilityMods[a.Key] = FormatSigned(c.AbilityMod(a.Key))
