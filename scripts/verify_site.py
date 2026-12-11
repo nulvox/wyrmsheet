@@ -83,6 +83,9 @@ def main():
         fail("docs/index.html does not reference js/class-catalog.js")
     if "js/character-ui.js" not in parser.scripts:
         fail("docs/index.html does not reference js/character-ui.js")
+    with open(index_path, "r", encoding="utf-8") as f:
+        if 'id="import-mw-url-btn"' not in f.read():
+            fail("docs/index.html is missing #import-mw-url-btn")
 
     for rel_path in parser.scripts + parser.stylesheets:
         full_path = os.path.join(DOCS_DIR, rel_path)
@@ -186,7 +189,30 @@ def main():
         check=True,
     )
 
-    # 6. Execute real compiled WASM binary & JS syntax verification
+    # 6. Unit-test scripts/fetch_mythweavers_sheet.py URL parser & API envelope extractor
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import fetch_mythweavers_sheet as mw_fetch
+
+    if mw_fetch.parse_mythweavers_id("https://www.myth-weavers.com/sheets/?id=2530223") != "2530223":
+        fail("fetch_mythweavers_sheet.parse_mythweavers_id failed on standard sheet URL")
+    if mw_fetch.parse_mythweavers_id("https://www.myth-weavers.com/sheets/#id=2530223") != "2530223":
+        fail("fetch_mythweavers_sheet.parse_mythweavers_id failed on hash sheet URL")
+    sd_out, meta_out = mw_fetch.extract_sheet_data(
+        {
+            "data": {
+                "id": "23c7ad1d-98ab-4983-b173-68582f853fe6",
+                "legacy_id": 2530223,
+                "name": "Ohm",
+                "sheet_template": {"name": "Dungeons & Dragons 5e", "path": "dnd5e"},
+                "sheet_data": {"class": "Monk", "level": "5"},
+            },
+            "can_view": True,
+        }
+    )
+    if sd_out.get("name") != "Ohm" or sd_out.get("_meta_sheet_data_version") != "1" or meta_out.get("template_path") != "dnd5e":
+        fail(f"fetch_mythweavers_sheet.extract_sheet_data returned unexpected data: {sd_out}, {meta_out}")
+
+    # 7. Execute real compiled WASM binary & JS syntax verification
     wasm_test_script = os.path.join(ROOT, "scripts", "test_wasm_runtime.mjs")
     if shutil.which("node"):
         subprocess.run(["node", wasm_test_script], check=True)

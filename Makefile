@@ -33,8 +33,7 @@ lint:
 	fi
 
 serve: build
-	@echo "Serving at http://localhost:$(PORT)"
-	python3 -m http.server $(PORT) --directory docs
+	python3 scripts/serve.py --port $(PORT) --directory docs
 
 clean:
 	rm -rf docs/*

@@ -46,10 +46,21 @@ for (const fnName of [
     "exportCharacter",
     "validateCharacter",
     "normalizeClassFeatures",
+    "parseMythWeaversURL",
 ]) {
     if (typeof globalThis[fnName] !== "function") {
         throw new Error(`Expected WASM global function ${fnName} to be registered`);
     }
+}
+
+// Verify parseMythWeaversURL WASM export
+const parsedUrlRes = JSON.parse(globalThis.parseMythWeaversURL("https://www.myth-weavers.com/sheets/?id=2530223"));
+if (parsedUrlRes.sheetId !== "2530223" || parsedUrlRes.apiUrl !== "https://www.myth-weavers.com/api/sheets/2530223/data") {
+    throw new Error(`Unexpected parseMythWeaversURL result: ${JSON.stringify(parsedUrlRes)}`);
+}
+const badUrlRes = JSON.parse(globalThis.parseMythWeaversURL("https://example.com/?id=2530223"));
+if (!badUrlRes.error) {
+    throw new Error("Expected parseMythWeaversURL to reject non-myth-weavers host");
 }
 
 // 4. Test createCharacter()
@@ -187,6 +198,9 @@ class MockElement {
         }
     }
     matchesSelector(sel) {
+        if (sel.startsWith("#")) {
+            return this.id === sel.slice(1);
+        }
         if (sel.startsWith(".")) {
             const cls = sel.slice(1);
             return (this.className || "").split(/\s+/).includes(cls);
@@ -217,12 +231,21 @@ class MockElement {
 }
 
 const bodyEl = new MockElement("body");
+const docListeners = {};
 globalThis.document = {
     activeElement: null,
     body: bodyEl,
     createElement: (tag) => new MockElement(tag),
     querySelector: (sel) => bodyEl.querySelector(sel),
-    getElementById: () => bodyEl,
+    getElementById: (id) => bodyEl.querySelector("#" + id),
+    addEventListener: (evt, fn) => {
+        if (!docListeners[evt]) docListeners[evt] = [];
+        docListeners[evt].push(fn);
+    },
+    removeEventListener: (evt, fn) => {
+        if (!docListeners[evt]) return;
+        docListeners[evt] = docListeners[evt].filter((f) => f !== fn);
+    },
 };
 globalThis.characters = { [normChar.id]: normChar };
 globalThis.Storage = { saveCharacter: () => {} };
@@ -272,5 +295,128 @@ if (normChar.classResources[0].current !== "5") {
     throw new Error(`Expected Ki Points to restore to 5 after Short Rest, got ${normChar.classResources[0].current}`);
 }
 
-console.log("WASM runtime, JS syntax & CharacterUI DOM integration test passed");
+// 9. Test ImportExport.openMythWeaversURLModal (1-click local fetch, CORS static fallback, and Escape abort)
+MockElement.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+};
+
+const importExportCode = fs.readFileSync(path.join(jsDir, "import-export.js"), "utf8");
+vm.runInThisContext(importExportCode, { filename: "import-export.js" });
+
+// 9a. Test 1-click fetch via local /api/mythweavers/2530223 endpoint
+let modalImportedChar = null;
+globalThis.fetch = async (url) => {
+    if (url === "api/mythweavers/2530223") {
+        return {
+            ok: true,
+            status: 200,
+            headers: { get: () => "application/json; charset=utf-8" },
+            text: async () => monkMW,
+        };
+    }
+    throw new TypeError("NetworkError");
+};
+
+globalThis.ImportExport.openMythWeaversURLModal((ch) => {
+    modalImportedChar = ch;
+});
+let urlInput = globalThis.document.getElementById("mw-url-input");
+let submitBtn = globalThis.document.getElementById("mw-url-submit-btn");
+if (!urlInput || !submitBtn) {
+    throw new Error("Myth-Weavers URL modal did not render input and submit button");
+}
+urlInput.value = "https://www.myth-weavers.com/sheets/?id=2530223";
+submitBtn.click();
+await new Promise((resolve) => setTimeout(resolve, 25));
+
+if (!modalImportedChar || modalImportedChar.name !== "Ohm" || modalImportedChar.subclass !== "Way of Shadow") {
+    throw new Error(`Expected 1-click URL modal import to yield Ohm (Way of Shadow), got ${JSON.stringify(modalImportedChar)}`);
+}
+if (globalThis.document.getElementById("mw-url-modal-backdrop") !== null) {
+    throw new Error("Expected URL modal to close automatically after successful import");
+}
+
+// 9b. Test static-host CORS fallback + raw /api/sheets/<id>/data envelope paste import
+let fallbackImportedChar = null;
+globalThis.fetch = async (url) => {
+    if (url.startsWith("api/mythweavers/")) {
+        // Simulate static GitHub Pages 404 HTML response
+        return {
+            ok: false,
+            status: 404,
+            headers: { get: () => "text/html" },
+            text: async () => "<!DOCTYPE html><title>404</title>",
+        };
+    }
+    // Simulate cross-origin TypeError from Myth-Weavers CORS block
+    throw new TypeError("Failed to fetch");
+};
+
+globalThis.ImportExport.openMythWeaversURLModal((ch) => {
+    fallbackImportedChar = ch;
+});
+urlInput = globalThis.document.getElementById("mw-url-input");
+submitBtn = globalThis.document.getElementById("mw-url-submit-btn");
+urlInput.value = "https://www.myth-weavers.com/sheets/?id=2530223";
+submitBtn.click();
+await new Promise((resolve) => setTimeout(resolve, 25));
+
+const modalEl = globalThis.document.getElementById("mw-url-modal-backdrop");
+const pasteTextarea = modalEl && modalEl.querySelector(".fallback-paste-textarea");
+if (!pasteTextarea) {
+    throw new Error("Expected static-host CORS fallback panel & paste textarea to appear");
+}
+const apiEnvelopePayload = JSON.stringify({
+    data: {
+        id: "23c7ad1d-98ab-4983-b173-68582f853fe6",
+        legacy_id: 2530223,
+        name: "Ohm",
+        sheet_template: { name: "Dungeons & Dragons 5e", path: "dnd5e" },
+        sheet_data: JSON.parse(monkMW),
+    },
+    can_view: true,
+});
+for (const fn of pasteTextarea.listeners["paste"] || []) {
+    fn({
+        clipboardData: { getData: () => apiEnvelopePayload },
+        preventDefault: () => {},
+    });
+}
+if (!fallbackImportedChar || fallbackImportedChar.name !== "Ohm") {
+    throw new Error("Expected pasting /api/sheets/2530223/data envelope in fallback panel to import Ohm");
+}
+
+// 9c. Test interleaved Escape while fetch is in flight
+let lateImportTriggered = false;
+globalThis.fetch = (_url, opts) =>
+    new Promise((resolve, reject) => {
+        if (opts && opts.signal) {
+            opts.signal.addEventListener("abort", () => reject(new Error("Aborted")));
+        }
+        setTimeout(() => {
+            resolve({
+                ok: true,
+                status: 200,
+                headers: { get: () => "application/json" },
+                text: async () => monkMW,
+            });
+        }, 40);
+    });
+
+globalThis.ImportExport.openMythWeaversURLModal(() => {
+    lateImportTriggered = true;
+});
+urlInput = globalThis.document.getElementById("mw-url-input");
+submitBtn = globalThis.document.getElementById("mw-url-submit-btn");
+urlInput.value = "2530223";
+submitBtn.click();
+for (const fn of docListeners["keydown"] || []) {
+    fn({ key: "Escape" });
+}
+await new Promise((resolve) => setTimeout(resolve, 60));
+if (lateImportTriggered) {
+    throw new Error("Expected closing modal with Escape to abort in-flight fetch without importing");
+}
+
+console.log("WASM runtime, JS syntax, URL modal & CharacterUI DOM integration test passed");
 process.exit(0);

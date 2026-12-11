@@ -7,8 +7,10 @@ A static, local-first D&D 5e character sheet manager. Core rules, calculations, 
 ## Features
 
 - **Local-first & static**: Zero backend, deployable directly to GitHub Pages (`docs/`).
-- **Myth-Weavers & Native JSON import/export**:
-  - Directly imports Myth-Weavers D&D 5e JSON exports (`_meta_sheet_data_version: "1"`) as well as native `.wyrmsheet.json` files.
+- **Myth-Weavers URL, CLI & JSON import/export**:
+  - **Import from Myth-Weavers URL**: Click **Import MW URL** in the header (or on the welcome screen) and paste any public Myth-Weavers D&D 5e sheet URL (e.g. `https://www.myth-weavers.com/sheets/?id=2530223`) — even when Myth-Weavers hides the export button on sheets you don't own. Fetching is 1-click when running locally via `make serve`, with an integrated 2-click direct-tab + clipboard fallback on static hosts like GitHub Pages.
+  - **CLI extraction script**: Extract any public Myth-Weavers sheet directly from the terminal with `python3 scripts/fetch_mythweavers_sheet.py "https://www.myth-weavers.com/sheets/?id=2530223"`.
+  - Directly imports Myth-Weavers D&D 5e JSON exports (`_meta_sheet_data_version: "1"` or `/api/sheets/<id>/data` responses) as well as native `.wyrmsheet.json` files.
   - Exports to both native Wyrmsheet JSON and Myth-Weavers-compatible JSON.
 - **5e Class & Subclass Feature Catalog & Interactive Resource Tracking**:
   - Built-in catalog of all 13 D&D 5e classes, 116 official subclasses, optional feature pools (Elemental Disciplines, Battle Master Maneuvers, Metamagic, Eldritch Invocations, Artificer Infusions, Runes, Arcane Shots, Fighting Styles), and 527 spells generated from 5e.tools (`scripts/gen_class_catalog.py`).

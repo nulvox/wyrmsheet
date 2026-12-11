@@ -453,3 +453,92 @@ func TestAll5eClassesProgressionAndValidation(t *testing.T) {
 		t.Errorf("expected at least 3 resource warnings for Paladin, got %v", warnings)
 	}
 }
+
+func TestMythWeaversURLParsingAndAPIEnvelopeImport(t *testing.T) {
+	validURLs := []struct {
+		input string
+		want  string
+	}{
+		{"https://www.myth-weavers.com/sheets/?id=2530223", "2530223"},
+		{"https://www.myth-weavers.com/sheets/#id=2530223", "2530223"},
+		{"https://www.myth-weavers.com/sheet.html#id=2530223", "2530223"},
+		{"https://www.myth-weavers.com/sheetview.php?sheetid=2530223", "2530223"},
+		{"https://www.myth-weavers.com/api/sheets/2530223/data", "2530223"},
+		{"https://www.myth-weavers.com/sheets/?id=23c7ad1d-98ab-4983-b173-68582f853fe6", "23c7ad1d-98ab-4983-b173-68582f853fe6"},
+		{"2530223", "2530223"},
+		{"  23c7ad1d-98ab-4983-b173-68582f853fe6  ", "23c7ad1d-98ab-4983-b173-68582f853fe6"},
+	}
+	for _, tc := range validURLs {
+		got, err := ParseMythWeaversSheetID(tc.input)
+		if err != nil || got != tc.want {
+			t.Errorf("ParseMythWeaversSheetID(%q) = (%q, %v), want (%q, nil)", tc.input, got, err, tc.want)
+		}
+	}
+
+	invalidURLs := []string{
+		"",
+		"   ",
+		"https://example.com/sheets/?id=2530223",
+		"javascript:alert(1)",
+		"https://www.myth-weavers.com/sheets/",
+		"https://www.myth-weavers.com/sheets/?id=not-a-valid-id",
+	}
+	for _, bad := range invalidURLs {
+		if got, err := ParseMythWeaversSheetID(bad); err == nil {
+			t.Errorf("expected error for invalid URL %q, got %q", bad, got)
+		}
+	}
+
+	// Full /api/sheets/<id>/data envelope
+	apiEnvelope := []byte(`{
+		"data": {
+			"id": "23c7ad1d-98ab-4983-b173-68582f853fe6",
+			"legacy_id": 2530223,
+			"name": "Ohm",
+			"sheet_template": {
+				"id": 12,
+				"name": "Dungeons & Dragons 5e",
+				"path": "dnd5e"
+			},
+			"sheet_data": {
+				"_meta_sheet_data_version": "1",
+				"class": "Monk",
+				"level": "5",
+				"dexterity": "18",
+				"wisdom": "16",
+				"hp": "40",
+				"max_hp": "40"
+			}
+		},
+		"can_view": true
+	}`)
+	if !IsMythWeaversJSON(apiEnvelope) {
+		t.Fatal("expected IsMythWeaversJSON to return true for /api/sheets/<id>/data envelope")
+	}
+	c, err := FromJSON(apiEnvelope)
+	if err != nil {
+		t.Fatalf("FromJSON(apiEnvelope) failed: %v", err)
+	}
+	if c.Name != "Ohm" || c.Class != "Monk" || c.Level != 5 {
+		t.Errorf("unexpected parsed character from API envelope: name=%q class=%q level=%d", c.Name, c.Class, c.Level)
+	}
+
+	// Private sheet envelope should return an error
+	privateEnvelope := []byte(`{"data": null, "can_view": false}`)
+	if _, err := FromJSON(privateEnvelope); err == nil {
+		t.Error("expected error for private Myth-Weavers envelope")
+	}
+
+	// Non-5e Myth-Weavers template should return an error
+	pfEnvelope := []byte(`{
+		"data": {
+			"name": "Valeros",
+			"sheet_template": {"name": "Pathfinder", "path": "pf1e"},
+			"sheet_data": {"_meta_sheet_data_version": "1"}
+		},
+		"can_view": true
+	}`)
+	if _, err := FromJSON(pfEnvelope); err == nil {
+		t.Error("expected error for unsupported Pathfinder Myth-Weavers template")
+	}
+}
