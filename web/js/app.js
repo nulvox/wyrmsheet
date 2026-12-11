@@ -312,12 +312,18 @@ function buildCharacterSelector(pane, side) {
 }
 
 function renderSplitPaneContent(pane, charId) {
-    var children = Array.from(pane.children);
-    for (var i = 1; i < children.length; i++) {
-        children[i].remove();
+    // The sheet must be rendered into a dedicated content wrapper, never into
+    // the pane itself: CharacterUI.renderCharacterSheetInto clears its target
+    // container, which would otherwise destroy the pane's selector dropdown.
+    var content = pane.querySelector(".split-pane-content");
+    if (!content) {
+        content = document.createElement("div");
+        content.className = "split-pane-content";
+        pane.appendChild(content);
     }
+    content.innerHTML = "";
     if (charId && characters[charId]) {
-        CharacterUI.renderCharacterSheetInto(characters[charId], pane);
+        CharacterUI.renderCharacterSheetInto(characters[charId], content);
     }
 }
 
