@@ -85,22 +85,45 @@ type ClassResource struct {
 	Notes    string `json:"notes,omitempty"`
 }
 
-// ClassFeature represents a tracked class/subclass feature, ki technique, maneuver,
-// invocation, metamagic option, feat, or feature-granted spell (e.g. Way of Shadow's Shadow Arts).
-type ClassFeature struct {
+// FeatureChoiceOption represents one selectable option inside a player-choice feature
+// (e.g. Arcane Archer Lore: Prestidigitation vs Druidcraft, or Totem Spirit: Bear vs Eagle).
+type FeatureChoiceOption struct {
 	Name         string `json:"name"`
+	Label        string `json:"label,omitempty"`
 	Source       string `json:"source,omitempty"`
 	Level        int    `json:"level,omitempty"`
-	Category     string `json:"category,omitempty"`     // "class", "subclass", "feature_spell", "optional", "feat", "racial", "background"
-	ActionType   string `json:"actionType,omitempty"`   // "Action", "Bonus Action", "Reaction", "On Hit / Trigger", "Special", "Passive"
-	ResourceName string `json:"resourceName,omitempty"` // Linked ClassResource name (e.g. "Ki Points")
-	ResourceCost string `json:"resourceCost,omitempty"` // e.g. "1 Ki", "2 Ki", "1–3 Ki", "0 Ki (Cantrip)"
-	CostAmount   int    `json:"costAmount,omitempty"`   // Default numeric cost deducted on Spend
-	CostMax      int    `json:"costMax,omitempty"`      // Optional max cost for variable-cost features (e.g. 3 for Focused Aim)
+	Category     string `json:"category,omitempty"`
+	ActionType   string `json:"actionType,omitempty"`
+	ResourceName string `json:"resourceName,omitempty"`
+	ResourceCost string `json:"resourceCost,omitempty"`
+	CostAmount   int    `json:"costAmount,omitempty"`
+	CostMax      int    `json:"costMax,omitempty"`
 	Range        string `json:"range,omitempty"`
 	Duration     string `json:"duration,omitempty"`
 	Description  string `json:"description,omitempty"`
-	Collapsed    bool   `json:"collapsed,omitempty"`
+}
+
+// ClassFeature represents a tracked class/subclass feature, ki technique, maneuver,
+// invocation, metamagic option, feat, or feature-granted spell (e.g. Way of Shadow's Shadow Arts).
+type ClassFeature struct {
+	Name            string                `json:"name"`
+	Source          string                `json:"source,omitempty"`
+	Level           int                   `json:"level,omitempty"`
+	Category        string                `json:"category,omitempty"`      // "class", "subclass", "feature_spell", "optional", "feat", "racial", "background"
+	IsTceOptional   bool                  `json:"isTceOptional,omitempty"` // True for TCE optional class replacement/addition features
+	ActionType      string                `json:"actionType,omitempty"`    // "Action", "Bonus Action", "Reaction", "On Hit / Trigger", "Special", "Passive"
+	ResourceName    string                `json:"resourceName,omitempty"`  // Linked ClassResource name (e.g. "Ki Points")
+	ResourceCost    string                `json:"resourceCost,omitempty"`  // e.g. "1 Ki", "2 Ki", "1–3 Ki", "0 Ki (Cantrip)"
+	CostAmount      int                   `json:"costAmount,omitempty"`    // Default numeric cost deducted on Spend
+	CostMax         int                   `json:"costMax,omitempty"`       // Optional max cost for variable-cost features (e.g. 3 for Focused Aim)
+	Range           string                `json:"range,omitempty"`
+	Duration        string                `json:"duration,omitempty"`
+	Description     string                `json:"description,omitempty"`
+	ChoicePool      string                `json:"choicePool,omitempty"`      // Optional pool code (e.g. "EI", "PB", "FS:F", "AS", "MV:B", "MM", "ED", "RN", "AI")
+	ChoiceCount     int                   `json:"choiceCount,omitempty"`     // Number of choices granted by this feature
+	ChoiceOptions   []FeatureChoiceOption `json:"choiceOptions,omitempty"`   // Mutually-exclusive inline options (e.g. Prestidigitation vs Druidcraft)
+	SelectedChoices []string              `json:"selectedChoices,omitempty"` // Recorded player choices for this feature
+	Collapsed       bool                  `json:"collapsed,omitempty"`
 }
 
 // ClassMetric represents a computed class-specific scaling value (e.g. Martial Arts die, Ki Save DC, Sneak Attack).

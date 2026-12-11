@@ -1165,10 +1165,50 @@ func (c *Character) upsertClassFeature(feat ClassFeature) {
 				c.ClassFeatures[i].Range = feat.Range
 				c.ClassFeatures[i].Duration = feat.Duration
 			}
+			if c.ClassFeatures[i].ChoicePool == "" && feat.ChoicePool != "" {
+				c.ClassFeatures[i].ChoicePool = feat.ChoicePool
+				c.ClassFeatures[i].ChoiceCount = feat.ChoiceCount
+			}
+			if len(c.ClassFeatures[i].ChoiceOptions) == 0 && len(feat.ChoiceOptions) > 0 {
+				c.ClassFeatures[i].ChoiceOptions = feat.ChoiceOptions
+				c.ClassFeatures[i].ChoiceCount = feat.ChoiceCount
+			}
+			if len(feat.SelectedChoices) > 0 {
+				if feat.ChoiceCount == 1 {
+					if len(c.ClassFeatures[i].SelectedChoices) == 0 {
+						c.ClassFeatures[i].SelectedChoices = feat.SelectedChoices
+					}
+				} else {
+					c.ClassFeatures[i].SelectedChoices = mergeUniqueChoices(c.ClassFeatures[i].SelectedChoices, feat.SelectedChoices)
+				}
+			}
+			if feat.IsTceOptional {
+				c.ClassFeatures[i].IsTceOptional = true
+			}
 			return
 		}
 	}
 	c.ClassFeatures = append(c.ClassFeatures, feat)
+}
+
+func mergeUniqueChoices(existing, added []string) []string {
+	seen := make(map[string]bool, len(existing))
+	var out []string
+	for _, s := range existing {
+		t := strings.TrimSpace(s)
+		if t != "" && !seen[strings.ToLower(t)] {
+			seen[strings.ToLower(t)] = true
+			out = append(out, t)
+		}
+	}
+	for _, s := range added {
+		t := strings.TrimSpace(s)
+		if t != "" && !seen[strings.ToLower(t)] {
+			seen[strings.ToLower(t)] = true
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 func canonicalMonkFeatureName(name string) string {
@@ -1295,6 +1335,7 @@ func buildMonkFeatureStruct(name, body string, charLevel int) ClassFeature {
 		feat.Source = "Monk 3 (TCE)"
 		feat.Level = 3
 		feat.Category = "optional"
+		feat.IsTceOptional = true
 		feat.ActionType = "Bonus Action"
 		feat.ResourceName = "Ki Points"
 		feat.ResourceCost = "Trigger (≥1 Ki spent)"
@@ -1304,6 +1345,7 @@ func buildMonkFeatureStruct(name, body string, charLevel int) ClassFeature {
 		feat.Source = "Monk 4 (TCE)"
 		feat.Level = 4
 		feat.Category = "optional"
+		feat.IsTceOptional = true
 		feat.ActionType = "Action"
 		feat.ResourceName = "Ki Points"
 		feat.ResourceCost = "2 Ki"
@@ -1332,6 +1374,7 @@ func buildMonkFeatureStruct(name, body string, charLevel int) ClassFeature {
 		feat.Source = "Monk 5 (TCE)"
 		feat.Level = 5
 		feat.Category = "optional"
+		feat.IsTceOptional = true
 		feat.ActionType = "On Hit / Trigger"
 		feat.ResourceName = "Ki Points"
 		feat.ResourceCost = "1–3 Ki"

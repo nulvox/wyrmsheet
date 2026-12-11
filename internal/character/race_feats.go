@@ -606,6 +606,7 @@ func (c *Character) NormalizeCharacterFeaturesAndResources() {
 	// 4. Extract structured `# Feature` and plain-text features/invocations/feats/racial traits
 	c.extractMarkdownFeaturesFromText(clsName, subName)
 	c.normalizeDetectedRacialBackgroundAndFeats(clsName, subName, raceName, bgName, feats)
+	c.annotateExistingTceOptionalFeatures()
 
 	// 5. Ensure recommended resources exist for detected class, subclass, race, and feats
 	d := c.ComputeDerived()
@@ -646,6 +647,26 @@ func (c *Character) ensureRecommendedResource(rec ClassResource) {
 		}
 	}
 	c.ClassResources = append(c.ClassResources, rec)
+}
+
+func (c *Character) annotateExistingTceOptionalFeatures() {
+	for i := range c.ClassFeatures {
+		f := &c.ClassFeatures[i]
+		srcLow := strings.ToLower(f.Source)
+		if (f.Category == "optional" && strings.Contains(srcLow, "(tce)") && !strings.HasPrefix(srcLow, "eldritch invocations")) ||
+			strings.HasSuffix(srcLow, "(tce)") && (strings.Contains(strings.ToLower(f.Name), "versatility") ||
+				strings.Contains(strings.ToLower(f.Name), "harness divine power") ||
+				strings.Contains(strings.ToLower(f.Name), "dedicated weapon") ||
+				strings.Contains(strings.ToLower(f.Name), "ki-fueled attack") ||
+				strings.Contains(strings.ToLower(f.Name), "quickened healing") ||
+				strings.Contains(strings.ToLower(f.Name), "focused aim") ||
+				strings.Contains(strings.ToLower(f.Name), "deft explorer") ||
+				strings.Contains(strings.ToLower(f.Name), "favored foe") ||
+				strings.Contains(strings.ToLower(f.Name), "steady aim") ||
+				strings.Contains(strings.ToLower(f.Name), "cantrip formulas")) {
+			f.IsTceOptional = true
+		}
+	}
 }
 
 func (c *Character) normalizeFeyTouchedSpellNotes(feats []string) {
@@ -836,6 +857,8 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 	spellDC := 8 + pb + chaMod
 
 	// 1. Add missing canonical feats
+	// 1. Add missing canonical feats (and attach their choice pools + recorded choices)
+	lowTraits := strings.ToLower(c.FeaturesTraits)
 	for _, ftName := range feats {
 		for _, def := range standard5eFeats {
 			if def.Canonical != ftName {
@@ -850,25 +873,103 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 				Description: def.Description,
 				Collapsed:   true,
 			}
-			if ftName == "Eldritch Adept" {
+			switch ftName {
+			case "Eldritch Adept":
+				featCard.ChoicePool = "EI"
+				featCard.ChoiceCount = 1
 				if inv := c.detectEldritchAdeptInvocation(); inv != "" {
 					featCard.Name = fmt.Sprintf("Eldritch Adept (%s)", inv)
+					featCard.SelectedChoices = []string{inv}
 					if strings.EqualFold(inv, "Devil's Sight") {
 						featCard.Description = "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class."
+						c.upsertClassFeature(ClassFeature{
+							Name:        "Invocation: Devil's Sight",
+							Source:      "Eldritch Invocations (PHB) · via Eldritch Adept",
+							Level:       1,
+							Category:    "optional",
+							ActionType:  "Passive",
+							Description: "You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.",
+							Collapsed:   true,
+						})
 					}
 					for i := range c.ClassFeatures {
-						if strings.EqualFold(c.ClassFeatures[i].Name, featCard.Name) {
+						if strings.EqualFold(c.ClassFeatures[i].Name, featCard.Name) || strings.EqualFold(c.ClassFeatures[i].Name, "Eldritch Adept") {
+							c.ClassFeatures[i].Name = featCard.Name
 							c.ClassFeatures[i].Description = featCard.Description
 							c.ClassFeatures[i].Source = featCard.Source
+							c.ClassFeatures[i].ChoicePool = "EI"
+							c.ClassFeatures[i].ChoiceCount = 1
+							c.ClassFeatures[i].SelectedChoices = []string{inv}
 						}
 					}
 				}
+			case "Fey Touched":
+				featCard.ChoicePool = "SPELL:FEY_TOUCHED"
+				featCard.ChoiceCount = 1
+				if ftSpell := c.detectFeyTouchedSpell(); ftSpell != "" {
+					featCard.SelectedChoices = []string{ftSpell}
+				}
+			case "Shadow Touched":
+				featCard.ChoicePool = "SPELL:SHADOW_TOUCHED"
+				featCard.ChoiceCount = 1
+			case "Magic Initiate":
+				featCard.ChoicePool = "SPELL:MAGIC_INITIATE"
+				featCard.ChoiceCount = 3
+				var miSelected []string
+				if strings.Contains(lowTraits, "sword burst") {
+					miSelected = append(miSelected, "Sword Burst")
+				}
+				if strings.Contains(lowTraits, "message") {
+					miSelected = append(miSelected, "Message")
+				}
+				if strings.Contains(lowTraits, "grease") {
+					miSelected = append(miSelected, "Grease")
+				}
+				for _, cf := range c.ClassFeatures {
+					if strings.HasPrefix(cf.Name, "Magic Initiate: ") {
+						spNm := strings.TrimSpace(strings.TrimPrefix(cf.Name, "Magic Initiate: "))
+						miSelected = mergeUniqueChoices(miSelected, []string{spNm})
+					}
+				}
+				featCard.SelectedChoices = miSelected
+			case "Fighting Initiate":
+				featCard.ChoicePool = "FS:F"
+				featCard.ChoiceCount = 1
+			case "Martial Adept":
+				featCard.ChoicePool = "MV:B"
+				featCard.ChoiceCount = 2
+			case "Metamagic Adept":
+				featCard.ChoicePool = "MM"
+				featCard.ChoiceCount = 2
 			}
 			c.upsertClassFeature(featCard)
 		}
 	}
 
-	// 2. Add missing canonical racial traits
+	// 2. Add missing canonical racial traits (including Human (Variant) Feat choice)
+	if raceName == "Human (Variant)" {
+		var variantFeatChoices []string
+		if len(feats) > 0 {
+			variantFeatChoices = []string{feats[0]}
+		}
+		for i := range c.ClassFeatures {
+			if c.ClassFeatures[i].Category == "racial" && strings.EqualFold(c.ClassFeatures[i].Name, "Feat") {
+				c.ClassFeatures[i].Name = "Variant Human: Feat"
+			}
+		}
+		c.upsertClassFeature(ClassFeature{
+			Name:            "Variant Human: Feat",
+			Source:          "Human (Variant, PHB)",
+			Level:           1,
+			Category:        "racial",
+			ActionType:      "Passive",
+			ChoicePool:      "FEAT",
+			ChoiceCount:     1,
+			SelectedChoices: variantFeatChoices,
+			Description:     "You gain one feat of your choice.",
+			Collapsed:       true,
+		})
+	}
 	if raceName == "Elf (Eladrin)" {
 		c.upsertClassFeature(ClassFeature{
 			Name:         "Fey Step (Eladrin)",
@@ -931,7 +1032,6 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 	}
 
 	// 4. Add Warlock Pact Boon, Patron features, and Invocations referenced in FeaturesTraits
-	lowTraits := strings.ToLower(c.FeaturesTraits)
 	if clsName == "Warlock" {
 		if subName == "The Archfey" {
 			c.upsertClassFeature(ClassFeature{
@@ -960,8 +1060,22 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 				Description: "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list (Produce Flame, Primal Savagery, Gust). While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. Any cantrip you cast with this feature is considered a warlock cantrip for you.",
 				Collapsed:   true,
 			})
+			c.upsertClassFeature(ClassFeature{
+				Name:            "Pact Boon",
+				Source:          "Warlock 3",
+				Level:           3,
+				Category:        "class",
+				ActionType:      "Passive",
+				ChoicePool:      "PB",
+				ChoiceCount:     1,
+				SelectedChoices: []string{"Pact of the Tome"},
+				Description:     "At 3rd level, your otherworldly patron bestows a gift upon you for your loyal service. You gain one of the following features of your choice: Pact of the Chain, Pact of the Blade, Pact of the Tome, or Pact of the Talisman.",
+				Collapsed:       true,
+			})
 		}
+		var selectedInvs []string
 		if strings.Contains(lowTraits, "book of ancient secrets") {
+			selectedInvs = append(selectedInvs, "Book of Ancient Secrets")
 			c.upsertClassFeature(ClassFeature{
 				Name:        "Invocation: Book of Ancient Secrets",
 				Source:      "Eldritch Invocations (PHB)",
@@ -973,6 +1087,7 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 			})
 		}
 		if strings.Contains(lowTraits, "aspect of the moon") {
+			selectedInvs = append(selectedInvs, "Aspect of the Moon")
 			c.upsertClassFeature(ClassFeature{
 				Name:        "Invocation: Aspect of the Moon",
 				Source:      "Eldritch Invocations (XGE)",
@@ -984,6 +1099,7 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 			})
 		}
 		if strings.Contains(lowTraits, "far scribe") {
+			selectedInvs = append(selectedInvs, "Far Scribe")
 			c.upsertClassFeature(ClassFeature{
 				Name:         "Invocation: Far Scribe",
 				Source:       "Eldritch Invocations (TCE)",
@@ -995,6 +1111,24 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 				Duration:     "1 round",
 				Description:  fmt.Sprintf("Prerequisite: 5th level, Pact of the Tome.\nA new page appears in your Book of Shadows. With your permission, a creature can use its action to write its name on that page, which can contain a number of names equal to your proficiency bonus (%d).\n\nYou can cast the sending spell, targeting a creature whose name is on the page, without using a spell slot and without using material components. To do so, you must write the message on the page. The target hears the message in their mind, and if the target replies, their message appears on the page, rather than in your mind. The writing disappears after 1 minute.", pb),
 				Collapsed:    true,
+			})
+		}
+		if len(selectedInvs) > 0 {
+			invCount := 2
+			if c.Level >= 5 {
+				invCount = 3
+			}
+			c.upsertClassFeature(ClassFeature{
+				Name:            "Eldritch Invocations",
+				Source:          "Warlock 2",
+				Level:           2,
+				Category:        "class",
+				ActionType:      "Passive",
+				ChoicePool:      "EI",
+				ChoiceCount:     invCount,
+				SelectedChoices: selectedInvs,
+				Description:     "In your study of occult lore, you have unearthed eldritch invocations, fragments of forbidden knowledge that imbue you with an abiding magical ability.\n\nAt 2nd level, you gain two eldritch invocations of your choice. When you gain certain warlock levels, you gain additional invocations of your choice, as shown in the Invocations Known column of the Warlock table.",
+				Collapsed:       true,
 			})
 		}
 	}
@@ -1011,8 +1145,22 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 				Description: "You gain a +2 bonus to attack rolls you make with ranged weapons.",
 				Collapsed:   true,
 			})
+			c.upsertClassFeature(ClassFeature{
+				Name:            "Fighting Style",
+				Source:          "Fighter 1",
+				Level:           1,
+				Category:        "class",
+				ActionType:      "Passive",
+				ChoicePool:      "FS:F",
+				ChoiceCount:     1,
+				SelectedChoices: []string{"Archery"},
+				Description:     "You adopt a particular style of fighting as your specialty. Choose one of the following options. You can't take the same Fighting Style option more than once, even if you get to choose again.",
+				Collapsed:       true,
+			})
 		}
+		var selectedShots []string
 		if strings.Contains(lowTraits, "shadow arrow") {
+			selectedShots = append(selectedShots, "Shadow Arrow")
 			c.upsertClassFeature(ClassFeature{
 				Name:         "Arcane Shot: Shadow Arrow",
 				Source:       "Arcane Archer 3 (XGE)",
@@ -1028,6 +1176,7 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 			})
 		}
 		if strings.Contains(lowTraits, "grasping arrow") {
+			selectedShots = append(selectedShots, "Grasping Arrow")
 			c.upsertClassFeature(ClassFeature{
 				Name:         "Arcane Shot: Grasping Arrow",
 				Source:       "Arcane Archer 3 (XGE)",
@@ -1040,6 +1189,59 @@ func (c *Character) normalizeDetectedRacialBackgroundAndFeats(clsName, subName, 
 				CostMax:      1,
 				Description:  "When this arrow strikes its target, conjuration magic creates grasping, poisonous brambles, which wrap around the target. The creature hit by the arrow takes an extra 2d6 poison damage, its speed is reduced by 10 feet, and it takes 2d6 slashing damage the first time on each turn it moves 1 foot or more without teleporting. The target or any creature that can reach it can use its action to remove the brambles with a successful Strength (Athletics) check against your Arcane Shot save DC. Otherwise, the brambles last for 1 minute or until you use this option again.",
 				Collapsed:    true,
+			})
+		}
+		if len(selectedShots) > 0 {
+			c.upsertClassFeature(ClassFeature{
+				Name:            "Arcane Shot",
+				Source:          "Arcane Archer 3 (XGE)",
+				Level:           3,
+				Category:        "subclass",
+				ActionType:      "Passive",
+				ChoicePool:      "AS",
+				ChoiceCount:     2,
+				SelectedChoices: selectedShots,
+				Collapsed:       true,
+			})
+			c.upsertClassFeature(ClassFeature{
+				Name:            "Arcane Shot Options",
+				Source:          "Arcane Archer 3 (XGE)",
+				Level:           3,
+				Category:        "subclass",
+				ActionType:      "Passive",
+				ChoicePool:      "AS",
+				ChoiceCount:     2,
+				SelectedChoices: selectedShots,
+				Collapsed:       true,
+			})
+		}
+		if subName == "Arcane Archer" && (strings.Contains(lowTraits, "prestidigitation") || strings.Contains(lowTraits, "predesttidiation")) {
+			for i := len(c.ClassFeatures) - 1; i >= 0; i-- {
+				if strings.EqualFold(c.ClassFeatures[i].Name, "Druidcraft") || strings.EqualFold(c.ClassFeatures[i].Name, "Arcane Archer Lore: Druidcraft") {
+					c.ClassFeatures = append(c.ClassFeatures[:i], c.ClassFeatures[i+1:]...)
+				}
+			}
+			c.upsertClassFeature(ClassFeature{
+				Name:         "Arcane Archer Lore: Prestidigitation",
+				Source:       "Arcane Archer 3 (XGE)",
+				Level:        3,
+				Category:     "feature_spell",
+				ActionType:   "Action",
+				ResourceCost: "Cantrip",
+				Range:        "10 feet",
+				Duration:     "Up to 1 hour",
+				Description:  "Transmutation cantrip\nCasting Time: Action\nRange: 10 feet\nComponents: V, S\nDuration: Up to 1 hour\n\nThis spell is a minor magical trick that novice spellcasters use for practice. You create a harmless sensory effect, light/snuff a small flame, clean/soil up to 1 cubic foot, chill/warm/flavor up to 1 cubic foot for 1 hour, make a small mark/symbol for 1 hour, or create a tiny trinket/illusory image until the end of your next turn.",
+				Collapsed:    true,
+			})
+			c.upsertClassFeature(ClassFeature{
+				Name:            "Arcane Archer Lore",
+				Source:          "Arcane Archer 3 (XGE)",
+				Level:           3,
+				Category:        "subclass",
+				ActionType:      "Passive",
+				ChoiceCount:     1,
+				SelectedChoices: []string{"Prestidigitation"},
+				Collapsed:       true,
 			})
 		}
 		if strings.Contains(lowTraits, "sword burst") {

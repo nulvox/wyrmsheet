@@ -418,7 +418,15 @@ if (lateImportTriggered) {
     throw new Error("Expected closing modal with Escape to abort in-flight fetch without importing");
 }
 
-// 10. Verify all 4 saved character JSON files render and interact cleanly in CharacterUI
+// 10. Verify all 4 saved character JSON files render and interact cleanly in CharacterUI,
+// including TCE optional feature toggle and player-choice selectors.
+let tceFlag = false;
+globalThis.TceOptions = {
+    isEnabled: () => tceFlag,
+    set: (v) => { tceFlag = !!v; },
+    toggle: () => { tceFlag = !tceFlag; },
+};
+
 for (const savedFile of [
     "Dima_Brokovich.wyrmsheet.json",
     "Frederick.wyrmsheet.json",
@@ -433,15 +441,69 @@ for (const savedFile of [
     const ch = JSON.parse(envSaved.character);
     globalThis.characters[ch.id] = ch;
     const savedContainer = new MockElement("div");
+
+    // 10a. Render with TCE Options OFF: verify TCE GM optional features (e.g. Martial Versatility, Cantrip Versatility, Focused Aim) are hidden
+    tceFlag = false;
     globalThis.CharacterUI.renderCharacterSheetInto(ch, savedContainer, envSaved);
-    const renderedFeats = savedContainer.querySelectorAll(".class-feature-card");
-    if (renderedFeats.length < 5) {
-        throw new Error(`Expected ${savedFile} to render at least 5 feature cards, got ${renderedFeats.length}`);
+    const renderedFeatsOff = savedContainer.querySelectorAll(".class-feature-card");
+    if (renderedFeatsOff.length < 5) {
+        throw new Error(`Expected ${savedFile} to render at least 5 feature cards, got ${renderedFeatsOff.length}`);
     }
-    const filterBtns = savedContainer.querySelectorAll(".feature-filter-btn");
-    const featsRaceFilter = filterBtns.find((b) => b.textContent.includes("Feats, Racial"));
-    if (!featsRaceFilter) {
-        throw new Error(`Expected ${savedFile} to render the 'Feats, Racial & Background' filter pill`);
+    for (const card of renderedFeatsOff) {
+        const titleBtn = card.querySelector(".feature-toggle-btn");
+        const titleText = titleBtn ? titleBtn.children.map((c) => c.textContent).join("") : "";
+        if (titleText.includes("Versatility") || titleText.includes("Harness Divine Power") || titleText.includes("Focused Aim")) {
+            throw new Error(`Expected TCE optional feature "${titleText}" to be hidden when TCE Options are Off in ${savedFile}`);
+        }
+    }
+
+    // 10b. Render with TCE Options ON: verify TCE optional features appear on Frederick, Kriegar, and Ohm
+    tceFlag = true;
+    globalThis.CharacterUI.renderCharacterSheetInto(ch, savedContainer, envSaved);
+    const renderedFeatsOn = savedContainer.querySelectorAll(".class-feature-card");
+    if (savedFile !== "Dima_Brokovich.wyrmsheet.json" && renderedFeatsOn.length <= renderedFeatsOff.length) {
+        throw new Error(`Expected ${savedFile} to show additional TCE optional features when TCE Options are On (${renderedFeatsOff.length} -> ${renderedFeatsOn.length})`);
+    }
+
+    // 10c. Verify Kriegar's Arcane Archer Lore choice selector records Prestidigitation and can switch to Druidcraft without putting both on the sheet
+    if (savedFile === "Kriegar.wyrmsheet.json") {
+        const hasDruidcraft = ch.classFeatures.some((f) => f.name.toLowerCase().includes("druidcraft"));
+        const hasPrestidigitation = ch.classFeatures.some((f) => f.name.toLowerCase().includes("prestidigitation"));
+        if (hasDruidcraft || !hasPrestidigitation) {
+            throw new Error(`Expected Kriegar to have Prestidigitation and NOT Druidcraft, got druidcraft=${hasDruidcraft} prest=${hasPrestidigitation}`);
+        }
+        const choiceSelects = savedContainer.querySelectorAll(".feature-choice-select");
+        if (choiceSelects.length < 4) {
+            throw new Error(`Expected Kriegar to render choice selects for Fighting Style, Arcane Archer Lore, Arcane Shot, and Magic Initiate, got ${choiceSelects.length}`);
+        }
+        const miFeat = ch.classFeatures.find((f) => f.name === "Magic Initiate");
+        if (!miFeat || !miFeat.selectedChoices || miFeat.selectedChoices.length !== 3) {
+            throw new Error(`Expected Kriegar's Magic Initiate feat to surface 3 selected spells, got ${JSON.stringify(miFeat)}`);
+        }
+    }
+
+    // 10d. Verify Human (Variant) characters (Dima, Frederick, Ohm) have "Variant Human: Feat" selected and feat sub-choices surfaced
+    if (savedFile !== "Kriegar.wyrmsheet.json") {
+        const vhFeat = ch.classFeatures.find((f) => f.name === "Variant Human: Feat");
+        if (!vhFeat || !vhFeat.selectedChoices || vhFeat.selectedChoices.length === 0) {
+            throw new Error(`Expected ${savedFile} to have 'Variant Human: Feat' with a recorded feat selection, got ${JSON.stringify(vhFeat)}`);
+        }
+    }
+    if (savedFile === "Dima_Brokovich.wyrmsheet.json") {
+        const ftFeat = ch.classFeatures.find((f) => f.name === "Fey Touched");
+        if (!ftFeat || !ftFeat.selectedChoices || ftFeat.selectedChoices[0] !== "Hex") {
+            throw new Error(`Expected Dima's Fey Touched feat to record selected spell 'Hex', got ${JSON.stringify(ftFeat)}`);
+        }
+        const hasDevilsSightCard = ch.classFeatures.some((f) => f.name === "Invocation: Devil's Sight");
+        if (!hasDevilsSightCard) {
+            throw new Error("Expected Dima's Eldritch Adept feat choice to surface 'Invocation: Devil's Sight' card");
+        }
+    }
+    if (savedFile === "Ohm.wyrmsheet.json") {
+        const hasDevilsSightCard = ch.classFeatures.some((f) => f.name === "Invocation: Devil's Sight");
+        if (!hasDevilsSightCard) {
+            throw new Error("Expected Ohm's Eldritch Adept feat choice to surface 'Invocation: Devil's Sight' card");
+        }
     }
 }
 

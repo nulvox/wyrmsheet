@@ -395,6 +395,7 @@
       "source": "Monk 2 (TCE)",
       "level": 2,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "Passive",
       "description": "You train yourself to use a variety of weapons as monk weapons, not just simple melee weapons and shortswords. Whenever you finish a short or long rest, you can touch one weapon, focus your ki on it, and then count that weapon as a monk weapon until you use this feature again.\n\nThe chosen weapon must meet these criteria:\n\n• The weapon must be a simple or martial weapon.\n\n• You must be proficient with it.\n\n• It must lack the heavy and special properties.",
       "collapsed": true
@@ -417,6 +418,7 @@
       "source": "Monk 3 (TCE)",
       "level": 3,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "Bonus Action",
       "resourceName": "Ki Points",
       "resourceCost": "Trigger (≥1 Ki spent)",
@@ -437,6 +439,7 @@
       "source": "Monk 4 (TCE)",
       "level": 4,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "Action",
       "resourceName": "Ki Points",
       "resourceCost": "2 Ki",
@@ -472,6 +475,7 @@
       "source": "Monk 5 (TCE)",
       "level": 5,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "On Hit / Trigger",
       "resourceName": "Ki Points",
       "resourceCost": "1–3 Ki",
@@ -573,6 +577,11 @@
       "category": "feat",
       "actionType": "Passive",
       "description": "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class.",
+      "choicePool": "EI",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Devil's Sight"
+      ],
       "collapsed": true
     },
     {
@@ -591,6 +600,29 @@
       "category": "class",
       "actionType": "Passive",
       "description": "Starting at 2nd level, your training allows you to harness the mystic energy of ki. Your access to this energy is represented by a number of ki points. Your monk level determines the number of points you have, as shown in the Ki Points column of the Monk table.\n\nYou can spend these points to fuel various ki features. You start knowing three such features: Flurry of Blows, Patient Defense, and Step of the Wind. You learn more ki features as you gain levels in this class.\n\nWhen you spend a ki point, it is unavailable until you finish a short or long rest, at the end of which you draw all of your expended ki back into yourself. You must spend at least 30 minutes of the rest meditating to regain your ki points.\n\nSome of your ki features require your target to make a saving throw to resist the feature's effects. The saving throw DC is calculated as follows:\n\nKi save DC = 8 + your proficiency bonus + your Wisdom modifier",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Devil's Sight",
+      "source": "Eldritch Invocations (PHB) · via Eldritch Adept",
+      "level": 1,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.",
+      "collapsed": true
+    },
+    {
+      "name": "Variant Human: Feat",
+      "source": "Human (Variant, PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You gain one feat of your choice.",
+      "choicePool": "FEAT",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Eldritch Adept"
+      ],
       "collapsed": true
     }
   ],
