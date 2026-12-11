@@ -481,8 +481,6 @@ var CharacterUI = (function () {
             saveCharacter(char);
         }, { className: "vital-card" }));
 
-        vitalsGrid.appendChild(renderHitDiceCard(char, container));
-
         // Proficiency Bonus card
         var pbWrap = document.createElement("div");
         pbWrap.className = "field-group vital-card";
@@ -516,6 +514,9 @@ var CharacterUI = (function () {
         ));
 
         section.appendChild(vitalsGrid);
+        // Hit dice tracker lives below the grid as a full-width bar (like the
+        // death saves bar) so its pool rows never overflow a 100px vitals track.
+        section.appendChild(renderHitDiceBar(char, container));
 
         // Conditional Death Saves tracker (only visible if used & expanded)
         if (isSectionActive(char, meta, "death_saves")) {
@@ -962,15 +963,15 @@ var CharacterUI = (function () {
         }
     }
 
-    // Structured hit dice tracker card: one row per die-size pool with
+    // Hit dice tracker bar: one row per die-size pool with
     // -1/+1 steppers, a Spend button (short-rest healing), and pool removal.
-    function renderHitDiceCard(char, container) {
-        var card = document.createElement("div");
-        card.className = "vital-card hit-dice-card";
+    function renderHitDiceBar(char, container) {
+        var bar = document.createElement("div");
+        bar.className = "hit-dice-bar";
 
         var lbl = document.createElement("label");
         lbl.textContent = "Hit Dice";
-        card.appendChild(lbl);
+        bar.appendChild(lbl);
 
         var pools = char.hitDicePools || [];
         var rows = document.createElement("div");
@@ -1052,7 +1053,7 @@ var CharacterUI = (function () {
             rows.appendChild(hint);
         }
 
-        card.appendChild(rows);
+        bar.appendChild(rows);
 
         var addRow = document.createElement("div");
         addRow.className = "hit-dice-add";
@@ -1089,9 +1090,9 @@ var CharacterUI = (function () {
         });
         addRow.appendChild(longRestBtn);
 
-        card.appendChild(addRow);
+        bar.appendChild(addRow);
 
-        return card;
+        return bar;
     }
 
     function triggerRest(char, container, restType) {

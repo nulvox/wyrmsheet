@@ -481,27 +481,42 @@ select:focus {
     font-weight: 700;
 }
 
-/* Hit dice tracker card */
-.hit-dice-card {
+/* Hit dice tracker bar (full-width, like the death saves bar) */
+.hit-dice-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--section-border);
     text-align: left;
 }
 
-.hit-dice-card label {
-    display: block;
-    text-align: center;
+.hit-dice-bar label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--section-heading);
 }
 
 .hit-dice-rows {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    margin-top: 0.3rem;
+    flex: 1;
+    min-width: 0;
 }
 
 .hit-dice-row {
     display: flex;
     align-items: center;
     gap: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.hit-dice-bar .btn {
+    white-space: nowrap;
 }
 
 .hit-dice-die {
@@ -511,26 +526,25 @@ select:focus {
 }
 
 .hit-dice-count {
-    flex: 1;
-    text-align: center;
     font-variant-numeric: tabular-nums;
 }
 
 .hit-dice-hint {
     font-size: 0.75rem;
     opacity: 0.7;
-    text-align: center;
 }
 
 .hit-dice-add {
     display: flex;
     gap: 0.3rem;
-    margin-top: 0.35rem;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .hit-dice-select {
-    flex: 1;
     min-width: 0;
+    max-width: 6em;
 }
 
 /* Death saves bar */
