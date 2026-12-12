@@ -278,9 +278,144 @@ var CharacterUI = (function () {
         container.appendChild(section);
     }
 
+    // Downscale an image data URL so embedded portraits stay small in JSON,
+    // localStorage, and share links. Images already at or below maxDim are
+    // kept as-is when the original payload is smaller than the re-encode.
+    function downscaleImage(dataUrl, maxDim, callback) {
+        var img = new Image();
+        img.onload = function () {
+            var w = img.naturalWidth, h = img.naturalHeight;
+            if (!w || !h) {
+                callback(dataUrl);
+                return;
+            }
+            var scale = Math.min(1, maxDim / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale));
+            var ch = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = cw;
+            canvas.height = ch;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var out;
+            try {
+                out = canvas.toDataURL("image/png");
+            } catch (e) {
+                out = dataUrl;
+            }
+            if (dataUrl.length <= out.length && dataUrl.length < 65536) {
+                out = dataUrl;
+            }
+            callback(out);
+        };
+        img.onerror = function () {
+            callback(dataUrl);
+        };
+        img.src = dataUrl;
+    }
+
+    // Portrait widget for the identity section: pick an image file, embed it
+    // as a base64 data URL on char.portrait, or remove it.
+    function createPortraitWidget(char) {
+        var wrap = document.createElement("div");
+        wrap.className = "portrait-widget";
+
+        var img = document.createElement("img");
+        img.className = "portrait-img";
+        img.alt = "Character portrait";
+
+        var fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.className = "portrait-file-input";
+        fileInput.tabIndex = -1;
+        fileInput.setAttribute("aria-hidden", "true");
+
+        var actions = document.createElement("div");
+        actions.className = "portrait-actions";
+
+        var setBtn = document.createElement("button");
+        setBtn.type = "button";
+        setBtn.className = "btn btn-small";
+
+        var removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn btn-small btn-danger";
+        removeBtn.textContent = "Remove Portrait";
+
+        var hint = document.createElement("span");
+        hint.className = "portrait-hint";
+        hint.textContent = "Embedded in the sheet JSON as base64; downscaled to 256px.";
+
+        function refresh() {
+            if (char.portrait) {
+                img.src = char.portrait;
+                img.style.display = "";
+                setBtn.textContent = "Change Portrait";
+                removeBtn.style.display = "";
+            } else {
+                img.src = "";
+                img.style.display = "none";
+                setBtn.textContent = "Set Portrait";
+                removeBtn.style.display = "none";
+            }
+        }
+
+        setBtn.addEventListener("click", function () {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener("change", function () {
+            var file = fileInput.files && fileInput.files[0];
+            fileInput.value = "";
+            if (!file) return;
+            if (!file.type || file.type.indexOf("image/") !== 0) {
+                if (typeof Share !== "undefined" && Share.showToast) {
+                    Share.showToast("Portrait must be an image file.");
+                }
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                downscaleImage(e.target.result, 256, function (dataUrl) {
+                    char.portrait = dataUrl;
+                    refresh();
+                    saveCharacter(char);
+                    if (typeof Share !== "undefined" && Share.showToast) {
+                        Share.showToast("Portrait updated");
+                    }
+                });
+            };
+            reader.onerror = function () {
+                if (typeof Share !== "undefined" && Share.showToast) {
+                    Share.showToast("Could not read the selected image.");
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeBtn.addEventListener("click", function () {
+            char.portrait = "";
+            refresh();
+            saveCharacter(char);
+        });
+
+        actions.appendChild(setBtn);
+        actions.appendChild(removeBtn);
+        actions.appendChild(hint);
+
+        wrap.appendChild(img);
+        wrap.appendChild(actions);
+
+        refresh();
+        return wrap;
+    }
+
     function renderIdentitySection(char, container, meta) {
         var section = document.createElement("section");
         section.className = "sheet-section identity-section";
+
+        section.appendChild(createPortraitWidget(char));
 
         var topRow = document.createElement("div");
         topRow.className = "identity-grid";

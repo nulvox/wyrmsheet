@@ -66,6 +66,146 @@
     --pill-border: #3b4259;
 }
 
+/* Forest: deep woodland greens */
+[data-theme="forest"] {
+    --bg: #101812;
+    --text: #dfe8dd;
+    --text-muted: #8fa08c;
+    --header-bg: #16241a;
+    --header-text: #e8f0e4;
+    --tab-bar-bg: #1d2f22;
+    --tab-bg: #26402c;
+    --tab-text: #b9c9b4;
+    --tab-hover-bg: #33553b;
+    --tab-active-bg: #101812;
+    --tab-active-text: #e8f0e4;
+    --section-bg: #182419;
+    --section-border: #2c4030;
+    --section-heading: #8fc97f;
+    --accent: #5fa054;
+    --accent-soft: #1e2c20;
+    --input-bg: #121a13;
+    --input-border: #33493a;
+    --input-text: #dfe8dd;
+    --btn-bg: #223326;
+    --btn-border: #35503c;
+    --btn-text: #dfe8dd;
+    --btn-hover-bg: #2c4232;
+    --warning-bg: #262a14;
+    --warning-border: #5c6020;
+    --warning-text: #d8d47a;
+    --card-bg: #141d15;
+    --pill-bg: #203024;
+    --pill-border: #33493a;
+}
+
+/* Arcane: violet mysticism */
+[data-theme="arcane"] {
+    --bg: #15121f;
+    --text: #e6e2f0;
+    --text-muted: #9a94ad;
+    --header-bg: #1e1a2e;
+    --header-text: #efeaf8;
+    --tab-bar-bg: #272138;
+    --tab-bg: #332b4a;
+    --tab-text: #bdb4d1;
+    --tab-hover-bg: #443a60;
+    --tab-active-bg: #15121f;
+    --tab-active-text: #efeaf8;
+    --section-bg: #1d1930;
+    --section-border: #322b4e;
+    --section-heading: #b48fe0;
+    --accent: #8a5fd0;
+    --accent-soft: #241e38;
+    --input-bg: #131022;
+    --input-border: #3a3158;
+    --input-text: #e6e2f0;
+    --btn-bg: #262040;
+    --btn-border: #3b3260;
+    --btn-text: #e6e2f0;
+    --btn-hover-bg: #322a52;
+    --warning-bg: #2a2018;
+    --warning-border: #66502a;
+    --warning-text: #e6cc7a;
+    --card-bg: #171326;
+    --pill-bg: #241e3a;
+    --pill-border: #3a3158;
+}
+
+/* Blood Moon: crimson and ash */
+[data-theme="bloodmoon"] {
+    --bg: #170f10;
+    --text: #ece0dd;
+    --text-muted: #a58f8c;
+    --header-bg: #241416;
+    --header-text: #f4e8e4;
+    --tab-bar-bg: #301b1e;
+    --tab-bg: #3f2428;
+    --tab-text: #cfaeaa;
+    --tab-hover-bg: #553036;
+    --tab-active-bg: #170f10;
+    --tab-active-text: #f4e8e4;
+    --section-bg: #221316;
+    --section-border: #3d2429;
+    --section-heading: #e07a6a;
+    --accent: #c0453a;
+    --accent-soft: #2e1c1e;
+    --input-bg: #150e0f;
+    --input-border: #46292e;
+    --input-text: #ece0dd;
+    --btn-bg: #2c1a1d;
+    --btn-border: #46292e;
+    --btn-text: #ece0dd;
+    --btn-hover-bg: #3a2327;
+    --warning-bg: #2a2018;
+    --warning-border: #66502a;
+    --warning-text: #e6cc7a;
+    --card-bg: #1b1012;
+    --pill-bg: #281619;
+    --pill-border: #46292e;
+}
+
+/* Ocean: abyssal blues */
+[data-theme="ocean"] {
+    --bg: #0f151d;
+    --text: #dde6ee;
+    --text-muted: #8b9aa8;
+    --header-bg: #14202c;
+    --header-text: #e8f0f6;
+    --tab-bar-bg: #1a2a3a;
+    --tab-bg: #22384c;
+    --tab-text: #a9bccd;
+    --tab-hover-bg: #2e4a63;
+    --tab-active-bg: #0f151d;
+    --tab-active-text: #e8f0f6;
+    --section-bg: #152230;
+    --section-border: #27405a;
+    --section-heading: #6ab0e8;
+    --accent: #3d7fc1;
+    --accent-soft: #1a2836;
+    --input-bg: #101822;
+    --input-border: #2c4560;
+    --input-text: #dde6ee;
+    --btn-bg: #1c2c3d;
+    --btn-border: #2f4a66;
+    --btn-text: #dde6ee;
+    --btn-hover-bg: #24384d;
+    --warning-bg: #2a2418;
+    --warning-border: #665624;
+    --warning-text: #e6cc7a;
+    --card-bg: #121c28;
+    --pill-bg: #1a2a3a;
+    --pill-border: #2c4560;
+}
+
+/* Header theme picker: the generic select rule forces width:100%; keep it compact. */
+#theme-select {
+    width: auto;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
 body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -469,6 +609,39 @@ select:focus {
 
 .field-name {
     grid-column: span 2;
+}
+
+/* Character portrait widget (identity section) */
+.portrait-widget {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.65rem;
+}
+
+.portrait-img {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--section-border);
+    background: var(--card-bg);
+}
+
+.portrait-file-input {
+    display: none;
+}
+
+.portrait-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+}
+
+.portrait-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
 }
 
 .field-name input {

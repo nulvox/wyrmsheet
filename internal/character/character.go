@@ -225,6 +225,10 @@ type Character struct {
 	Alignment  string `json:"alignment"`
 	Player     string `json:"player"`
 	Campaign   string `json:"campaign"`
+	// Portrait holds an optional character portrait embedded as a base64
+	// data URL (e.g. "data:image/png;base64,…") so it round-trips with the
+	// sheet JSON without any external image files.
+	Portrait string `json:"portrait,omitempty"`
 
 	// Optional identity fields (only shown when used & expanded)
 	Deity            string `json:"deity,omitempty"`

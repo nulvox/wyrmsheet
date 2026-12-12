@@ -3,9 +3,28 @@
 var Theme = (function () {
     var STORAGE_KEY = "wyrmsheet_theme";
 
+    // Available color themes. "dark" and "light" are the historical defaults;
+    // the rest are flavor palettes layered on the same CSS variables.
+    var THEMES = [
+        { id: "dark", label: "Dark" },
+        { id: "light", label: "Light" },
+        { id: "forest", label: "Forest" },
+        { id: "arcane", label: "Arcane" },
+        { id: "bloodmoon", label: "Blood Moon" },
+        { id: "ocean", label: "Ocean" }
+    ];
+
+    function isKnownTheme(id) {
+        for (var i = 0; i < THEMES.length; i++) {
+            if (THEMES[i].id === id) return true;
+        }
+        return false;
+    }
+
     function get() {
         try {
-            return localStorage.getItem(STORAGE_KEY);
+            var saved = localStorage.getItem(STORAGE_KEY);
+            return isKnownTheme(saved) ? saved : null;
         } catch (e) {
             return null;
         }
@@ -18,38 +37,44 @@ var Theme = (function () {
     }
 
     function apply(theme) {
+        if (!isKnownTheme(theme)) {
+            theme = "dark";
+        }
         document.documentElement.setAttribute("data-theme", theme);
-        var btn = document.getElementById("theme-toggle");
-        if (btn) {
-            btn.textContent = theme === "dark" ? "Light" : "Dark";
+        var sel = document.getElementById("theme-select");
+        if (sel && sel.value !== theme) {
+            sel.value = theme;
         }
     }
 
     function init() {
         var saved = get();
-        if (saved) {
-            apply(saved);
-        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-            apply("light");
-        } else {
-            apply("dark");
+        if (!saved) {
+            saved = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches)
+                ? "light"
+                : "dark";
         }
+        apply(saved);
 
-        var btn = document.getElementById("theme-toggle");
-        if (btn) {
-            btn.addEventListener("click", toggle);
+        var sel = document.getElementById("theme-select");
+        if (sel) {
+            THEMES.forEach(function (t) {
+                var opt = document.createElement("option");
+                opt.value = t.id;
+                opt.textContent = t.label;
+                sel.appendChild(opt);
+            });
+            sel.value = saved;
+            sel.addEventListener("change", function () {
+                apply(sel.value);
+                set(sel.value);
+            });
         }
-    }
-
-    function toggle() {
-        var current = document.documentElement.getAttribute("data-theme") || "dark";
-        var next = current === "dark" ? "light" : "dark";
-        apply(next);
-        set(next);
     }
 
     return {
         init: init,
-        toggle: toggle
+        apply: apply,
+        get: get
     };
 })();

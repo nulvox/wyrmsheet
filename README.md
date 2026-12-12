@@ -30,6 +30,8 @@ A static, local-first D&D 5e character sheet manager. Core rules, calculations, 
 - **Conditional class-specific & optional sections**:
   - Extraneous fields and sections used only by certain classes or playstyles (Deity/Patron, XP, Death Saves, Class Resources like Ki/Rage/Sorcery Points, Spellcasting, unused Spell Levels 0–9, Grimoire/Tome notes, Companion/Mount/Cart inventories, Personality, Quests, Campaign Notes, Private Notes) are **only visible when used and expanded**.
   - Unused sections stay tucked away as compact activation pills and are omitted from print output.
+- **Six color themes**: Pick from Dark, Light, Forest, Arcane, Blood Moon, and Ocean palettes via the header theme selector; the choice persists in `localStorage` and every palette is driven by the same CSS custom properties.
+- **Character portraits**: Attach a portrait image from the identity section — it is embedded directly in the sheet JSON as a base64 data URL (downscaled to 256px), so it travels with exports, imports, and share links without any external image files.
 - **Multi-character tabs & split view**: Compare or manage two characters side by side. In split view each pane scrolls independently (with a sticky character selector per pane) so the same section can be lined up across sheets.
 - **Share links & print layout**: Generate compressed `#char=` URLs or print clean sheets via `@media print`.
 
