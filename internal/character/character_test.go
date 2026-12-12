@@ -1038,3 +1038,124 @@ func TestClassLevelsSync(t *testing.T) {
 		t.Errorf("level after clearing rows = %d, want unchanged 20", c2.Level)
 	}
 }
+
+func TestClassLevelsSyncHitDicePools(t *testing.T) {
+	// Empty boundary: with no rows tracked, pools stay fully manual.
+	c := NewCharacter()
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 0 {
+		t.Fatalf("expected no pools with zero rows, got %+v", c.HitDicePools)
+	}
+
+	// Known-class rows create pools with the class die size, one die per level.
+	c.ClassLevels = []ClassLevel{{Name: "Fighter", Levels: 3}, {Name: "Rogue", Levels: 2}}
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 2 {
+		t.Fatalf("expected 2 pools, got %+v", c.HitDicePools)
+	}
+	// New pools are ordered by ascending die size: d8 before d10.
+	if c.HitDicePools[0].Die != "d8" || c.HitDicePools[0].Max != 2 || c.HitDicePools[0].Current != 2 {
+		t.Errorf("pool 0 = %+v, want d8 2/2", c.HitDicePools[0])
+	}
+	if c.HitDicePools[1].Die != "d10" || c.HitDicePools[1].Max != 3 || c.HitDicePools[1].Current != 3 {
+		t.Errorf("pool 1 = %+v, want d10 3/3", c.HitDicePools[1])
+	}
+	if c.HitDice != "2/2d8 / 3/3d10" {
+		t.Errorf("legacy hitDice summary = %q, want %q", c.HitDice, "2/2d8 / 3/3d10")
+	}
+
+	// Rows sharing a die size sum into one pool (Fighter d10 + Paladin d10).
+	// Pools for die sizes no longer covered by any row (the Rogue d8 from the
+	// previous step) are left untouched as manual pools.
+	c.ClassLevels = []ClassLevel{{Name: "Fighter", Levels: 3}, {Name: "Paladin", Levels: 2}}
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 2 {
+		t.Fatalf("expected stale d8 pool to survive plus one d10 pool, got %+v", c.HitDicePools)
+	}
+	if c.HitDicePools[0].Die != "d8" || c.HitDicePools[0].Max != 2 || c.HitDicePools[0].Current != 2 {
+		t.Errorf("stale d8 pool = %+v, want untouched 2/2", c.HitDicePools[0])
+	}
+	if c.HitDicePools[1].Die != "d10" || c.HitDicePools[1].Max != 5 || c.HitDicePools[1].Current != 5 {
+		t.Errorf("summed pool = %+v, want d10 5/5", c.HitDicePools[1])
+	}
+
+	// Class names match case-insensitively and tolerate surrounding whitespace.
+	c.ClassLevels = []ClassLevel{{Name: "  fighter ", Levels: 1}}
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 2 || c.HitDicePools[1].Die != "d10" || c.HitDicePools[1].Max != 1 {
+		t.Errorf("case-insensitive row = %+v, want d10 pool resized to 1/1", c.HitDicePools)
+	}
+
+	// Unknown class rows never create pools.
+	c.ClassLevels = []ClassLevel{{Name: "Blood Hunter", Levels: 3}}
+	c.HitDicePools = nil
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 0 {
+		t.Errorf("unknown class created pools: %+v", c.HitDicePools)
+	}
+
+	// Spent dice are preserved across resizes.
+	c.ClassLevels = []ClassLevel{{Name: "Barbarian", Levels: 2}}
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 1 || c.HitDicePools[0].Die != "d12" || c.HitDicePools[0].Max != 2 {
+		t.Fatalf("barbarian pool = %+v, want d12 2/2", c.HitDicePools)
+	}
+	if !c.SpendHitDie("d12") {
+		t.Fatalf("SpendHitDie(d12) failed on %+v", c.HitDicePools)
+	}
+	if c.HitDicePools[0].Current != 1 {
+		t.Fatalf("after spend = %+v, want current 1", c.HitDicePools)
+	}
+	c.ClassLevels[0].Levels = 4
+	c.SyncClassLevels()
+	if c.HitDicePools[0].Max != 4 || c.HitDicePools[0].Current != 3 {
+		t.Errorf("resized pool = %+v, want d12 3/4 (1 spent)", c.HitDicePools)
+	}
+
+	// Zero-level rows shrink the pool to zero without dropping it.
+	c.ClassLevels[0].Levels = 0
+	c.SyncClassLevels()
+	if c.HitDicePools[0].Max != 0 || c.HitDicePools[0].Current != 0 {
+		t.Errorf("zeroed pool = %+v, want d12 0/0", c.HitDicePools)
+	}
+
+	// Pools for die sizes not covered by any tracked row are left untouched.
+	c.HitDicePools = []HitDicePool{{Die: "d4", Current: 2, Max: 2}}
+	c.ClassLevels = []ClassLevel{{Name: "Wizard", Levels: 1}}
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 2 {
+		t.Fatalf("expected manual d4 pool to survive, got %+v", c.HitDicePools)
+	}
+	if c.HitDicePools[0].Die != "d4" || c.HitDicePools[0].Max != 2 || c.HitDicePools[0].Current != 2 {
+		t.Errorf("manual d4 pool was modified: %+v", c.HitDicePools[0])
+	}
+	if c.HitDicePools[1].Die != "d6" || c.HitDicePools[1].Max != 1 || c.HitDicePools[1].Current != 1 {
+		t.Errorf("wizard pool = %+v, want d6 1/1", c.HitDicePools[1])
+	}
+
+	// Legacy mode: clearing all rows leaves the pools untouched.
+	c.ClassLevels = nil
+	c.SyncClassLevels()
+	if len(c.HitDicePools) != 2 {
+		t.Fatalf("pools changed after clearing rows: %+v", c.HitDicePools)
+	}
+
+	// JSON round-trip preserves the synced pools.
+	data, err := c.ToJSON()
+	if err != nil {
+		t.Fatalf("ToJSON failed: %v", err)
+	}
+	c2, err := FromJSON(data)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+	if len(c2.HitDicePools) != 2 {
+		t.Fatalf("round-tripped pools = %+v", c2.HitDicePools)
+	}
+	if c2.HitDicePools[0].Die != "d4" || c2.HitDicePools[1].Die != "d6" {
+		t.Errorf("round-tripped pool order/dies = %+v", c2.HitDicePools)
+	}
+	if c2.HitDice != c.HitDice {
+		t.Errorf("round-tripped hitDice summary = %q, want %q", c2.HitDice, c.HitDice)
+	}
+}

@@ -9,6 +9,7 @@ import (
 
 type classMetaDef struct {
 	Name          string
+	HitDie        int // Hit die size for this class (e.g. 10 for Fighter)
 	SubclassTitle string
 	IsSpellcaster bool
 	Subclasses    []subclassAliasDef
@@ -23,6 +24,7 @@ type subclassAliasDef struct {
 var standard5eClasses = []classMetaDef{
 	{
 		Name:          "Artificer",
+		HitDie:        8,
 		SubclassTitle: "Artificer Specialist",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -34,6 +36,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Barbarian",
+		HitDie:        12,
 		SubclassTitle: "Primal Path",
 		IsSpellcaster: false,
 		Subclasses: []subclassAliasDef{
@@ -49,6 +52,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Bard",
+		HitDie:        8,
 		SubclassTitle: "Bard College",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -64,6 +68,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Cleric",
+		HitDie:        8,
 		SubclassTitle: "Divine Domain",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -85,6 +90,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Druid",
+		HitDie:        8,
 		SubclassTitle: "Druid Circle",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -99,6 +105,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Fighter",
+		HitDie:        10,
 		SubclassTitle: "Martial Archetype",
 		IsSpellcaster: false,
 		Subclasses: []subclassAliasDef{
@@ -116,6 +123,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Monk",
+		HitDie:        8,
 		SubclassTitle: "Monastic Tradition",
 		IsSpellcaster: false,
 		Subclasses: []subclassAliasDef{
@@ -133,6 +141,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Paladin",
+		HitDie:        10,
 		SubclassTitle: "Sacred Oath",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -149,6 +158,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Ranger",
+		HitDie:        10,
 		SubclassTitle: "Ranger Archetype",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -164,6 +174,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Rogue",
+		HitDie:        8,
 		SubclassTitle: "Roguish Archetype",
 		IsSpellcaster: false,
 		Subclasses: []subclassAliasDef{
@@ -180,6 +191,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Sorcerer",
+		HitDie:        6,
 		SubclassTitle: "Sorcerous Origin",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -194,6 +206,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Warlock",
+		HitDie:        8,
 		SubclassTitle: "Otherworldly Patron",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -210,6 +223,7 @@ var standard5eClasses = []classMetaDef{
 	},
 	{
 		Name:          "Wizard",
+		HitDie:        6,
 		SubclassTitle: "Arcane Tradition",
 		IsSpellcaster: true,
 		Subclasses: []subclassAliasDef{
@@ -228,6 +242,21 @@ var standard5eClasses = []classMetaDef{
 			{Canonical: "Order of Scribes", Keywords: []string{"order of scribes", "scribes"}},
 		},
 	},
+}
+
+// classHitDieForName returns the hit die size (e.g. 10) for a standard 5e
+// class name, matched case-insensitively. It reports false for unknown names.
+func classHitDieForName(name string) (int, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return 0, false
+	}
+	for i := range standard5eClasses {
+		if strings.ToLower(standard5eClasses[i].Name) == key {
+			return standard5eClasses[i].HitDie, true
+		}
+	}
+	return 0, false
 }
 
 // DetectClassAndSubclass identifies the character's primary 5e class and subclass
