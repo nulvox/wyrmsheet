@@ -17,20 +17,7 @@
   "hp": "38",
   "maxHp": "38",
   "tempHp": "",
-  "hitDice": "5/5d8",
-  "hitDicePools": [
-    {
-      "die": "d8",
-      "current": 5,
-      "max": 5
-    }
-  ],
-  "classLevels": [
-    {
-      "name": "Cleric",
-      "levels": 5
-    }
-  ],
+  "hitDice": "5d8",
   "proficiencyBonus": 3,
   "passivePerception": "15",
   "attackBonus": "6",
@@ -216,133 +203,79 @@
   ],
   "equipment": [
     {
-      "name": "Lucky Charm (Ancient Tooth)",
-      "location": "Worn"
+      "name": "Silk Rope (50ft)",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Lucky Charm (Ancient Tooth)"
     },
     {
       "name": "Common Clothes",
-      "location": "Worn",
       "weight": "3lbs"
     },
     {
       "name": "Belt pouch",
-      "location": "Belt",
       "weight": "1lbs"
     },
     {
-      "name": "Holy water",
-      "location": "Belt"
+      "name": "Holy water"
     },
     {
-      "name": "Salt",
-      "location": "Belt",
-      "weight": "1"
+      "name": "Salt"
     },
     {
       "name": "Chain mail",
-      "location": "Worn",
       "weight": "55lbs"
     },
     {
       "name": "Shield",
-      "location": "Back",
       "weight": "6lbs"
     },
     {
       "name": "Light crossbow",
-      "location": "Back",
       "weight": "5lbs"
     },
     {
       "name": "Mace",
-      "location": "Held/Belt",
       "weight": "4lbs"
     },
     {
-      "name": "Bolts (crossbow) x20",
-      "location": "Back"
+      "name": "Agates x3"
+    },
+    {
+      "name": "Bolts (crossbow) x20"
     },
     {
       "name": "Priest's pack",
-      "location": "Back",
       "weight": "5lbs"
     },
     {
+      "name": "Blanket",
+      "weight": "3lbs"
+    },
+    {
       "name": "Alchemist's fire",
-      "location": "Belt",
+      "weight": "1lbs"
+    },
+    {
+      "name": "Tinderbox",
       "weight": "1lbs"
     },
     {
       "name": "Waterskin",
-      "location": "Belt",
+      "weight": "5lbs"
+    },
+    {
+      "name": "Rations",
+      "weight": "4lbs"
+    },
+    {
+      "name": "Blank book",
       "weight": "5lbs"
     },
     {
       "name": "Spear x4",
-      "location": "Back",
       "weight": "12lbs"
-    },
-    {
-      "name": "Signal Whistle",
-      "location": "neck"
-    },
-    {
-      "name": "Sibling's Necklace",
-      "location": "Worn"
-    },
-    {
-      "name": "Potion of Healing",
-      "location": "Belt",
-      "weight": "0.5"
-    }
-  ],
-  "inventories": [
-    {
-      "title": "Backpack",
-      "countsTowardEncumbrance": true,
-      "currency": {},
-      "items": [
-        {
-          "name": "Rations",
-          "location": "x2",
-          "weight": "4"
-        },
-        {
-          "name": "Tinderbox",
-          "weight": "1"
-        },
-        {
-          "name": "Blank Book",
-          "weight": "5"
-        },
-        {
-          "name": "Blanket",
-          "weight": "3"
-        },
-        {
-          "name": "Agate",
-          "location": "x3",
-          "weight": "1.5"
-        },
-        {
-          "name": "Silk Rope",
-          "location": "50ft",
-          "weight": "5"
-        },
-        {
-          "name": "Oil Flask",
-          "location": "x2",
-          "weight": "1"
-        },
-        {
-          "name": "Grappling Hook",
-          "weight": "2"
-        },
-        {
-          "name": "Salt",
-          "weight": "4"
-        }
-      ]
     }
   ],
   "currency": {
@@ -409,6 +342,7 @@
       "source": "Cleric 2 (TCE)",
       "level": 2,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "Bonus Action",
       "resourceName": "Channel Divinity",
       "resourceCost": "1 Use",
@@ -422,6 +356,7 @@
       "source": "Cleric 4 (TCE)",
       "level": 4,
       "category": "optional",
+      "isTceOptional": true,
       "actionType": "Passive",
       "description": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can replace one cantrip you learned from this class's Spellcasting feature with another cantrip from the cleric spell list.",
       "collapsed": true
@@ -465,6 +400,47 @@
       "costMax": 1,
       "description": "Starting at 2nd level, you can use your Channel Divinity to heal the badly injured.\n\nAs an action, you present your holy symbol and evoke healing energy that can restore a number of hit points equal to five times your cleric level. Choose any creatures within 30 feet of you, and divide those hit points among them. This feature can restore a creature to no more than half of its hit point maximum. You can't use this feature on an undead or a construct.",
       "collapsed": true
+    },
+    {
+      "name": "Heavy Armor Master",
+      "source": "Feat (PHB)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Passive (DR 3)",
+      "description": "You can use your armor to deflect strikes that would kill others. You gain the following benefits:\n\n• Increase your Strength score by 1, to a maximum of 20.\n\n• While you are wearing heavy armor, bludgeoning, piercing, and slashing damage that you take from nonmagical attacks is reduced by 3.",
+      "collapsed": true
+    },
+    {
+      "name": "Shield Master",
+      "source": "Feat (PHB)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Bonus Action / Reaction / Passive",
+      "description": "You use shields not just for protection but also for offense. You gain the following benefits while you are wielding a shield:\n\n• If you take the Attack action on your turn, you can use a bonus action to try to shove a creature within 5 feet of you with your shield.\n\n• If you aren't incapacitated, you can add your shield's AC bonus to any Dexterity saving throw you make against a spell or other harmful effect that targets only you.\n\n• If you are subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you can use your reaction to take no damage if you succeed on the saving throw, interposing your shield between yourself and the source of the effect.",
+      "collapsed": true
+    },
+    {
+      "name": "Ship's Passage",
+      "source": "Sailor (PHB)",
+      "level": 1,
+      "category": "background",
+      "actionType": "Passive",
+      "description": "When you need to, you can secure free passage on a sailing ship for yourself and your adventuring companions. You might sail on the ship you served on, or another ship you have good relations with (perhaps one captained by a former crewmate). Because you're calling in a favor, you can't be certain of a schedule or route that will meet your every need. Your Dungeon Master will determine how long it takes to get where you need to go. In return for your free passage, you and your companions are expected to assist the crew during the voyage.",
+      "collapsed": true
+    },
+    {
+      "name": "Variant Human: Feat",
+      "source": "Human (Variant, PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You gain one feat of your choice.",
+      "choicePool": "FEAT",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Heavy Armor Master"
+      ],
+      "collapsed": true
     }
   ],
   "spellcasting": {
@@ -487,8 +463,8 @@
         "slotsTotal": "4",
         "slotsRemaining": "0",
         "spells": [
-          "\u003cbless\u003e",
-          "\u003ccure wounds\u003e",
+          "<bless>",
+          "<cure wounds>",
           "Detect Magic",
           "Bane",
           "Ceremony",
@@ -507,8 +483,8 @@
         "slotsTotal": "3",
         "slotsRemaining": "0",
         "spells": [
-          "\u003clesser restoration\u003e",
-          "\u003cspirit weapon\u003e",
+          "<lesser restoration>",
+          "<spirit weapon>",
           "Aid",
           "Calm Emotions",
           "Enhance Ability",
@@ -526,8 +502,8 @@
         "slotsTotal": "2",
         "slotsRemaining": "0",
         "spells": [
-          "\u003cBeacon of Hope\u003e",
-          "\u003cRevivify\u003e",
+          "<Beacon of Hope>",
+          "<Revivify>",
           "Aura of Vitality (2d6+5 heal 30 ft 10 min)",
           "Dispel Magic",
           "Remove Curse",
@@ -565,6 +541,7 @@
   "personality": {
     "flaws": "Easily distracted by the latest injustice he comes across. Attempts negotiation even when it isn't the best idea."
   },
+  "spellbookNotes": "Oil flask x2\nGrappling hook\nHoly water x1\nSignal whistle x1\nSalt 5lbs\nManacles 6lbs\n8 sq yd canvas\n8 iron spikes (tent pegs)\nSibling necklace\nHealing Potion",
   "expandedSections": {
     "campaign_notes": false,
     "class_resources": true,
@@ -585,7 +562,7 @@
     "spell_level_7": false,
     "spell_level_8": false,
     "spell_level_9": false,
-    "spellbook_notes": false,
+    "spellbook_notes": true,
     "spellcasting": true
   },
   "rawMythWeavers": {
@@ -682,7 +659,7 @@
     "spell_0_13": "Word of Radiance (2d6, 5ft)",
     "spell_0_5": "Guidance",
     "spell_0_9": "Thaumaturgy",
-    "spell_1_1": "\u003cbless\u003e",
+    "spell_1_1": "<bless>",
     "spell_1_10": "Guiding Bolt",
     "spell_1_10_mem": "",
     "spell_1_11": "Healing Word",
@@ -691,7 +668,7 @@
     "spell_1_12_mem": "",
     "spell_1_13": "Inflict Wounds",
     "spell_1_1_mem": "1",
-    "spell_1_2": "\u003ccure wounds\u003e",
+    "spell_1_2": "<cure wounds>",
     "spell_1_2_mem": "1",
     "spell_1_3": "Detect Magic",
     "spell_1_3_mem": "1",
@@ -704,14 +681,14 @@
     "spell_1_9": "Detect Poison and Disease",
     "spell_1_slots": "4",
     "spell_1_slots_left": "0",
-    "spell_2_1": "\u003clesser restoration\u003e",
+    "spell_2_1": "<lesser restoration>",
     "spell_2_10": "Silence",
     "spell_2_10_mem": "1",
     "spell_2_11": "Zone of Truth",
     "spell_2_11_mem": "1",
     "spell_2_12": "Warding Bond",
     "spell_2_1_mem": "1",
-    "spell_2_2": "\u003cspirit weapon\u003e",
+    "spell_2_2": "<spirit weapon>",
     "spell_2_2_mem": "1",
     "spell_2_3": "Aid",
     "spell_2_4": "Calm Emotions",
@@ -725,9 +702,9 @@
     "spell_2_9_mem": "1",
     "spell_2_slots": "3",
     "spell_2_slots_left": "0",
-    "spell_3_1": "\u003cBeacon of Hope\u003e",
+    "spell_3_1": "<Beacon of Hope>",
     "spell_3_1_mem": "1",
-    "spell_3_2": "\u003cRevivify\u003e",
+    "spell_3_2": "<Revivify>",
     "spell_3_2_mem": "1",
     "spell_3_3": "Aura of Vitality (2d6+5 heal 30 ft 10 min)",
     "spell_3_3_mem": "1",

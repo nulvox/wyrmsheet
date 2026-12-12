@@ -600,7 +600,7 @@ func TestFourSavedCharactersRacialTraitsAndFeats(t *testing.T) {
 		wantIsCaster     bool
 	}{
 		{
-			file:           "../../Dima_Brokovich.wyrmsheet.json",
+			file:           "../../testdata/Dima_Brokovich.wyrmsheet.json",
 			wantClass:      "Warlock",
 			wantSubclass:   "The Archfey",
 			wantRace:       "Human (Variant)",
@@ -622,7 +622,7 @@ func TestFourSavedCharactersRacialTraitsAndFeats(t *testing.T) {
 			wantIsCaster: true,
 		},
 		{
-			file:           "../../Frederick.wyrmsheet.json",
+			file:           "../../testdata/Frederick.wyrmsheet.json",
 			wantClass:      "Cleric",
 			wantSubclass:   "Life Domain",
 			wantRace:       "Human (Variant)",
@@ -639,7 +639,7 @@ func TestFourSavedCharactersRacialTraitsAndFeats(t *testing.T) {
 			wantIsCaster: true,
 		},
 		{
-			file:           "../../Kriegar.wyrmsheet.json",
+			file:           "../../testdata/Kriegar.wyrmsheet.json",
 			wantClass:      "Fighter",
 			wantSubclass:   "Arcane Archer",
 			wantRace:       "Elf (Eladrin)",
@@ -664,7 +664,7 @@ func TestFourSavedCharactersRacialTraitsAndFeats(t *testing.T) {
 			wantIsCaster: false,
 		},
 		{
-			file:           "../../Ohm.wyrmsheet.json",
+			file:           "../../testdata/Ohm.wyrmsheet.json",
 			wantClass:      "Monk",
 			wantSubclass:   "Way of Shadow",
 			wantRace:       "Human (Variant)",

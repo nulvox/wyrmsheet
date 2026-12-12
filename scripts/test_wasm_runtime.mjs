@@ -685,7 +685,7 @@ for (const savedFile of [
     "Kriegar.wyrmsheet.json",
     "Ohm.wyrmsheet.json",
 ]) {
-    const rawSaved = fs.readFileSync(path.join(rootDir, savedFile), "utf8");
+    const rawSaved = fs.readFileSync(path.join(rootDir, "testdata", savedFile), "utf8");
     const envSaved = JSON.parse(globalThis.updateCharacter(rawSaved));
     if (envSaved.error) {
         throw new Error(`${savedFile} updateCharacter failed: ${envSaved.error}`);

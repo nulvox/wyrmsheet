@@ -17,20 +17,7 @@
   "hp": "40",
   "maxHp": "46",
   "tempHp": "8",
-  "hitDice": "5/5d10",
-  "hitDicePools": [
-    {
-      "die": "d10",
-      "current": 5,
-      "max": 5
-    }
-  ],
-  "classLevels": [
-    {
-      "name": "Fighter",
-      "levels": 5
-    }
-  ],
+  "hitDice": "5 d10",
   "proficiencyBonus": 3,
   "passivePerception": "13+",
   "deathSaves": {},
@@ -191,11 +178,11 @@
   "weapons": [
     {
       "name": "longbow",
-      "attackBonus": "+7",
+      "attackBonus": "+7 2lbs",
       "damage": "1 D8 pierce"
     },
     {
-      "name": "rapier",
+      "name": "rapier 2lbs",
       "attackBonus": "+5 to hit",
       "damage": "1 d8 piercing"
     },
@@ -208,110 +195,76 @@
       "name": "duel hand axes",
       "attackBonus": "+7 to hit if thrown",
       "damage": "1d6 slashing"
+    },
+    {
+      "name": "",
+      "attackBonus": "4lbs",
+      "damage": ""
     }
   ],
   "equipment": [
     {
-      "name": "SMALL KNIFE",
-      "location": "Belt"
+      "name": "SMALL KNIFE"
+    },
+    {
+      "name": "MAP OF THE CITY I GREW UP ITN"
     },
     {
       "name": "PET MOUSE"
     },
     {
+      "name": "TOKEN TO REMEMBER MY PARENTS BY"
+    },
+    {
       "name": "SET OF COMMON CLOTHES",
-      "location": "Worn",
-      "weight": "3"
+      "weight": "3LBS"
     },
     {
       "name": "POUCH",
-      "location": "Belt",
-      "weight": "1"
+      "weight": "1 LB"
     },
     {
       "name": "leather armor",
-      "weight": "10"
+      "weight": "10lbs"
     },
     {
       "name": "back pack",
-      "location": "Worn",
-      "weight": "5"
+      "weight": "5lbs"
     },
     {
-      "name": "torch",
-      "location": "Belt",
-      "weight": "1"
+      "name": "5  days of rations",
+      "weight": "10lbs"
     },
     {
-      "name": "leather eye patch",
-      "location": "Worn"
+      "name": "1 torches",
+      "weight": "1lbs"
     },
     {
-      "name": "theives tools",
-      "location": "Belt",
-      "weight": "1"
+      "name": "pack of cards"
+    },
+    {
+      "name": "leather eye patch"
+    },
+    {
+      "name": "30 silver"
+    },
+    {
+      "name": "theives tools"
+    },
+    {
+      "name": "47 ep"
     },
     {
       "name": "chain armour",
-      "location": "Worn",
-      "weight": "20"
+      "weight": "20 lbs"
     },
     {
-      "name": "Rapier",
-      "location": "Carried/belt",
-      "weight": "5"
-    },
-    {
-      "name": "Longbow",
-      "location": "Carried/Back",
-      "weight": "2"
-    },
-    {
-      "name": "Hand Axe",
-      "location": "Belt",
-      "weight": "2"
-    },
-    {
-      "name": "Hand Axe",
-      "location": "Belt",
-      "weight": "2"
-    },
-    {
-      "name": "Shield",
-      "location": "Back",
-      "weight": "7"
-    }
-  ],
-  "inventories": [
-    {
-      "title": "Backpack",
-      "countsTowardEncumbrance": true,
-      "currency": {},
-      "items": [
-        {
-          "name": "Rations",
-          "location": "x5",
-          "weight": "10lbs"
-        },
-        {
-          "name": "Map of Hometown"
-        },
-        {
-          "name": "Token to remember parents"
-        },
-        {
-          "name": "Disguise Kit",
-          "weight": "3"
-        },
-        {
-          "name": "Pack of Cards"
-        }
-      ]
+      "name": "diguise kit",
+      "weight": "3lbs"
     }
   ],
   "currency": {
-    "sp": "35",
-    "ep": "47",
+    "sp": "5",
     "gp": "7"
   },
   "proficiencies": [
@@ -380,7 +333,8 @@
       "choiceCount": 1,
       "selectedChoices": [
         "Archery"
-      ]
+      ],
+      "collapsed": true
     },
     {
       "name": "Second Wind",
@@ -434,33 +388,6 @@
       "category": "subclass",
       "actionType": "Passive",
       "description": "At 3rd level, you learn magical theory or some of the secrets of nature—typical for practitioners of this elven martial tradition. You choose to gain proficiency in either the Arcana or the Nature skill, and you choose to learn either the prestidigitation or the druidcraft cantrip.",
-      "choiceCount": 1,
-      "choiceOptions": [
-        {
-          "name": "Arcane Archer Lore: Prestidigitation",
-          "label": "Prestidigitation",
-          "source": "Arcane Archer 3",
-          "level": 3,
-          "category": "feature_spell",
-          "actionType": "Action",
-          "resourceCost": "Cantrip",
-          "range": "10 feet",
-          "duration": "1 hour",
-          "description": "Transmutation cantrip\nCasting Time: Action\nRange: 10 feet\nComponents: V, S\nDuration: 1 hour\n\nThis spell is a minor magical trick that novice spellcasters use for practice. You create one of the following magical effects within range:\n\n• You create an instantaneous, harmless sensory effect, such as a shower of sparks, a puff of wind, faint musical notes, or an odd odor.\n\n• You instantaneously light or snuff out a candle, a torch, or a small campfire.\n\n• You instantaneously clean or soil an object no larger than 1 cubic foot.\n\n• You chill, warm, or flavor up to 1 cubic foot of nonliving material for 1 hour.\n\n• You make a color, a small mark, or a symbol appear on an object or a surface for 1 hour.\n\n• You create a nonmagical trinket or an illusory image that can fit in your hand and that lasts until the end of your next turn.\n\nIf you cast this spell multiple times, you can have up to three of its non-instantaneous effects active at a time, and you can dismiss such an effect as an action."
-        },
-        {
-          "name": "Arcane Archer Lore: Druidcraft",
-          "label": "Druidcraft",
-          "source": "Arcane Archer 3",
-          "level": 3,
-          "category": "feature_spell",
-          "actionType": "Action",
-          "resourceCost": "Cantrip",
-          "range": "30 feet",
-          "duration": "Instantaneous",
-          "description": "Transmutation cantrip\nCasting Time: Action\nRange: 30 feet\nComponents: V, S\nDuration: Instantaneous\n\nWhispering to the spirits of nature, you create one of the following effects within range:\n\n• You create a tiny, harmless sensory effect that predicts what the weather will be at your location for the next 24 hours. The effect might manifest as a golden orb for clear skies, a cloud for rain, falling snowflakes for snow, and so on. This effect persists for 1 round.\n\n• You instantly make a flower blossom, a seed pod open, or a leaf bud bloom.\n\n• You create an instantaneous, harmless sensory effect, such as falling leaves, a puff of wind, the sound of a small animal, or the faint odor of skunk. The effect must fit in a 5-foot cube.\n\n• You instantly light or snuff out a candle, a torch, or a small campfire."
-        }
-      ],
       "selectedChoices": [
         "Prestidigitation"
       ],
@@ -497,93 +424,6 @@
       "collapsed": true
     },
     {
-      "name": "Darkvision",
-      "source": "Elf (PHB)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Passive",
-      "description": "Accustomed to twilit forests and the night sky, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray.",
-      "collapsed": true
-    },
-    {
-      "name": "Keen Senses",
-      "source": "Elf (PHB)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Passive",
-      "description": "You have proficiency in the Perception skill.",
-      "collapsed": true
-    },
-    {
-      "name": "Fey Ancestry",
-      "source": "Elf (PHB)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Passive",
-      "description": "You have advantage on saving throws against being charmed, and magic can't put you to sleep.",
-      "collapsed": true
-    },
-    {
-      "name": "Trance",
-      "source": "Elf (PHB)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Passive",
-      "description": "Elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. (The Common word for such meditation is \"trance.\") While meditating, you can dream after a fashion; such dreams are actually mental exercises that have become reflexive through years of practice. After resting in this way, you gain the same benefit that a human does from 8 hours of sleep.\n\nIf you meditate during a long rest, you finish the rest after only 4 hours. You otherwise obey all the rules for a long rest; only the duration is changed.",
-      "collapsed": true
-    },
-    {
-      "name": "Elf Weapon Training",
-      "source": "Elf (Eladrin, DMG)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Passive",
-      "description": "You have proficiency with the longsword, shortsword, shortbow, and longbow.",
-      "collapsed": true
-    },
-    {
-      "name": "Fey Step",
-      "source": "Elf (Eladrin, DMG)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Bonus Action",
-      "resourceName": "Fey Step",
-      "resourceCost": "1 Use",
-      "costAmount": 1,
-      "costMax": 1,
-      "description": "You can cast the misty step spell once using this trait. You regain the ability to do so when you finish a short or long rest.",
-      "collapsed": true
-    },
-    {
-      "name": "City Secrets",
-      "source": "Urchin (PHB)",
-      "level": 1,
-      "category": "background",
-      "actionType": "Passive",
-      "description": "You know the secret patterns and flow to cities and can find passages through the urban sprawl that others would miss. When you are not in combat, you (and companions you lead) can travel between any two locations in the city twice as fast as your speed would normally allow.",
-      "collapsed": true
-    },
-    {
-      "name": "Magic Initiate",
-      "source": "Feat (PHB)",
-      "level": 1,
-      "category": "feat",
-      "actionType": "Action",
-      "resourceName": "Magic Initiate (1st-Lvl Spell)",
-      "resourceCost": "1/Long Rest",
-      "costAmount": 1,
-      "costMax": 1,
-      "description": "Choose a class: bard, cleric, druid, sorcerer, warlock, or wizard. You learn two cantrips of your choice from that class's spell list.\n\nIn addition, choose one 1st-level spell to learn from that same list. Using this feat, you can cast the spell once at its lowest level, and you must finish a long rest before you can cast it in this way again.\n\nYour spellcasting ability for these spells depends on the class you chose: Charisma for bard, sorcerer, or warlock; Wisdom for cleric or druid; or Intelligence for wizard.",
-      "choicePool": "SPELL:MAGIC_INITIATE",
-      "choiceCount": 3,
-      "selectedChoices": [
-        "Sword Burst",
-        "Message",
-        "Grease"
-      ],
-      "collapsed": true
-    },
-    {
       "name": "Arcane Archer Lore: Prestidigitation",
       "source": "Arcane Archer 3 (XGE)",
       "level": 3,
@@ -592,7 +432,8 @@
       "resourceCost": "Cantrip",
       "range": "10 feet",
       "duration": "Up to 1 hour",
-      "description": "Transmutation cantrip\nCasting Time: Action\nRange: 10 feet\nComponents: V, S\nDuration: Up to 1 hour\n\nThis spell is a minor magical trick that novice spellcasters use for practice. You create a harmless sensory effect, light/snuff a small flame, clean/soil up to 1 cubic foot, chill/warm/flavor up to 1 cubic foot for 1 hour, make a small mark/symbol for 1 hour, or create a tiny trinket/illusory image until the end of your next turn."
+      "description": "Transmutation cantrip\nCasting Time: Action\nRange: 10 feet\nComponents: V, S\nDuration: Up to 1 hour\n\nThis spell is a minor magical trick that novice spellcasters use for practice. You create a harmless sensory effect, light/snuff a small flame, clean/soil up to 1 cubic foot, chill/warm/flavor up to 1 cubic foot for 1 hour, make a small mark/symbol for 1 hour, or create a tiny trinket/illusory image until the end of your next turn.",
+      "collapsed": true
     },
     {
       "name": "Fey Step (Eladrin)",
@@ -610,12 +451,55 @@
       "collapsed": true
     },
     {
+      "name": "Magic Initiate",
+      "source": "Feat (PHB)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Action",
+      "description": "Choose a class: bard, cleric, druid, sorcerer, warlock, or wizard. You learn two cantrips of your choice from that class's spell list.\n\nIn addition, choose one 1st-level spell to learn from that same list. Using this feat, you can cast the spell once at its lowest level, and you must finish a long rest before you can cast it in this way again.",
+      "choicePool": "SPELL:MAGIC_INITIATE",
+      "choiceCount": 3,
+      "selectedChoices": [
+        "Sword Burst",
+        "Message",
+        "Grease"
+      ],
+      "collapsed": true
+    },
+    {
       "name": "Darkvision (60 ft)",
       "source": "Elf (PHB)",
       "level": 1,
       "category": "racial",
       "actionType": "Passive",
       "description": "Accustomed to twilit forests and the night sky, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray.",
+      "collapsed": true
+    },
+    {
+      "name": "Fey Ancestry",
+      "source": "Elf (PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You have advantage on saving throws against being charmed, and magic can't put you to sleep.",
+      "collapsed": true
+    },
+    {
+      "name": "Trance",
+      "source": "Elf (PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "Elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. After resting in this way, you gain the same benefit that a human does from 8 hours of sleep.",
+      "collapsed": true
+    },
+    {
+      "name": "City Secrets",
+      "source": "Urchin (PHB)",
+      "level": 1,
+      "category": "background",
+      "actionType": "Passive",
+      "description": "You know the secret patterns and flow to cities and can find passages through the urban sprawl that others would miss. When you are not in combat, you (and companions you lead) can travel between any two locations in the city twice as fast as your speed would normally allow.",
       "collapsed": true
     },
     {
@@ -744,10 +628,11 @@
     "bonds": "No one else should have to endure the hardships I've been through.",
     "flaws": "I will never fully trust anyone other than myself."
   },
+  "companionInventory": "==Party Cart & Treasure==\n300 gold\n2 pieces of dagger broken blade\n100 platinum pices\n30 azarite gemstones 2 lbs\nall stuffbs in cart\n3100 lbs cart and mule\"Agar\"\nanother horse cart\n5 platinum pieces.",
   "expandedSections": {
     "campaign_notes": false,
     "class_resources": true,
-    "companion_inventory": false,
+    "companion_inventory": true,
     "death_saves": false,
     "deity": true,
     "experience_points": false,
