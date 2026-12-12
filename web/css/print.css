@@ -43,6 +43,21 @@
         display: block !important;
     }
 
+    /* Undo the split-mode viewport constraint so printing paginates normally,
+       even when the print dialog is opened while split view is active. */
+    body.split-mode {
+        height: auto !important;
+        display: block !important;
+        overflow: visible !important;
+    }
+
+    body.split-mode #app,
+    body.split-mode #split-container,
+    body.split-mode .split-pane {
+        overflow: visible !important;
+        min-height: 0 !important;
+    }
+
     #content {
         max-width: 100%;
         padding: 0;

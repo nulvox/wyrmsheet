@@ -262,12 +262,16 @@ function toggleSplitView() {
     var splitBtn = document.getElementById("split-btn");
 
     if (splitMode) {
+        // Constrain the page to the viewport so each pane becomes its own
+        // scroll container instead of the whole document scrolling as one.
+        document.body.classList.add("split-mode");
         splitContainer.className = "active";
         splitContainer.style.display = "flex";
         content.style.display = "none";
         splitBtn.textContent = "Single View";
         renderSplitPanes();
     } else {
+        document.body.classList.remove("split-mode");
         splitContainer.className = "";
         splitContainer.style.display = "none";
         content.style.display = "";
