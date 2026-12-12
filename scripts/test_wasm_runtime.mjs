@@ -238,6 +238,15 @@ class MockElement {
         this.children.push(child);
         return child;
     }
+    replaceChild(newChild, oldChild) {
+        const idx = this.children.indexOf(oldChild);
+        if (idx >= 0) {
+            newChild.parentNode = this;
+            oldChild.parentNode = null;
+            this.children[idx] = newChild;
+        }
+        return oldChild;
+    }
     remove() {
         if (this.parentNode) {
             const idx = this.parentNode.children.indexOf(this);
@@ -411,6 +420,11 @@ for (const fn of nameInputs[0].listeners["input"] || []) fn();
 if (clChar.classLevels[0].name !== "Fighter") {
     throw new Error(`Expected class name to persist, got ${JSON.stringify(clChar.classLevels)}`);
 }
+// Naming a row after a known class auto-creates its hit dice pool (Fighter -> d10).
+const findPool = (char, die) => (char.hitDicePools || []).find((p) => p.die === die);
+if (!findPool(clChar, "d10") || findPool(clChar, "d10").max !== 1) {
+    throw new Error(`Expected a d10 pool after naming a Fighter row, got ${JSON.stringify(clChar.hitDicePools)}`);
+}
 const plusBtn = () => clContainer.querySelectorAll(".class-level-adjust").find((b) => b.textContent === "+");
 plusBtn().click();
 plusBtn().click();
@@ -420,6 +434,9 @@ if (clChar.classLevels[0].levels !== 3) {
 if (clChar.level !== 3) {
     throw new Error(`Expected derived level 3, got ${clChar.level}`);
 }
+if (findPool(clChar, "d10").max !== 3) {
+    throw new Error(`Expected d10 pool max 3 after leveling Fighter, got ${JSON.stringify(clChar.hitDicePools)}`);
+}
 findClassBtn("+ New Class").click();
 nameInputs = clContainer.querySelectorAll(".class-level-name");
 if (nameInputs.length !== 2) {
@@ -427,14 +444,30 @@ if (nameInputs.length !== 2) {
 }
 nameInputs[1].value = "Rogue";
 for (const fn of nameInputs[1].listeners["input"] || []) fn();
+if (!findPool(clChar, "d8") || findPool(clChar, "d8").max !== 1) {
+    throw new Error(`Expected a d8 pool after naming a Rogue row, got ${JSON.stringify(clChar.hitDicePools)}`);
+}
 const minusBtns = () => clContainer.querySelectorAll(".class-level-adjust").filter((b) => b.textContent === "\u2212");
 if (minusBtns().length !== 2) {
     throw new Error(`Expected 2 minus buttons, got ${minusBtns().length}`);
 }
-// Rogue row starts at 1 level; bump it to 2 then derived level must be 5
+// Rogue row starts at 1 level; the first "+" stepper bumps Fighter to 4, so the
+// derived level must be 5 (Fighter 4 + Rogue 1)
 plusBtn().click();
 if (clChar.level !== 5) {
-    throw new Error(`Expected derived level 5 (Fighter 3 + Rogue 2), got ${clChar.level}`);
+    throw new Error(`Expected derived level 5 (Fighter 4 + Rogue 1), got ${clChar.level}`);
+}
+if (findPool(clChar, "d10").max !== 4) {
+    throw new Error(`Expected d10 pool max 4 after leveling Fighter, got ${JSON.stringify(clChar.hitDicePools)}`);
+}
+if (findPool(clChar, "d8").max !== 1) {
+    throw new Error(`Expected d8 pool max 1 (Rogue still 1 level), got ${JSON.stringify(clChar.hitDicePools)}`);
+}
+if (clChar.hitDice !== "4/4d10 / 1/1d8") {
+    throw new Error(`Expected hit dice summary "4/4d10 / 1/1d8", got ${JSON.stringify(clChar.hitDice)}`);
+}
+if (clContainer.querySelectorAll(".hit-dice-row").length !== 2) {
+    throw new Error(`Expected 2 hit dice pool rows in the bar, got ${clContainer.querySelectorAll(".hit-dice-row").length}`);
 }
 const clTotalBadge = clContainer.querySelectorAll(".class-level-total")[0];
 if (!clTotalBadge || clTotalBadge.textContent !== "Total 5") {
@@ -453,10 +486,62 @@ removeBtns()[0].click();
 if (clChar.classLevels && clChar.classLevels.length !== 0) {
     throw new Error(`Expected all class rows removed, got ${JSON.stringify(clChar.classLevels)}`);
 }
+// Legacy mode: clearing rows leaves the auto-synced pools untouched (manual control).
+if (clChar.hitDicePools.length !== 2) {
+    throw new Error(`Expected pools to survive row removal, got ${JSON.stringify(clChar.hitDicePools)}`);
+}
 const levelWrapAfter = clContainer.querySelectorAll(".field-level")[0];
 const levelInputAfter = levelWrapAfter && levelWrapAfter.querySelectorAll("input")[0];
 if (levelInputAfter && levelInputAfter.disabled) {
     throw new Error("Expected identity Level input to be re-enabled after clearing rows");
+}
+
+// 8d. Test the subclass dropdown: a known class renders a <select> of official subclasses
+const subChar = JSON.parse(createdEnv.character);
+subChar.id = "subclass-dropdown-test";
+subChar.class = "Monk";
+globalThis.characters[subChar.id] = subChar;
+const subContainer = new MockElement("div");
+bodyEl.appendChild(subContainer);
+globalThis.CharacterUI.renderCharacterSheetInto(subChar, subContainer);
+const subWrap = subContainer.querySelectorAll(".field-subclass")[0];
+const subSelect = subWrap && subWrap.querySelectorAll("select")[0];
+if (!subSelect) {
+    throw new Error("Expected subclass field to render as a <select> for a known class");
+}
+const subOptions = subSelect.querySelectorAll("option").map((o) => o.value);
+if (subOptions[0] !== "") {
+    throw new Error(`Expected empty placeholder option first, got ${JSON.stringify(subOptions[0])}`);
+}
+if (!subOptions.includes("Way of Shadow") || !subOptions.includes("Way of the Open Hand")) {
+    throw new Error(`Expected official Monk subclasses in dropdown, got ${JSON.stringify(subOptions)}`);
+}
+subSelect.value = "Way of Shadow";
+for (const fn of subSelect.listeners["change"] || []) fn();
+if (subChar.subclass !== "Way of Shadow") {
+    throw new Error(`Expected subclass to persist via dropdown, got ${JSON.stringify(subChar.subclass)}`);
+}
+
+// A custom/homebrew subclass value is preserved as a selectable option.
+const brewChar = JSON.parse(createdEnv.character);
+brewChar.id = "subclass-homebrew-test";
+brewChar.class = "Monk";
+brewChar.subclass = "Way of the Mystic"
+globalThis.characters[brewChar.id] = brewChar;
+const brewContainer = new MockElement("div");
+bodyEl.appendChild(brewContainer);
+globalThis.CharacterUI.renderCharacterSheetInto(brewChar, brewContainer);
+const brewWrap = brewContainer.querySelectorAll(".field-subclass")[0];
+const brewSelect = brewWrap && brewWrap.querySelectorAll("select")[0];
+if (!brewSelect) {
+    throw new Error("Expected homebrew subclass field to render as a <select>");
+}
+const brewOptions = brewSelect.querySelectorAll("option").map((o) => o.value);
+if (!brewOptions.includes("Way of the Mystic")) {
+    throw new Error(`Expected homebrew subclass to be preserved as an option, got ${JSON.stringify(brewOptions)}`);
+}
+if (brewSelect.value !== "Way of the Mystic") {
+    throw new Error(`Expected homebrew subclass to be preselected, got ${JSON.stringify(brewSelect.value)}`);
 }
 
 // 9. Test ImportExport.openMythWeaversURLModal (1-click local fetch, CORS static fallback, and Escape abort)

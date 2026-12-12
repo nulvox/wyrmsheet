@@ -192,18 +192,40 @@ var CharacterUI = (function () {
         lbl.textContent = label;
         wrap.appendChild(lbl);
 
-        var input = document.createElement("input");
-        input.type = opts.type || "text";
-        if (opts.min !== undefined) input.min = opts.min;
-        if (opts.max !== undefined) input.max = opts.max;
-        input.value = value !== undefined && value !== null ? value : "";
-        input.placeholder = placeholder || "";
-        if (opts.dataComputed) {
-            input.setAttribute("data-computed", opts.dataComputed);
+        var input;
+        if (opts.options) {
+            // Dropdown mode: render a <select> instead of a free-form input.
+            input = document.createElement("select");
+            if (opts.placeholder) {
+                var emptyOpt = document.createElement("option");
+                emptyOpt.value = "";
+                emptyOpt.textContent = opts.placeholder;
+                input.appendChild(emptyOpt);
+            }
+            opts.options.forEach(function (optValue) {
+                var o = document.createElement("option");
+                o.value = optValue;
+                o.textContent = optValue;
+                input.appendChild(o);
+            });
+            input.value = value !== undefined && value !== null ? value : "";
+            input.addEventListener("change", function () {
+                onChange(input.value);
+            });
+        } else {
+            input = document.createElement("input");
+            input.type = opts.type || "text";
+            if (opts.min !== undefined) input.min = opts.min;
+            if (opts.max !== undefined) input.max = opts.max;
+            input.value = value !== undefined && value !== null ? value : "";
+            input.placeholder = placeholder || "";
+            if (opts.dataComputed) {
+                input.setAttribute("data-computed", opts.dataComputed);
+            }
+            input.addEventListener("input", function () {
+                onChange(input.value);
+            });
         }
-        input.addEventListener("input", function () {
-            onChange(input.value);
-        });
         wrap.appendChild(input);
         return wrap;
     }
@@ -289,6 +311,19 @@ var CharacterUI = (function () {
         var detectedCls = (meta && meta.computed && meta.computed.detectedClass) || "";
         var detectedSub = (meta && meta.computed && meta.computed.detectedSubclass) || "";
         var subTitle = (meta && meta.computed && meta.computed.subclassTitle) || "Subclass / Specialization";
+        // When the class is known from the catalog, offer the official
+        // subclasses as a dropdown instead of a free-form write-in.
+        var subOptions = null;
+        if (detectedCls && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes[detectedCls]) {
+            subOptions = (ClassCatalogData.classes[detectedCls].subclasses || []).map(function (sc) {
+                return sc.name;
+            });
+            var currentSubVal = char.subclass || detectedSub || "";
+            if (currentSubVal && subOptions.indexOf(currentSubVal) === -1) {
+                // Preserve custom/homebrew subclass values as a selectable option.
+                subOptions = [currentSubVal].concat(subOptions);
+            }
+        }
         var subField = createFieldGroup(
             subTitle,
             char.subclass || detectedSub,
@@ -297,21 +332,8 @@ var CharacterUI = (function () {
                 char.subclass = v;
                 saveCharacter(char);
             },
-            { className: "field-subclass" }
+            { className: "field-subclass", options: subOptions, placeholder: "— None —" }
         );
-        if (detectedCls && typeof ClassCatalogData !== "undefined" && ClassCatalogData.classes[detectedCls]) {
-            var subListId = "subclass-datalist-" + char.id;
-            var subDl = document.createElement("datalist");
-            subDl.id = subListId;
-            (ClassCatalogData.classes[detectedCls].subclasses || []).forEach(function (sc) {
-                var opt = document.createElement("option");
-                opt.value = sc.name;
-                opt.label = sc.name + " (" + sc.source + ")";
-                subDl.appendChild(opt);
-            });
-            subField.querySelector("input").setAttribute("list", subListId);
-            subField.appendChild(subDl);
-        }
 
         var levelField = createFieldGroup("Level", char.level, "1", function (v) {
             var n = parseInt(v, 10);
@@ -946,6 +968,10 @@ var CharacterUI = (function () {
                 if (!char.classLevels) return;
                 char.classLevels[idx].name = nameIn.value;
                 saveCharacter(char);
+                // Naming a row after a known class auto-syncs its hit dice pool
+                // (WASM SyncClassLevels); refresh the hit dice bar in place so
+                // the new pool appears without losing focus on this input.
+                refreshHitDiceBar(char);
             });
             if (classDl) {
                 nameIn.setAttribute("list", classDl.id);
@@ -1031,6 +1057,18 @@ var CharacterUI = (function () {
 
         bar.appendChild(addWrap);
         return bar;
+    }
+
+    // Surgically replace the hit dice bar in place (e.g. after class-level
+    // rows auto-synced a new pool) without re-rendering the whole sheet, so
+    // focus and scroll position elsewhere on the page are preserved.
+    function refreshHitDiceBar(char) {
+        var root = document.querySelector('[data-char-root="' + char.id + '"]');
+        if (!root) return;
+        var oldBar = root.querySelector(".hit-dice-bar");
+        if (!oldBar || !oldBar.parentNode) return;
+        var newBar = renderHitDiceBar(char, root);
+        oldBar.parentNode.replaceChild(newBar, oldBar);
     }
 
     function constitutionModifier(char) {
