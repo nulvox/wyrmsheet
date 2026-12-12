@@ -228,6 +228,27 @@ body {
     padding: 1rem;
 }
 
+/* Constrain the page to the viewport while split view is active so each pane
+   becomes its own scroll container (independent scrolling) instead of the
+   whole document scrolling as one. */
+body.split-mode {
+    height: 100vh; /* fallback for browsers without dvh support */
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+body.split-mode #app {
+    flex: 1;
+    min-height: 0;
+}
+
+body.split-mode #split-container {
+    min-height: 0;
+    overflow: hidden;
+}
+
 .split-pane {
     flex: 1;
     min-width: 0;
@@ -235,7 +256,13 @@ body {
 }
 
 .split-selector {
+    /* Keep the character selector pinned while the pane scrolls. */
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
     margin-bottom: 0.75rem;
+    padding: 0.25rem 0;
 }
 
 .split-selector select {
