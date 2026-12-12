@@ -40,6 +40,38 @@ func TestNewCharacterDefaults(t *testing.T) {
 	}
 }
 
+func TestPortraitRoundTrip(t *testing.T) {
+	c := NewCharacter()
+	c.Name = "Portrait Test"
+	c.Portrait = "data:image/png;base64,aGVsbG8="
+
+	raw, err := c.ToJSON()
+	if err != nil {
+		t.Fatalf("ToJSON failed: %v", err)
+	}
+	if !strings.Contains(string(raw), "\"portrait\"") {
+		t.Fatalf("expected portrait field in exported JSON: %s", raw)
+	}
+
+	decoded, err := FromJSON(raw)
+	if err != nil {
+		t.Fatalf("FromJSON failed: %v", err)
+	}
+	if decoded.Portrait != c.Portrait {
+		t.Fatalf("portrait mismatch: got %q, want %q", decoded.Portrait, c.Portrait)
+	}
+
+	// A character without a portrait should omit the field entirely.
+	c2 := NewCharacter()
+	raw2, err := c2.ToJSON()
+	if err != nil {
+		t.Fatalf("ToJSON failed: %v", err)
+	}
+	if strings.Contains(string(raw2), "\"portrait\"") {
+		t.Fatalf("expected portrait field to be omitted when empty: %s", raw2)
+	}
+}
+
 func TestAbilityModifiersAndProficiency(t *testing.T) {
 	cases := []struct {
 		score int
