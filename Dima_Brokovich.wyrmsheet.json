@@ -18,6 +18,19 @@
   "maxHp": "43",
   "tempHp": "0",
   "hitDice": "5/5d8",
+  "hitDicePools": [
+    {
+      "die": "d8",
+      "current": 5,
+      "max": 5
+    }
+  ],
+  "classLevels": [
+    {
+      "name": "Warlock",
+      "levels": 5
+    }
+  ],
   "proficiencyBonus": 3,
   "passivePerception": "11",
   "attackBonus": "+6",
@@ -212,12 +225,8 @@
     },
     {
       "name": "Potion of Healing",
+      "location": "Belt",
       "weight": "1"
-    },
-    {
-      "name": "Red dragon crush",
-      "location": "X2",
-      "weight": "0.5"
     },
     {
       "name": "Orb Focus",
@@ -235,17 +244,9 @@
       "weight": "0"
     },
     {
-      "name": "Donkey + Cart"
-    },
-    {
       "name": "Broach of Titania",
       "location": "Cloak",
       "weight": "0"
-    },
-    {
-      "name": "human Flesh coin purse",
-      "location": "Belt",
-      "weight": "1"
     },
     {
       "name": "Component Pouch",
@@ -253,22 +254,78 @@
       "weight": "2"
     },
     {
-      "name": "Hack Saw",
-      "location": "Bag",
-      "weight": "1.5"
-    },
-    {
-      "name": "Rations*3",
-      "weight": "6"
-    },
-    {
-      "name": "Ballbearings",
-      "weight": "2"
-    },
-    {
       "name": "Costume Clothes",
       "location": "Worn",
       "weight": "4"
+    },
+    {
+      "name": "Human Flesh Coin Purse",
+      "location": "Belt"
+    },
+    {
+      "name": "Burlap Pouch",
+      "location": "Belt"
+    }
+  ],
+  "inventories": [
+    {
+      "title": "Backpack",
+      "countsTowardEncumbrance": true,
+      "currency": {},
+      "items": [
+        {
+          "name": "Small Bag of Sand",
+          "weight": "0.5"
+        },
+        {
+          "name": "Parchment",
+          "location": "10-pages"
+        },
+        {
+          "name": "Deed to Death House",
+          "location": "In Book"
+        },
+        {
+          "name": "Deed to Old Bone Grinder",
+          "location": "In Book"
+        },
+        {
+          "name": "Blank Book",
+          "weight": "1"
+        },
+        {
+          "name": "Book of Lore",
+          "weight": "1"
+        },
+        {
+          "name": "Ink Pen"
+        },
+        {
+          "name": "Ink Bottle",
+          "location": "x3",
+          "weight": "0.5"
+        },
+        {
+          "name": "Spellbook1",
+          "weight": "1"
+        },
+        {
+          "name": "Rations",
+          "location": "x3",
+          "weight": "1.5"
+        }
+      ]
+    },
+    {
+      "title": "Pouch",
+      "countsTowardEncumbrance": true,
+      "currency": {},
+      "items": [
+        {
+          "name": "Ballbearings",
+          "weight": "2"
+        }
+      ]
     }
   ],
   "currency": {
@@ -289,22 +346,8 @@
     "Common",
     "Sylvan"
   ],
-  "featuresTraits": "== Human Variant\n+ 1 Cha / +1 Con\nFeat: Eldritch Adept (Devil's Sight)\nInsight\n\n== Warlock (Archfey Patron)\n=== Pact of the Tome\n=== Invocations\n# Book of Ancient Secrets\n# Devil's Sight\n# Aspect of the Moon\n#Far Scribe\n",
+  "featuresTraits": "== Human Variant\n+ 1 Cha / +1 Con\nFeat: Eldritch Adept (Devil's Sight)\nInsight\n",
   "classResources": [
-    {
-      "name": "Fey Touched: Misty Step",
-      "current": "1",
-      "max": "1",
-      "recharge": "Long Rest",
-      "notes": "Bonus Action: 1 free cast per Long Rest without expending a spell slot"
-    },
-    {
-      "name": "Fey Touched: Hex",
-      "current": "1",
-      "max": "1",
-      "recharge": "Long Rest",
-      "notes": "1 free cast per Long Rest without expending a spell slot"
-    },
     {
       "name": "Pact Magic Slots",
       "current": "2",
@@ -321,9 +364,179 @@
       "recharge": "Short Rest",
       "saveDC": "14",
       "notes": "Action: 10-ft cube WIS save DC 14 or Charmed/Frightened until end of next turn"
+    },
+    {
+      "name": "Fey Touched: Misty Step",
+      "current": "1",
+      "max": "1",
+      "recharge": "Long Rest",
+      "notes": "Bonus Action: 1 free cast per Long Rest without expending a spell slot"
+    },
+    {
+      "name": "Fey Touched: Hex",
+      "current": "1",
+      "max": "1",
+      "recharge": "Long Rest",
+      "saveDC": "14",
+      "notes": "1 free cast per Long Rest without expending a spell slot"
     }
   ],
   "classFeatures": [
+    {
+      "name": "Pact Magic",
+      "source": "Warlock 1",
+      "level": 1,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "Your arcane research and the magic bestowed on you by your patron have given you facility with spells. See 10 for the general rules of spellcasting and 11 for the warlock spell list.\n\nCantrips: You know two cantrips of your choice from the warlock spell list. You learn additional warlock cantrips of your choice at higher levels, as shown in the Cantrips Known column of the Warlock table.\n\nSpell Slots: The Warlock table shows how many spell slots you have to cast your warlock spells of 1st through 5th level. The table also shows what the level of those slots is; all of your spell slots are the same level. To cast one of your warlock spells of 1st level or higher, you must expend a spell slot. You regain all expended spell slots when you finish a short or long rest.\n\nFor example, when you are 5th level, you have two 3rd-level spell slots. To cast the 1st-level spell witch bolt, you must spend one of those slots, and you cast it as a 3rd-level spell.\n\nSpells Known of 1st Level and Higher: At 1st level, you know two 1st-level spells of your choice from the warlock spell list.\n\nThe Spells Known column of the Warlock table shows when you learn more warlock spells of your choice of 1st level and higher. A spell you choose must be of a level no higher than what's shown in the table's Slot Level column for your level. When you reach 6th level, for example, you learn a new warlock spell, which can be 1st, 2nd, or 3rd level.\n\nAdditionally, when you gain a level in this class, you can choose one of the warlock spells you know and replace it with another spell from the warlock spell list, which also must be of a level for which you have spell slots.\n\nSpellcasting Ability: Charisma is your spellcasting ability for your warlock spells, so you use your Charisma whenever a spell refers to your spellcasting ability. In addition, you use your Charisma modifier when setting the saving throw DC for a warlock spell you cast and when making an attack roll with one.\n\nSpell save DC = 8 + your proficiency bonus + your CHA modifier\n\nSpell attack modifier = your proficiency bonus + your CHA modifier\n\nSpellcasting Focus: You can use an arcane focus as a spellcasting focus for your warlock spells.",
+      "collapsed": true
+    },
+    {
+      "name": "Eldritch Invocations",
+      "source": "Warlock 2",
+      "level": 2,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "In your study of occult lore, you have unearthed eldritch invocations, fragments of forbidden knowledge that imbue you with an abiding magical ability.\n\nAt 2nd level, you gain two eldritch invocations of your choice. A list of the available options can be found on the Optional Features page. When you gain certain warlock levels, you gain additional invocations of your choice, as shown in the Invocations Known column of the Warlock table.\n\nAdditionally, when you gain a level in this class, you can choose one of the invocations you know and replace it with another invocation that you could learn at that level.\n\nIf an eldritch invocation has prerequisites, you must meet them to learn it. You can learn the invocation at the same time that you meet its prerequisites. A level prerequisite refers to your level in this class.",
+      "choicePool": "EI",
+      "choiceCount": 3,
+      "selectedChoices": [
+        "Aspect of the Moon",
+        "Book of Ancient Secrets",
+        "Far Scribe"
+      ],
+      "collapsed": true
+    },
+    {
+      "name": "Pact Boon",
+      "source": "Warlock 3",
+      "level": 3,
+      "category": "class",
+      "actionType": "Passive",
+      "description": "At 3rd level, your otherworldly patron bestows a gift upon you for your loyal service. You gain one of the following features of your choice.",
+      "choicePool": "PB",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Pact of the Tome"
+      ],
+      "collapsed": true
+    },
+    {
+      "name": "Fey Presence",
+      "source": "The Archfey 1",
+      "level": 1,
+      "category": "subclass",
+      "actionType": "Action",
+      "resourceName": "Fey Presence",
+      "resourceCost": "1 Use",
+      "costAmount": 1,
+      "costMax": 1,
+      "range": "Self (10-foot cube)",
+      "duration": "Until end of your next turn",
+      "description": "Starting at 1st level, your patron bestows upon you the ability to project the beguiling and fearsome presence of the fey. As an action, you can cause each creature in a 10-foot cube originating from you to make a Wisdom saving throw against your warlock spell save DC. The creatures that fail their saving throws are all charmed or frightened by you (your choice) until the end of your next turn.\n\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
+      "collapsed": true
+    },
+    {
+      "name": "Pact Boon: Pact of the Tome",
+      "source": "Pact Boons (PHB)",
+      "level": 1,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list. The cantrips do not need to be from the same spell list. While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. Any cantrip you cast with this feature is considered a warlock cantrip for you. If you lose your Book of Shadows, you can perform a 1-hour ceremony to receive a replacement from your patron. This ceremony can be performed during a short or long rest, and it destroys the previous book. The book turns to ash when you die.",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Aspect of the Moon",
+      "source": "Eldritch Invocations (XGE)",
+      "level": 1,
+      "category": "optional",
+      "actionType": "Special",
+      "description": "You no longer need to sleep and can't be forced to sleep by any means. To gain the benefits of a long rest, you can spend all 8 hours doing light activity, such as reading your Book of Shadows and keeping watch.",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Book of Ancient Secrets",
+      "source": "Eldritch Invocations (PHB)",
+      "level": 1,
+      "category": "optional",
+      "actionType": "Passive",
+      "description": "You can now inscribe magical rituals in your Book of Shadows. Choose two 1st-level spells that have the ritual tag from any class's spell list. The spells needn't be from the same spell list. The spells appear in the book and don't count against the number of spells you know. With your Book of Shadows in hand, you can cast the chosen spells as rituals. You can't cast the spells except as rituals, unless you've learned them by some other means. You can also cast a warlock spell you know as a ritual if it has the ritual tag.\n\nOn your adventures, you can add other ritual spells to your Book of Shadows. When you find such a spell, you can add it to the book if the spell's level is equal to or less than half your warlock level (rounded up) and if you can spare the time to transcribe the spell. For each level of the spell, the transcription process takes 2 hours and costs 50 gp for the rare inks needed to inscribe it.",
+      "collapsed": true
+    },
+    {
+      "name": "Invocation: Far Scribe",
+      "source": "Eldritch Invocations (TCE)",
+      "level": 5,
+      "category": "optional",
+      "actionType": "Action",
+      "resourceCost": "At-Will (Sending)",
+      "range": "Unlimited",
+      "duration": "1 round",
+      "description": "A new page appears in your Book of Shadows. With your permission, a creature can use its action to write its name on that page, which can contain a number of names equal to your proficiency bonus.\n\nYou can cast the sending spell, targeting a creature whose name is on the page, without using a spell slot and without using material components. To do so, you must write the message on the page. The target hears the message in their mind, and if the target replies, their message appears on the page, rather than in your mind. The writing disappears after 1 minute.\n\nAs an action, you can magically erase a name on the page by touching it.",
+      "collapsed": true
+    },
+    {
+      "name": "Skills",
+      "source": "Human (Variant, PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You gain proficiency in one skill of your choice.",
+      "collapsed": true
+    },
+    {
+      "name": "Variant Human: Feat",
+      "source": "Human (Variant, PHB)",
+      "level": 1,
+      "category": "racial",
+      "actionType": "Passive",
+      "description": "You gain one feat of your choice.",
+      "choicePool": "FEAT",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Eldritch Adept"
+      ],
+      "collapsed": true
+    },
+    {
+      "name": "By Popular Demand",
+      "source": "Entertainer (PHB)",
+      "level": 1,
+      "category": "background",
+      "actionType": "Passive",
+      "description": "You can always find a place to perform, usually in an inn or tavern but possibly with a circus, at a theater, or even in a noble's court. At such a place, you receive free lodging and food of a modest or comfortable standard (depending on the quality of the establishment), as long as you perform each night. In addition, your performance makes you something of a local figure. When strangers recognize you in a town where you have performed, they typically take a liking to you.",
+      "collapsed": true
+    },
+    {
+      "name": "Eldritch Adept (Devil's Sight)",
+      "source": "Feat (TCE)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Passive",
+      "description": "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class.",
+      "choicePool": "EI",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Devil's Sight"
+      ],
+      "collapsed": true
+    },
+    {
+      "name": "Fey Touched",
+      "source": "Feat (TCE)",
+      "level": 1,
+      "category": "feat",
+      "actionType": "Bonus Action / Action",
+      "resourceName": "Fey Touched",
+      "resourceCost": "1/Long Rest each",
+      "description": "Your exposure to the Feywild's magic has changed you, granting you the following benefits:\n\n• You learn the misty step spell and one 1st-level spell of your choice. The 1st-level spell must be from the divination or enchantment school of magic. You can cast each of these spells without expending a spell slot. Once you cast either of these spells in this way, you can't cast that spell in this way again until you finish a long rest. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the ability increased by this feat.",
+      "choicePool": "SPELL:FEY_TOUCHED",
+      "choiceCount": 1,
+      "selectedChoices": [
+        "Hex"
+      ],
+      "collapsed": true
+    },
     {
       "name": "Fey Touched: Misty Step",
       "source": "Feat: Fey Touched (TCE)",
@@ -355,133 +568,22 @@
       "collapsed": true
     },
     {
-      "name": "Eldritch Adept (Devil's Sight)",
-      "source": "Feat (TCE)",
-      "level": 1,
-      "category": "feat",
-      "actionType": "Passive",
-      "description": "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class.",
-      "choicePool": "EI",
-      "choiceCount": 1,
-      "selectedChoices": [
-        "Devil's Sight"
-      ],
-      "collapsed": true
-    },
-    {
-      "name": "Fey Touched",
-      "source": "Feat (TCE)",
-      "level": 1,
-      "category": "feat",
-      "actionType": "Bonus Action / Action",
-      "description": "Your exposure to the Feywild's magic has changed you, granting you the following benefits:\n\n• Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.\n\n• You learn the misty step spell and one 1st-level spell of your choice from the divination or enchantment school of magic. You can cast each of these spells without expending a spell slot. Once you cast either of these spells in this way, you can't cast that spell in this way again until you finish a long rest. You can also cast these spells using spell slots you have of the appropriate level.",
-      "choicePool": "SPELL:FEY_TOUCHED",
-      "choiceCount": 1,
-      "selectedChoices": [
-        "Hex"
-      ],
-      "collapsed": true
-    },
-    {
-      "name": "By Popular Demand",
-      "source": "Entertainer (PHB)",
-      "level": 1,
-      "category": "background",
-      "actionType": "Passive",
-      "description": "You can always find a place to perform, usually in an inn or tavern but possibly with a circus, at a theater, or even in a noble's court. At such a place, you receive free lodging and food of a modest or comfortable standard (depending on the quality of the establishment), as long as you perform each night. In addition, your performance makes you something of a local figure. When strangers recognize you in a town where you have performed, they typically take a liking to you.",
-      "collapsed": true
-    },
-    {
-      "name": "Fey Presence",
-      "source": "The Archfey 1",
-      "level": 1,
-      "category": "subclass",
-      "actionType": "Action",
-      "resourceName": "Fey Presence",
-      "resourceCost": "1 Use",
-      "costAmount": 1,
-      "costMax": 1,
-      "range": "Self (10-foot cube)",
-      "duration": "Until end of your next turn",
-      "description": "Starting at 1st level, your patron bestows upon you the ability to project the beguiling and fearsome presence of the fey. As an action, you can cause each creature in a 10-foot cube originating from you to make a Wisdom saving throw against your warlock spell save DC (14). The creatures that fail their saving throws are all charmed or frightened by you (your choice) until the end of your next turn.\n\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
-      "collapsed": true
-    },
-    {
-      "name": "Pact Boon: Pact of the Tome",
-      "source": "Warlock 3",
-      "level": 3,
-      "category": "class",
-      "actionType": "Passive",
-      "description": "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list (Produce Flame, Primal Savagery, Gust). While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. Any cantrip you cast with this feature is considered a warlock cantrip for you.",
-      "collapsed": true
-    },
-    {
-      "name": "Invocation: Book of Ancient Secrets",
-      "source": "Eldritch Invocations (PHB)",
-      "level": 3,
-      "category": "optional",
-      "actionType": "Ritual",
-      "description": "Prerequisite: Pact of the Tome.\nYou can now inscribe magical rituals in your Book of Shadows. Choose two 1st-level spells that have the ritual tag from any class's spell list. With your Book of Shadows in hand, you can cast the chosen spells as rituals. On your adventures, you can add other ritual spells to your Book of Shadows if the spell's level is equal to or less than half your warlock level (rounded up), taking 2 hours and 50 gp per level of the spell.",
-      "collapsed": true
-    },
-    {
-      "name": "Invocation: Aspect of the Moon",
-      "source": "Eldritch Invocations (XGE)",
-      "level": 3,
-      "category": "optional",
-      "actionType": "Passive",
-      "description": "Prerequisite: Pact of the Tome.\nYou no longer need to sleep and can't be forced to sleep by any means. To gain the benefits of a long rest, you can spend all 8 hours doing light activity, such as reading your Book of Shadows and keeping watch.",
-      "collapsed": true
-    },
-    {
-      "name": "Invocation: Far Scribe",
-      "source": "Eldritch Invocations (TCE)",
-      "level": 5,
-      "category": "optional",
-      "actionType": "Action",
-      "resourceCost": "At-Will (Sending)",
-      "range": "Unlimited",
-      "duration": "1 round",
-      "description": "Prerequisite: 5th level, Pact of the Tome.\nA new page appears in your Book of Shadows. With your permission, a creature can use its action to write its name on that page, which can contain a number of names equal to your proficiency bonus (3).\n\nYou can cast the sending spell, targeting a creature whose name is on the page, without using a spell slot and without using material components. To do so, you must write the message on the page. The target hears the message in their mind, and if the target replies, their message appears on the page, rather than in your mind. The writing disappears after 1 minute.",
-      "collapsed": true
-    },
-    {
-      "name": "Pact Boon",
-      "source": "Warlock 3",
-      "level": 3,
-      "category": "class",
-      "actionType": "Passive",
-      "description": "At 3rd level, your otherworldly patron bestows a gift upon you for your loyal service. You gain one of the following features of your choice: Pact of the Chain, Pact of the Blade, Pact of the Tome, or Pact of the Talisman.",
-      "choicePool": "PB",
-      "choiceCount": 1,
-      "selectedChoices": [
-        "Pact of the Tome"
-      ],
-      "collapsed": true
-    },
-    {
-      "name": "Eldritch Invocations",
-      "source": "Warlock 2",
-      "level": 2,
-      "category": "class",
-      "actionType": "Passive",
-      "description": "In your study of occult lore, you have unearthed eldritch invocations, fragments of forbidden knowledge that imbue you with an abiding magical ability.\n\nAt 2nd level, you gain two eldritch invocations of your choice. When you gain certain warlock levels, you gain additional invocations of your choice, as shown in the Invocations Known column of the Warlock table.",
-      "choicePool": "EI",
-      "choiceCount": 3,
-      "selectedChoices": [
-        "Book of Ancient Secrets",
-        "Aspect of the Moon",
-        "Far Scribe"
-      ],
-      "collapsed": true
-    },
-    {
       "name": "Invocation: Devil's Sight",
       "source": "Eldritch Invocations (PHB) · via Eldritch Adept",
       "level": 1,
       "category": "optional",
       "actionType": "Passive",
       "description": "You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.",
+      "collapsed": true
+    },
+    {
+      "name": "Eldritch Versatility",
+      "source": "Warlock 4 (TCE)",
+      "level": 4,
+      "category": "optional",
+      "isTceOptional": true,
+      "actionType": "Passive",
+      "description": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can do one of the following, representing a change of focus in your occult studies:\n\n• Replace one cantrip you learned from this class's Pact Magic feature with another cantrip from the warlock spell list.\n\n• Replace the option you chose for the Pact Boon feature with one of that feature's other options.\n\n• If you're 12th level or higher, replace one spell from your Mystic Arcanum feature with another warlock spell of the same level.\n\nIf this change makes you ineligible for any of your Eldritch Invocations, you must also replace them now, choosing invocations for which you qualify.",
       "collapsed": true
     },
     {
@@ -526,14 +628,14 @@
           "Alarm*",
           "Identify*",
           "Detect Poison and Disease*",
-          "Hex&"
+          "Hex\u0026"
         ]
       },
       {
         "level": 2,
         "spells": [
           "Shadow Blade",
-          "Misty Step&",
+          "Misty Step\u0026",
           "Hold Person"
         ]
       },
@@ -579,13 +681,12 @@
     "flaws": "I have trouble keeping my true feelings hidden. My sharp tongue lands me in trouble."
   },
   "spellbookNotes": "== Spellbook1==\nDisguise Self\nIdentify (Ritual)\nMage Armor\nMagic Missile\nProtection from Good and Evil\n\nDark Vision\nHold Person\nInvisibility\nMagic Weapon\n\n==Scrolls==\nBless ",
-  "companionInventory": "==Cart Contents==\n10ft Ladder\n50ft Rope\nMerchant's Scale\nBlock and Tackle\nChest\nBackpack\nLute\nWooden Staff\nHand Axe\nFeed for Donkey\n\n==Chest==\n3 Moss Agate\n1 Gold Ring\n\n==Backpack==\nParchment (10 pages)\nDeed to Death House\nDeed to Old Bone Grinder\nBlank Book\nBook of Lore\nInk Pen\nInk Bottle x3\nSmall Bag of Sand\nSpellbook1",
   "campaignNotes": "\n:4 houses in Vellaki of interest in the search for Irena\n:VonReg -- Excellent Toymaker, made a clockwork man (likely in Ravenloft), :Blinsky would die to see the clockwork man\n:encountered skeletal rider west of Vellaki, headed south",
   "questsStatblock": "==Dima's Quests==\nCheck church for loot. Behind sun?\nCheck Tracks to Random Home\nCheck Tracks to Burgomaster's house\nCheck Tracks out of the north of town\nSave Wizard of Wines?\nRemove burgomaster from power?\nPowerful important item in werewolf den, near lake baratok -- Sunsword",
   "expandedSections": {
     "campaign_notes": true,
     "class_resources": true,
-    "companion_inventory": true,
+    "companion_inventory": false,
     "death_saves": false,
     "deity": true,
     "experience_points": false,
@@ -751,7 +852,7 @@
     "spell_0_13": "misty step slot: 1",
     "spell_0_14": "hex slot: 1",
     "spell_0_15": "",
-    "spell_0_16": "& faetouched",
+    "spell_0_16": "\u0026 faetouched",
     "spell_0_2": "Prestidigitation",
     "spell_0_3": "Produce Flame*",
     "spell_0_4": "Primal Savagery*",
@@ -767,10 +868,10 @@
     "spell_1_5": "Identify*",
     "spell_1_6": "Detect Poison and Disease*",
     "spell_1_7": "",
-    "spell_1_8": "Hex&",
+    "spell_1_8": "Hex\u0026",
     "spell_1_prepared": "5",
     "spell_2_1": "Shadow Blade",
-    "spell_2_2": "Misty Step&",
+    "spell_2_2": "Misty Step\u0026",
     "spell_2_3": "Hold Person",
     "spell_2_4": "",
     "spell_2_slots": "",

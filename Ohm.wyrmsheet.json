@@ -16,7 +16,20 @@
   "hp": "40",
   "maxHp": "40",
   "tempHp": "",
-  "hitDice": "5d8 / 5",
+  "hitDice": "5/5d8",
+  "hitDicePools": [
+    {
+      "die": "d8",
+      "current": 5,
+      "max": 5
+    }
+  ],
+  "classLevels": [
+    {
+      "name": "Monk",
+      "levels": 5
+    }
+  ],
   "proficiencyBonus": 3,
   "passivePerception": "+3",
   "attackBonus": "+6",
@@ -195,37 +208,13 @@
   "equipment": [
     {
       "name": "Backpack",
+      "location": "Worn",
       "weight": "5"
-    },
-    {
-      "name": "Haunted Trinket",
-      "location": "Backpack",
-      "weight": "0.5"
     },
     {
       "name": "Darts x10",
       "location": "Belt",
       "weight": "2.5"
-    },
-    {
-      "name": "Wooden Staff",
-      "location": "Hand",
-      "weight": "4"
-    },
-    {
-      "name": "Torch x3",
-      "location": "Backpack",
-      "weight": "3"
-    },
-    {
-      "name": "Tinderbox",
-      "location": "Backpack",
-      "weight": "1"
-    },
-    {
-      "name": "Rations x5",
-      "location": "Backpack",
-      "weight": "10"
     },
     {
       "name": "Waterskin",
@@ -239,36 +228,18 @@
     },
     {
       "name": "wolf skin",
+      "location": "Worn",
       "weight": "2"
     },
     {
-      "name": "staff of gaoisdfgjo",
+      "name": "Gulthias Staff",
+      "location": "Hand",
       "weight": "4"
-    },
-    {
-      "name": "Wooden Stakes",
-      "location": "Backpack",
-      "weight": "2.5"
     },
     {
       "name": "Holy Emblem",
       "location": "Worn",
       "weight": "0"
-    },
-    {
-      "name": "Holy Water",
-      "location": "Backpack",
-      "weight": "1"
-    },
-    {
-      "name": "Steel Mirror",
-      "location": "Backpack",
-      "weight": "0.5"
-    },
-    {
-      "name": "Oil Flask",
-      "location": "Backpack",
-      "weight": "1"
     },
     {
       "name": "Common Clothes",
@@ -277,8 +248,52 @@
     },
     {
       "name": "Health potion",
-      "location": "Backpack",
+      "location": "Belt",
       "weight": "2.6"
+    }
+  ],
+  "inventories": [
+    {
+      "title": "Backpack",
+      "countsTowardEncumbrance": true,
+      "currency": {},
+      "items": [
+        {
+          "name": "Oil Flask",
+          "weight": "1"
+        },
+        {
+          "name": "Steel Mirror",
+          "weight": "1"
+        },
+        {
+          "name": "Holy Water",
+          "weight": "1"
+        },
+        {
+          "name": "Wooden Stakes",
+          "location": "x5",
+          "weight": "2.5"
+        },
+        {
+          "name": "Rations",
+          "location": "x5",
+          "weight": "10"
+        },
+        {
+          "name": "Tinderbox",
+          "weight": "1"
+        },
+        {
+          "name": "Torch",
+          "location": "x3",
+          "weight": "3"
+        },
+        {
+          "name": "Trinket (Haunted One)",
+          "weight": "0.5"
+        }
+      ]
     }
   ],
   "currency": {
@@ -395,7 +410,6 @@
       "source": "Monk 2 (TCE)",
       "level": 2,
       "category": "optional",
-      "isTceOptional": true,
       "actionType": "Passive",
       "description": "You train yourself to use a variety of weapons as monk weapons, not just simple melee weapons and shortswords. Whenever you finish a short or long rest, you can touch one weapon, focus your ki on it, and then count that weapon as a monk weapon until you use this feature again.\n\nThe chosen weapon must meet these criteria:\n\n• The weapon must be a simple or martial weapon.\n\n• You must be proficient with it.\n\n• It must lack the heavy and special properties.",
       "collapsed": true
@@ -418,7 +432,6 @@
       "source": "Monk 3 (TCE)",
       "level": 3,
       "category": "optional",
-      "isTceOptional": true,
       "actionType": "Bonus Action",
       "resourceName": "Ki Points",
       "resourceCost": "Trigger (≥1 Ki spent)",
@@ -439,7 +452,6 @@
       "source": "Monk 4 (TCE)",
       "level": 4,
       "category": "optional",
-      "isTceOptional": true,
       "actionType": "Action",
       "resourceName": "Ki Points",
       "resourceCost": "2 Ki",
@@ -475,7 +487,6 @@
       "source": "Monk 5 (TCE)",
       "level": 5,
       "category": "optional",
-      "isTceOptional": true,
       "actionType": "On Hit / Trigger",
       "resourceName": "Ki Points",
       "resourceCost": "1–3 Ki",
@@ -572,11 +583,11 @@
     },
     {
       "name": "Eldritch Adept (Devil's Sight)",
-      "source": "Feat (TCE)",
+      "source": "Human Variant",
       "level": 1,
       "category": "feat",
       "actionType": "Passive",
-      "description": "Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class:\n\n• Devil's Sight (PHB): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.\n\nWhenever you gain a level, you can replace the invocation with another one from the warlock class.",
+      "description": "Eldritch Invocation (via Eldritch Adept feat): You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.",
       "choicePool": "EI",
       "choiceCount": 1,
       "selectedChoices": [
@@ -600,29 +611,6 @@
       "category": "class",
       "actionType": "Passive",
       "description": "Starting at 2nd level, your training allows you to harness the mystic energy of ki. Your access to this energy is represented by a number of ki points. Your monk level determines the number of points you have, as shown in the Ki Points column of the Monk table.\n\nYou can spend these points to fuel various ki features. You start knowing three such features: Flurry of Blows, Patient Defense, and Step of the Wind. You learn more ki features as you gain levels in this class.\n\nWhen you spend a ki point, it is unavailable until you finish a short or long rest, at the end of which you draw all of your expended ki back into yourself. You must spend at least 30 minutes of the rest meditating to regain your ki points.\n\nSome of your ki features require your target to make a saving throw to resist the feature's effects. The saving throw DC is calculated as follows:\n\nKi save DC = 8 + your proficiency bonus + your Wisdom modifier",
-      "collapsed": true
-    },
-    {
-      "name": "Invocation: Devil's Sight",
-      "source": "Eldritch Invocations (PHB) · via Eldritch Adept",
-      "level": 1,
-      "category": "optional",
-      "actionType": "Passive",
-      "description": "You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet.",
-      "collapsed": true
-    },
-    {
-      "name": "Variant Human: Feat",
-      "source": "Human (Variant, PHB)",
-      "level": 1,
-      "category": "racial",
-      "actionType": "Passive",
-      "description": "You gain one feat of your choice.",
-      "choicePool": "FEAT",
-      "choiceCount": 1,
-      "selectedChoices": [
-        "Eldritch Adept"
-      ],
       "collapsed": true
     }
   ],
@@ -677,6 +665,7 @@
     "bonds": "I use my cunning mind to solve mysteries and find justice for those who've been wronged.",
     "flaws": "I have a reputation for defeating a great evil, but that's a lie and the wicked force knows."
   },
+  "spellbookNotes": "# Gulthias Staff\nSpongey black porous wooden staff made from the branches of the Gulthias tree. Obviously magical... but how?\n\n\n# Minor Illusion\nIllusion cantrip\nCasting Time: 1 action\nRange: 30 feet\nComponents: S, M (a bit of fleece)\nDuration: 1 minute\nYou create a sound or an image of an object within range that lasts for the duration. The illusion also ends if you dismiss it as an action or cast this spell again.\n\nIf you create a sound, its volume can range from a whisper to a scream. It can be your voice, someone else's voice, a lion's roar, a beating of drums, or any other sound you choose. The sound continues unabated throughout the duration, or you can make discrete sounds at different times before the spell ends.\n\nIf you create an image of an object—such as a chair, muddy footprints, or a small chest—it must be no larger than a 5-foot cube. The image can't create sound, light, smell, or any other sensory effect. Physical interaction with the image reveals it to be an illusion, because things can pass through it.\n\nIf a creature uses its action to examine the sound or image, the creature can determine that it is an illusion with a successful Intelligence (Investigation) check against your spell save DC. If a creature discerns the illusion for what it is, the illusion becomes faint to the creature.\n\n# Darkness\n2nd-level evocation\nCasting Time: 1 action\nRange: 60 feet\nComponents: V, M (bat fur and a drop of pitch or piece of coal)\nDuration: Concentration, up to 10 minutes\nMagical darkness spreads from a point you choose within range to fill a 15-foot-radius sphere for the duration. The darkness spreads around corners. A creature with darkvision can't see through this darkness, and nonmagical light can't illuminate it.\n\nIf the point you choose is on an object you are holding or one that isn't being worn or carried, the darkness emanates from the object and moves with it. Completely covering the source of the darkness with an opaque object, such as a bowl or a helm, blocks the darkness.\n\nIf any of this spell's area overlaps with an area of light created by a spell of 2nd level or lower, the spell that created the light is dispelled.\n\n# Darkvision\n2nd-level transmutation\nCasting Time: 1 action\nRange: Touch\nComponents: V, S, M (either a pinch of dried carrot or an agate)\nDuration: 8 hours\nYou touch a willing creature to grant it the ability to see in the dark. For the duration, that creature has darkvision out to a range of 60 feet.\n\n# Pass without Trace\n2nd-level abjuration\nCasting Time: 1 action\nRange: Self\nComponents: V, S, M (ashes from a burned leaf of mistletoe and a sprig of spruce)\nDuration: Concentration, up to 1 hour\nA veil of shadows and silence radiates from you, masking you and your companions from detection. For the duration, each creature you choose within 30 feet of you (including you) has a +10 bonus to Dexterity (Stealth) checks and can't be tracked except by magical means. A creature that receives this bonus leaves behind no tracks or other traces of its passage.\n\n# Silence\n2nd-level illusion (ritual)\nCasting Time: 1 action\nRange: 120 feet\nComponents: V, S\nDuration: Concentration, up to 10 minutes\nFor the duration, no sound can be created within or pass through a 20-foot-radius sphere centered on a point you choose within range. Any creature or object entirely inside the sphere is immune to thunder damage, and creatures are deafened while entirely inside it. Casting a spell that includes a verbal component is impossible there.",
   "expandedSections": {
     "campaign_notes": false,
     "class_resources": true,
@@ -697,7 +686,7 @@
     "spell_level_7": false,
     "spell_level_8": false,
     "spell_level_9": false,
-    "spellbook_notes": false,
+    "spellbook_notes": true,
     "spellcasting": false
   },
   "rawMythWeavers": {
