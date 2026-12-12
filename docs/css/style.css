@@ -198,11 +198,8 @@
     --pill-border: #2c4560;
 }
 
-/* Header theme picker: the generic select rule forces width:100%; keep it compact. */
-#theme-select {
-    width: auto;
-    padding: 0.25rem 0.55rem;
-    font-size: 0.78rem;
+/* Per-sheet theme picker inside the identity grid */
+.field-theme select {
     cursor: pointer;
 }
 

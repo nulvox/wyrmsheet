@@ -29,3 +29,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# Live character sheets used for play live at the repo top level and are
+# intentionally untracked; stable test fixtures live in testdata/ instead.
+/*.wyrmsheet.json
+/*.png
