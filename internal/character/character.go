@@ -225,6 +225,10 @@ type Character struct {
 	Alignment  string `json:"alignment"`
 	Player     string `json:"player"`
 	Campaign   string `json:"campaign"`
+	// Theme holds the per-sheet color theme id (e.g. "forest", "ocean"). Themes
+	// are scoped to each character sheet rather than the page as a whole, so
+	// every sheet can carry its own palette (including side-by-side in split view).
+	Theme string `json:"theme,omitempty"`
 	// Portrait holds an optional character portrait embedded as a base64
 	// data URL (e.g. "data:image/png;base64,…") so it round-trips with the
 	// sheet JSON without any external image files.

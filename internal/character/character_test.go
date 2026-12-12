@@ -44,6 +44,7 @@ func TestPortraitRoundTrip(t *testing.T) {
 	c := NewCharacter()
 	c.Name = "Portrait Test"
 	c.Portrait = "data:image/png;base64,aGVsbG8="
+	c.Theme = "forest"
 
 	raw, err := c.ToJSON()
 	if err != nil {
@@ -51,6 +52,9 @@ func TestPortraitRoundTrip(t *testing.T) {
 	}
 	if !strings.Contains(string(raw), "\"portrait\"") {
 		t.Fatalf("expected portrait field in exported JSON: %s", raw)
+	}
+	if !strings.Contains(string(raw), "\"theme\"") {
+		t.Fatalf("expected theme field in exported JSON: %s", raw)
 	}
 
 	decoded, err := FromJSON(raw)
@@ -60,8 +64,11 @@ func TestPortraitRoundTrip(t *testing.T) {
 	if decoded.Portrait != c.Portrait {
 		t.Fatalf("portrait mismatch: got %q, want %q", decoded.Portrait, c.Portrait)
 	}
+	if decoded.Theme != c.Theme {
+		t.Fatalf("theme mismatch: got %q, want %q", decoded.Theme, c.Theme)
+	}
 
-	// A character without a portrait should omit the field entirely.
+	// A character without a portrait or theme should omit both fields entirely.
 	c2 := NewCharacter()
 	raw2, err := c2.ToJSON()
 	if err != nil {
@@ -69,6 +76,9 @@ func TestPortraitRoundTrip(t *testing.T) {
 	}
 	if strings.Contains(string(raw2), "\"portrait\"") {
 		t.Fatalf("expected portrait field to be omitted when empty: %s", raw2)
+	}
+	if strings.Contains(string(raw2), "\"theme\"") {
+		t.Fatalf("expected theme field to be omitted when empty: %s", raw2)
 	}
 }
 

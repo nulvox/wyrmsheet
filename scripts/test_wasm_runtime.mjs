@@ -317,6 +317,9 @@ globalThis.Storage = { saveCharacter: () => {} };
 globalThis.TabManager = { renameTab: () => {} };
 globalThis.Share = { showToast: () => {} };
 
+const themeCode = fs.readFileSync(path.join(jsDir, "theme.js"), "utf8");
+vm.runInThisContext(themeCode, { filename: "theme.js" });
+
 const charUiCode = fs.readFileSync(path.join(jsDir, "character-ui.js"), "utf8");
 vm.runInThisContext(charUiCode, { filename: "character-ui.js" });
 
