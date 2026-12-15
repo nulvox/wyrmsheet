@@ -73,6 +73,21 @@ if (createdChar.level !== 1 || createdChar.abilities.length !== 6 || createdChar
     throw new Error(`Unexpected default character from WASM: ${JSON.stringify(createdChar)}`);
 }
 
+// Foundry Actor interchange through the same WASM entry points the file picker uses.
+const foundryFixture = {
+    name: "Foundry Fixture", type: "character", _stats: { systemId: "dnd5e", systemVersion: "6.1.2" },
+    system: { attributes: { hp: { value: 11, max: 20 } } }, items: [],
+    prototypeToken: { texture: { src: "token.webp" } }, effects: [{ name: "Preserve" }]
+};
+const foundryEnv = JSON.parse(globalThis.importCharacter(JSON.stringify(foundryFixture)));
+if (foundryEnv.error || foundryEnv.sourceFormat !== "foundry") throw new Error("Actor import was not recognized");
+const foundryChar = JSON.parse(foundryEnv.character);
+if (foundryChar.hp !== "11") throw new Error("Expected Actor HP to import");
+foundryChar.hp = "13";
+const foundryEdited = JSON.parse(globalThis.exportCharacter(JSON.stringify(foundryChar), "foundry"));
+if (foundryEdited.system.attributes.hp.value !== 13 || foundryEdited.prototypeToken.texture.src !== "token.webp" ||
+    foundryEdited.effects[0].name !== "Preserve") throw new Error("Actor update lost payload fields");
+
 // 4b. Test additional inventories & encumbrance weighting through updateCharacter()
 const invChar = JSON.parse(createdEnv.character);
 invChar.equipment = [{ name: "Longsword", weight: "3" }];

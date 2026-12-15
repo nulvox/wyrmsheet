@@ -109,14 +109,28 @@ async function initWasm() {
         }
     });
 
-    function handleImportedCharacter(char, envelope) {
+    document.getElementById("export-foundry-btn").addEventListener("click", function () {
+        var id = TabManager.getActiveTabId();
+        if (id && characters[id]) ImportExport.exportJSON(characters[id], "foundry");
+    });
+
+    function handleImportedCharacter(char, envelope, quiet) {
         characters[char.id] = char;
         Storage.saveCharacter(char);
         TabManager.createTab(char.id, char.name || "Unnamed");
-        if (envelope && envelope.sourceFormat === "mythweavers") {
+        if (!quiet && envelope && envelope.sourceFormat === "foundry") {
+            Share.showToast("Imported Foundry Actor: " + (char.name || "Actor"));
+        } else if (!quiet && envelope && envelope.sourceFormat === "mythweavers") {
             Share.showToast("Imported Myth-Weavers 5e sheet: " + (char.name || "Character"));
         }
     }
+
+    document.getElementById("foundry-sync-btn").addEventListener("click", function () {
+        FoundrySync.open({
+            active: function () { return characters[TabManager.getActiveTabId()]; },
+            accept: handleImportedCharacter
+        });
+    });
 
     document.getElementById("import-btn").addEventListener("click", function () {
         ImportExport.importJSON(handleImportedCharacter);
@@ -139,6 +153,7 @@ async function initWasm() {
             var name = characters[id].name || "Unnamed";
             if (confirm("Permanently delete \"" + name + "\" from local browser storage? This cannot be undone.")) {
                 Storage.deleteCharacter(id);
+                FoundrySync.removeLink(id);
                 delete characters[id];
                 TabManager.closeTab(id, true);
             }
@@ -181,7 +196,7 @@ async function initWasm() {
 
 function setCharacterButtonsVisible(visible) {
     var display = visible ? "" : "none";
-    ["export-btn", "export-mw-btn", "print-btn", "share-btn", "delete-btn"].forEach(function (id) {
+    ["export-btn", "export-mw-btn", "export-foundry-btn", "print-btn", "share-btn", "delete-btn"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.style.display = display;
     });
@@ -198,7 +213,7 @@ function showEmptyState() {
     heading.textContent = "Welcome to Wyrmsheet";
 
     var desc = document.createElement("p");
-    desc.textContent = "Local-first D&D 5e character sheet storage. Supports native JSON and direct Myth-Weavers 5e JSON import/export. Extraneous class-specific fields stay out of the way unless used and expanded.";
+    desc.textContent = "Local-first D&D 5e character sheet storage. Supports native, Foundry VTT and Myth-Weavers 5e JSON import/export. Extraneous class-specific fields stay out of the way unless used and expanded.";
 
     var btnRow = document.createElement("div");
     btnRow.className = "empty-actions";
@@ -219,7 +234,7 @@ function showEmptyState() {
 
     var importBtn = document.createElement("button");
     importBtn.className = "btn";
-    importBtn.textContent = "Import Myth-Weavers / Wyrmsheet JSON";
+    importBtn.textContent = "Import Foundry / Myth-Weavers / Wyrmsheet JSON";
     importBtn.addEventListener("click", function () {
         document.getElementById("import-btn").click();
     });

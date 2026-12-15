@@ -80,7 +80,9 @@ func importCharacter() js.Func {
 		}
 		rawBytes := []byte(args[0].String())
 		format := "wyrmsheet"
-		if character.IsMythWeaversJSON(rawBytes) {
+		if character.IsFoundryJSON(rawBytes) {
+			format = "foundry"
+		} else if character.IsMythWeaversJSON(rawBytes) {
 			format = "mythweavers"
 		}
 		c, err := character.FromJSON(rawBytes)
@@ -111,6 +113,8 @@ func exportCharacter() js.Func {
 		var data []byte
 		if format == "mythweavers" {
 			data, err = c.ToMythWeaversJSON()
+		} else if format == "foundry" {
+			data, err = c.ToFoundryJSON()
 		} else {
 			data, err = json.MarshalIndent(c, "", "  ")
 		}
