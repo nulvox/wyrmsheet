@@ -64,6 +64,23 @@
         margin: 0;
     }
 
+    .character-sheet-root[data-theme],
+    .character-sheet-root {
+        --bg: #ffffff;
+        --text: #000000;
+        --text-muted: #353535;
+        --section-heading: #000000;
+        --accent: #000000;
+        --on-accent: #ffffff;
+        --section-bg: #ffffff;
+        --card-bg: #ffffff;
+        --pill-bg: #ffffff;
+        background: #fff !important;
+        color: #000 !important;
+        color-scheme: light;
+        padding: 0;
+    }
+
     .sheet-section {
         border: 1px solid #888;
         background: #fff !important;

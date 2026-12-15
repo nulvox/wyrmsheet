@@ -202,12 +202,25 @@ var CharacterUI = (function () {
                 emptyOpt.textContent = opts.placeholder;
                 input.appendChild(emptyOpt);
             }
-            opts.options.forEach(function (optValue) {
+            var groups = new Map();
+            opts.options.forEach(function (option) {
+                var spec = typeof option === "string" ? { value: option, label: option } : option;
                 var o = document.createElement("option");
-                o.value = optValue;
-                o.textContent = optValue;
-                input.appendChild(o);
+                o.value = spec.value;
+                o.textContent = spec.label;
+                var parent = input;
+                if (spec.group) {
+                    if (!groups.has(spec.group)) {
+                        var group = document.createElement("optgroup");
+                        group.label = spec.group;
+                        groups.set(spec.group, group);
+                        input.appendChild(group);
+                    }
+                    parent = groups.get(spec.group);
+                }
+                parent.appendChild(o);
             });
+            if (opts.ariaLabel) input.setAttribute("aria-label", opts.ariaLabel);
             input.value = value !== undefined && value !== null ? value : "";
             input.addEventListener("change", function () {
                 onChange(input.value);
@@ -544,14 +557,12 @@ var CharacterUI = (function () {
         topRow.appendChild(playerField);
         topRow.appendChild(campaignField);
 
-        // Per-sheet color theme: stored on the character itself and applied as a
-        // data-theme attribute on the sheet root, so each sheet can have its own
-        // palette even in split view.
-        var themeField = createFieldGroup("Theme", Theme.effectiveTheme(char), "", function (v) {
+        var themeField = createFieldGroup("Theme", Theme.sheetChoice(char), "", function (v) {
             char.theme = v;
             saveCharacter(char);
-            container.setAttribute("data-theme", v);
-        }, { className: "field-theme", options: Theme.themeIds() });
+            Theme.applySheetTheme(container, char);
+            Theme.updateCharacterSheets(char);
+        }, { className: "field-theme", ariaLabel: "Sheet theme", options: Theme.sheetOptions() });
         topRow.appendChild(themeField);
 
         // Extraneous identity fields: Deity/Patron and XP — only shown inside header if active AND expanded
@@ -3946,9 +3957,7 @@ var CharacterUI = (function () {
         var root = document.createElement("div");
         root.className = "character-sheet-root";
         root.setAttribute("data-char-root", char.id);
-        // Per-sheet color theme: scope the theme's CSS custom properties to this
-        // sheet's subtree so each character sheet can carry its own palette.
-        root.setAttribute("data-theme", Theme.effectiveTheme(char));
+        Theme.applySheetTheme(root, char);
 
         var warningsBox = document.createElement("div");
         warningsBox.className = "warnings-box";
