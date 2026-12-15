@@ -51,6 +51,9 @@ type EquipmentItem struct {
 // and when CountsTowardEncumbrance is set its item weights count against the character's
 // load (a backpack does; a cart being pulled does not).
 type ExtraInventory struct {
+	FoundryID               string          `json:"foundryId,omitempty"`
+	FoundryParentID         string          `json:"foundryParentId,omitempty"`
+	ContainerWeight         string          `json:"containerWeight,omitempty"`
 	Title                   string          `json:"title"`
 	CountsTowardEncumbrance bool            `json:"countsTowardEncumbrance"`
 	Currency                Currency        `json:"currency,omitempty"`
@@ -292,8 +295,9 @@ type Character struct {
 	ExpandedSections map[string]bool `json:"expandedSections"`
 
 	// Preserved Myth-Weavers raw keys for lossless round-trip export
-	RawMythWeavers map[string]string `json:"rawMythWeavers,omitempty"`
-	RawFoundry     FoundryActor      `json:"rawFoundry,omitempty"`
+	RawMythWeavers          map[string]string `json:"rawMythWeavers,omitempty"`
+	RawFoundry              FoundryActor      `json:"rawFoundry,omitempty"`
+	FoundryInventoryVersion int               `json:"foundryInventoryVersion,omitempty"`
 }
 
 // NewCharacter creates a new D&D 5e character with sensible level-1 defaults.
@@ -437,7 +441,35 @@ func (inv ExtraInventory) InventoryTotalWeight() float64 {
 // plus the contents of any extra inventories marked as counting toward encumbrance.
 func (c *Character) TotalEquipmentWeight() float64 {
 	total := sumItemWeights(c.Equipment)
+	byID := make(map[string]ExtraInventory)
 	for _, inv := range c.Inventories {
+		if inv.FoundryID != "" {
+			byID[inv.FoundryID] = inv
+		}
+	}
+	carried := func(id string) bool {
+		visited := make(map[string]bool)
+		for id != "" && !visited[id] {
+			visited[id] = true
+			parent, ok := byID[id]
+			if !ok {
+				break
+			}
+			if !parent.CountsTowardEncumbrance {
+				return false
+			}
+			id = parent.FoundryParentID
+		}
+		return true
+	}
+	for _, inv := range c.Inventories {
+		if !carried(inv.FoundryParentID) {
+			continue
+		}
+		if shell, err := strconv.ParseFloat(strings.TrimSpace(inv.ContainerWeight), 64); err == nil &&
+			shell > 0 && !math.IsInf(shell, 0) {
+			total += shell
+		}
 		if inv.CountsTowardEncumbrance {
 			total += sumItemWeights(inv.Items)
 		}

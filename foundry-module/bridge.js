@@ -40,6 +40,21 @@
         "system.damage.base.custom.enabled", "system.damage.base.custom.formula"
     ];
 
+    function pathsForItem(type) {
+        if (type !== "container" && type !== "backpack") return itemPaths;
+        return itemPaths.concat(["system.properties", ...["cp", "sp", "ep", "gp", "pp"].map(coin => "system.currency." + coin)]);
+    }
+
+    function detachContainerLinks(items) {
+        const updates = [];
+        for (const item of items) {
+            if (!item.system || !item.system.container || !item._id) continue;
+            updates.push({ _id: item._id, "system.container": item.system.container });
+            delete item.system.container;
+        }
+        return updates;
+    }
+
     function set(object, path, value) {
         const keys = path.split(".");
         let pos = object;
@@ -58,6 +73,10 @@
         }
         if (path.endsWith(".languages.value")) return Array.isArray(value) && value.length <= 100 &&
             value.every(v => typeof v === "string" && v.length <= 100);
+        if (path === "system.container") return value === null || typeof value === "string" && /^[a-zA-Z0-9]{16}$/.test(value);
+        if (path === "system.properties") return Array.isArray(value) && value.length <= 100 &&
+            value.every(v => typeof v === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(v));
+        if (path.startsWith("system.currency.")) return Number.isSafeInteger(value) && value >= 0;
         if (path === "system.weight") return value === null || (typeof value === "number" && Number.isFinite(value)) ||
             (value && Object.getPrototypeOf(value) === Object.prototype && Object.keys(value).every(k => ["value","units"].includes(k)) &&
                 (value.value === null || Number.isFinite(value.value)) && (value.units === undefined || ["lb", "kg"].includes(value.units)));
@@ -126,7 +145,7 @@
 
     function newItem(item) {
         if (!item || !itemTypes.has(item.type) || !safe("name", item.name)) return null;
-        const out = patch({}, item, itemPaths, false);
+        const out = patch({}, item, pathsForItem(item.type), false);
         out.type = item.type;
         if (typeof item._id === "string" && /^[a-zA-Z0-9]{16}$/.test(item._id)) out._id = item._id;
         return out;
@@ -147,8 +166,11 @@
             const data = patch({}, actor, actorPaths, false);
             data.type = actor.type;
             data.items = actor.items.map(newItem).filter(Boolean);
-            // Users can only create world actors allowed by their authenticated Foundry role.
-            return snapshot(await CONFIG.Actor.documentClass.create(data, { keepEmbeddedIds: true }));
+            const links = detachContainerLinks(data.items);
+            // Create the embedded items before assigning native container references.
+            const created = await CONFIG.Actor.documentClass.create(data, { keepEmbeddedIds: true });
+            if (links.length) await created.updateEmbeddedDocuments("Item", links);
+            return snapshot(created);
         }
 
         if (op !== "push") throw new Error("Unknown bridge operation.");
@@ -174,12 +196,16 @@
                     continue;
                 }
                 if (old.type !== item.type) continue;
-                const diff = patch(old, item, itemPaths);
+                const diff = patch(old, item, pathsForItem(item.type));
                 if (Object.keys(diff).length) updates.push({ _id: item._id, ...diff });
             }
             if (Object.keys(fields).length) await actor.update(fields);
+            if (create.length) {
+                const newLinks = detachContainerLinks(create);
+                await actor.createEmbeddedDocuments("Item", create, { keepId: true });
+                updates.push(...newLinks);
+            }
             if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-            if (create.length) await actor.createEmbeddedDocuments("Item", create, { keepId: true });
             return snapshot(actor);
         } finally {
             writing.delete(actor.id);
@@ -209,7 +235,7 @@
                 if (session && (session !== msg.session || peerOrigin !== ev.origin)) return;
                 session = msg.session;
                 peerOrigin = ev.origin;
-                reply({ kind: "ready", world: { id: game.world.id, title: game.world.title } });
+                reply({ kind: "ready", world: { id: game.world.id, title: game.world.title, inventoryContainers: true } });
                 return;
             }
             if (session !== msg.session || peerOrigin !== ev.origin) return;

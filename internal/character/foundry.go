@@ -243,13 +243,6 @@ func FromFoundryJSON(data []byte) (*Character, error) {
 		}
 	}
 	items := foundryArray(m["items"])
-	containers := make(map[string]string)
-	for _, raw := range items {
-		item := asFoundryObject(raw)
-		if item["type"] == "container" {
-			containers[foundryItemID(item)] = foundryText(item["name"])
-		}
-	}
 	for _, raw := range items {
 		item := asFoundryObject(raw)
 		n, id := foundryText(item["name"]), foundryItemID(item)
@@ -312,20 +305,9 @@ func FromFoundryJSON(data []byte) (*Character, error) {
 				}
 			}
 			c.Weapons = append(c.Weapons, Weapon{Name: n, Damage: damage, FoundryID: id})
-			fallthrough
-		case "equipment", "consumable", "container", "loot", "tool", "backpack":
-			weight := foundryText(foundryGet(s, "weight", "value"))
-			if weight == "" {
-				weight = foundryText(s["weight"])
-			}
-			quantity := foundryInt(s["quantity"])
-			if w, ok := foundryNumeric(weight); ok && quantity > 1 {
-				weightNumber, _ := strconv.ParseFloat(foundryText(w), 64)
-				weight = foundryText(weightNumber * float64(quantity))
-			}
-			c.Equipment = append(c.Equipment, EquipmentItem{Name: n, Weight: weight, Location: containers[foundryText(s["container"])], FoundryID: id})
 		}
 	}
+	projectFoundryInventories(c, items)
 	if c.Spellcasting.CastingAbility != "" {
 		c.Spellcasting.IsCaster = true
 	}
@@ -667,54 +649,8 @@ func applyFoundryItems(c, before *Character, m foundryObject, native bool) {
 			touched = true
 		}
 	}
-	for _, row := range c.Equipment {
-		if strings.TrimSpace(row.Name) == "" {
-			continue
-		}
-		if it := byID[row.FoundryID]; it != nil {
-			if it["type"] != "weapon" && it["name"] != row.Name {
-				it["name"] = row.Name
-				touched = true
-			}
-			var old EquipmentItem
-			for _, prev := range before.Equipment {
-				if prev.FoundryID == row.FoundryID {
-					old = prev
-					break
-				}
-			}
-			if row.Location != old.Location {
-				loc := strings.TrimSpace(row.Location)
-				var target any
-				matches := 0
-				for _, raw := range items {
-					box := asFoundryObject(raw)
-					if box["type"] == "container" && box["name"] == loc && foundryItemID(box) != row.FoundryID {
-						matches++
-						target = foundryItemID(box)
-					}
-				}
-				if loc == "" || (matches == 1 && target != "") {
-					foundrySet(it, target, "system", "container")
-					touched = true
-				}
-			}
-			if row.Weight != old.Weight {
-				if w, ok := foundryNumeric(row.Weight); ok {
-					value, _ := strconv.ParseFloat(foundryText(w), 64)
-					q := max(1, foundryInt(foundryGet(it, "system", "quantity")))
-					if asFoundryObject(foundryGet(it, "system", "weight")) != nil {
-						foundrySet(it, value/float64(q), "system", "weight", "value")
-					} else {
-						foundrySet(it, value/float64(q), "system", "weight")
-					}
-					touched = true
-				}
-			}
-		} else if row.FoundryID == "" {
-			weight, _ := foundryNumeric(row.Weight)
-			appendItem(newFoundryItem(row.Name, "loot", foundryObject{"quantity": 1, "weight": map[string]any{"value": weight, "units": "lb"}}))
-		}
+	if applyFoundryInventories(c, before, byID, appendItem) {
+		touched = true
 	}
 	for _, row := range c.Weapons {
 		if strings.TrimSpace(row.Name) == "" {

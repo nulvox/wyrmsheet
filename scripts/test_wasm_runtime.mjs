@@ -88,6 +88,26 @@ const foundryEdited = JSON.parse(globalThis.exportCharacter(JSON.stringify(found
 if (foundryEdited.system.attributes.hp.value !== 13 || foundryEdited.prototypeToken.texture.src !== "token.webp" ||
     foundryEdited.effects[0].name !== "Preserve") throw new Error("Actor update lost payload fields");
 
+// The same compiled WASM used by the UI preserves separate lists and native IDs.
+const containerActor = {
+    name: "Cargo fixture", type: "vehicle", _stats: { systemId: "dnd5e" }, system: {},
+    items: [
+        { _id: "Container0000001", name: "Cart chest", type: "container",
+          system: { currency: { gp: 4 }, properties: ["weightlessContents"], weight: { value: 2, units: "lb" } } },
+        { _id: "Contained0000001", name: "Rope", type: "loot",
+          system: { container: "Container0000001", weight: { value: 5, units: "lb" }, quantity: 1 } }
+    ]
+};
+const cargo = JSON.parse(JSON.parse(globalThis.importCharacter(JSON.stringify(containerActor))).character);
+if (cargo.equipment.length !== 0 || cargo.inventories.length !== 1 || cargo.inventories[0].items[0].name !== "Rope" ||
+    cargo.inventories[0].currency.gp !== "4" || cargo.inventories[0].countsTowardEncumbrance) {
+    throw new Error("Actor containers did not project through the WASM file importer");
+}
+cargo.equipment.push(cargo.inventories[0].items.pop());
+const cargoMoved = JSON.parse(globalThis.exportCharacter(JSON.stringify(cargo), "foundry"));
+if (cargoMoved.items[1].system.container !== null || cargoMoved.items[0].system.currency.gp !== 4 ||
+    cargoMoved.items[1]._id !== "Contained0000001") throw new Error("WASM export did not retain the moved child identity");
+
 // 4b. Test additional inventories & encumbrance weighting through updateCharacter()
 const invChar = JSON.parse(createdEnv.character);
 invChar.equipment = [{ name: "Longsword", weight: "3" }];

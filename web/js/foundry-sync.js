@@ -123,6 +123,28 @@ var FoundrySync = (function () {
         return b;
     }
 
+    function inventoryChanges(candidate, before) {
+        function stable(value) {
+            return JSON.stringify(value, function (_, v) {
+                if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+                var obj = Object.create(null);
+                Object.keys(v).sort().forEach(function (key) { obj[key] = v[key]; });
+                return obj;
+            });
+        }
+        var prior = new Map(((before && before.items) || []).map(function (item) { return [item._id, item]; }));
+        return (candidate.items || []).some(function (item) {
+            var old = prior.get(item._id);
+            var nextSystem = item.system || {};
+            var oldSystem = old && old.system || {};
+            if ((nextSystem.container || null) !== (oldSystem.container || null)) return true;
+            if (item.type !== "container" && item.type !== "backpack") return false;
+            return !old || item.name !== old.name || ["currency", "properties", "weight"].some(function (field) {
+                return stable(nextSystem[field]) !== stable(oldSystem[field]);
+            });
+        });
+    }
+
     function open(ctx) {
         var dialog = element("dialog", "modal-card foundry-sync-dialog");
         dialog.setAttribute("aria-labelledby", "foundry-sync-heading");
@@ -258,20 +280,38 @@ var FoundrySync = (function () {
             return { char: JSON.parse(env.character), env: env };
         }
 
+        function bindRows(prior, fresh, key, fallback) {
+            var available = new Set(fresh.filter(row => row.foundryId).map(row => row.foundryId));
+            var seen = new Set(prior.filter(row => available.has(row.foundryId)).map(row => row.foundryId));
+            for (var row of prior) {
+                if (available.has(row.foundryId)) continue;
+                var name = (row[key] || "").trim() || fallback;
+                var match = fresh.find(other => other.foundryId && !seen.has(other.foundryId) && other[key] === name);
+                if (match) {
+                    row.foundryId = match.foundryId;
+                    seen.add(match.foundryId);
+                }
+            }
+        }
+
         function applySnapshot(snapshot, prior, preserveLocalEdits) {
             var parsed = imported(snapshot);
             if (prior && preserveLocalEdits) {
                 prior.rawFoundry = parsed.char.rawFoundry;
-                // Synchronize stable IDs for rows just added remotely without replacing local-only sheet fields.
+                // Rebind IDs after a write so a second push edits the same native
+                // containers and items instead of creating another copy.
+                prior.foundryInventoryVersion = parsed.char.foundryInventoryVersion;
                 for (var key of ["classLevels", "weapons", "equipment"]) {
-                    var seen = new Set();
-                    var fresh = parsed.char[key] || [];
-                    for (var row of prior[key] || []) {
-                        if (row.foundryId) { seen.add(row.foundryId); continue; }
-                        var match = fresh.find(function (other) {
-                            return other.foundryId && !seen.has(other.foundryId) && other.name === row.name;
-                        });
-                        if (match) { row.foundryId = match.foundryId; seen.add(match.foundryId); }
+                    bindRows(prior[key] || [], parsed.char[key] || [], "name");
+                }
+                var oldInventories = prior.inventories || [];
+                var freshInventories = parsed.char.inventories || [];
+                bindRows(oldInventories, freshInventories, "title", "Inventory");
+                for (var inv of oldInventories) {
+                    var fresh = freshInventories.find(other => other.foundryId && other.foundryId === inv.foundryId);
+                    if (fresh) {
+                        inv.foundryParentId = fresh.foundryParentId;
+                        bindRows(inv.items || [], fresh.items || [], "name");
                     }
                 }
                 bind(prior, snapshot);
@@ -315,7 +355,11 @@ var FoundrySync = (function () {
                 var link = char && getLink(char.id);
                 if (!link || link.endpoint !== endpointURL.href || link.worldId !== world.id || link.actorId !== select.value) throw new Error("Pull the selected Actor to link it before pushing.");
                 if (!window.confirm("Push supported edits to the linked Foundry Actor? Unmapped Foundry data and existing embedded documents will be kept.")) return;
-                var result = await connection.request("push", { id: link.actorId, revision: link.revision, actor: actorFrom(char) });
+                var outgoing = actorFrom(char);
+                if (!world.inventoryContainers && inventoryChanges(outgoing, char.rawFoundry)) {
+                    throw new Error("Update the existing Wyrmsheet Bridge to 0.2 or use Actor JSON export/import for inventory edits.");
+                }
+                var result = await connection.request("push", { id: link.actorId, revision: link.revision, actor: outgoing });
                 if (disposed) return;
                 applySnapshot(result, char, true);
                 message("Pushed supported edits to " + result.actor.name + ".");
@@ -326,7 +370,11 @@ var FoundrySync = (function () {
             doWork(async function () {
                 var char = ctx.active();
                 if (!char || !window.confirm("Create a new Actor in " + world.title + " from the active sheet? It won't overwrite an existing Actor.")) return;
-                var result = await connection.request("create", { actor: actorFrom(char) });
+                var outgoing = actorFrom(char);
+                if (!world.inventoryContainers && inventoryChanges(outgoing, null)) {
+                    throw new Error("Update the existing Wyrmsheet Bridge to 0.2 or use Actor JSON export/import to create inventories.");
+                }
+                var result = await connection.request("create", { actor: outgoing });
                 if (disposed) return;
                 applySnapshot(result, char, true);
                 await list(result.id);
@@ -339,5 +387,5 @@ var FoundrySync = (function () {
         endpoint.focus();
     }
 
-    return { open: open, removeLink: removeLink, foundryURL: foundryURL, connect: connect };
+    return { open: open, removeLink: removeLink, foundryURL: foundryURL, connect: connect, inventoryChanges: inventoryChanges };
 })();
