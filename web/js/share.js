@@ -66,6 +66,23 @@ var Share = (function () {
                 return clean;
             });
         });
+        if (Array.isArray(copy.inventories)) {
+            var localIds = new Map();
+            copy.inventories.forEach(function (inv, i) {
+                if (inv.foundryId) localIds.set(inv.foundryId, "inventory-" + (i + 1));
+            });
+            copy.inventories = copy.inventories.map(function (inv) {
+                var clean = Object.assign({}, inv);
+                clean.foundryId = localIds.get(inv.foundryId);
+                clean.foundryParentId = localIds.get(inv.foundryParentId);
+                clean.items = (inv.items || []).map(function (item) {
+                    var row = Object.assign({}, item);
+                    delete row.foundryId;
+                    return row;
+                });
+                return clean;
+            });
+        }
         var json = JSON.stringify(copy);
         compress(json).then(function (encoded) {
             var url = window.location.origin + window.location.pathname + "#char=" + encoded;

@@ -57,7 +57,20 @@ const moduleContext = vm.createContext({
         actors: { contents: [actor], get: id => id === actorId ? actor : undefined }
     },
     CONFIG: { Actor: { documentClass: {
-        async create(data) { lastCreated = copy(data); return { id: "NewActor00000001", toObject: () => copy(data) }; }
+        async create(data) {
+            lastCreated = copy(data);
+            for (const item of lastCreated.items) assert.equal(item.system?.container, undefined, "new Actor must exist before its item links");
+            return {
+                id: "NewActor00000001", toObject: () => copy(lastCreated),
+                async updateEmbeddedDocuments(_, changes) {
+                    for (const change of changes) {
+                        const i = lastCreated.items.find(item => item._id === change._id);
+                        assert.ok(i, "created item retained its stable ID");
+                        for (const [k, v] of Object.entries(change)) if (k !== "_id") set(i, k, v);
+                    }
+                }
+            };
+        }
     } } }
 });
 vm.runInContext(fs.readFileSync(path.join(root, "foundry-module/bridge.js"), "utf8"), moduleContext);
@@ -75,6 +88,7 @@ await receive(event("hello", {}, origin, worldWindow));
 assert.equal(responses.length, 0);
 await receive(event("hello"));
 assert.equal(responses.at(-1)[0].kind, "ready");
+assert.equal(responses.at(-1)[0].world.inventoryContainers, true);
 assert.equal(responses.at(-1)[1], origin);
 
 let seq = 0;
@@ -125,6 +139,27 @@ assert.equal(lastCreated.ownership, undefined);
 assert.equal(lastCreated.items[1].flags, undefined);
 assert.equal(lastCreated.items[1]._id, "OtherItem0000001");
 
+const withInventory = copy(pushed.value.actor);
+const boxId = "Container0000001";
+const childId = "Contained0000001";
+withInventory.items.push({ _id: boxId, type: "container", name: "Cart", system: {
+    currency: { gp: 21, cp: 4 }, properties: ["weightlessContents"], weight: { value: 2, units: "lb" }
+}, flags: { doNotSend: true } });
+withInventory.items.push({ _id: childId, type: "loot", name: "New rope", system: { quantity: 1, container: boxId } });
+withInventory.items[0].system.container = boxId;
+const touched = requests.length;
+const pushedInventory = await request("push", { id: actorId, revision: pushed.value.revision, actor: withInventory });
+assert.equal(pushedInventory.ok, true);
+assert.deepEqual(requests.slice(touched).map(x => x[0]), ["add", "items"], "create items before applying container links");
+assert.equal(requests[touched][1].find(row => row._id === childId).system.container, undefined);
+assert.equal(state.items.find(row => row._id === childId).system.container, boxId);
+assert.equal(state.items[0].system.container, boxId);
+assert.equal(state.items.find(row => row._id === boxId).system.currency.gp, 21);
+assert.deepEqual(state.items.find(row => row._id === boxId).system.properties, ["weightlessContents"]);
+assert.equal(state.items.find(row => row._id === boxId).flags, undefined);
+assert.equal((await request("create", { actor: withInventory })).ok, true);
+assert.equal(lastCreated.items.find(row => row._id === childId).system.container, boxId);
+
 // Static-site client message correlation: only this exact popup, origin and session can answer.
 const outgoing = [];
 const callerListeners = new Map();
@@ -138,6 +173,8 @@ const caller = vm.createContext({
 });
 vm.runInContext(fs.readFileSync(path.join(root, "web/js/foundry-sync.js"), "utf8"),caller);
 const client = caller.FoundrySync;
+assert.equal(client.inventoryChanges(withInventory, pushed.value.actor), true);
+assert.equal(client.inventoryChanges(withInventory, copy(withInventory)), false);
 assert.throws(() => client.foundryURL("javascript:alert(1)"));
 assert.throws(() => client.foundryURL("https://user:secret@table.example.test"));
 const normalized = client.foundryURL(foundryOrigin + "/prefix/join?foo=bar#ignore");

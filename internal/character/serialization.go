@@ -80,6 +80,7 @@ func decodeCharacter(data []byte) (*Character, error) {
 	if c.ClassResources == nil {
 		c.ClassResources = []ClassResource{}
 	}
+	migrateFlatFoundryInventories(&c)
 	c.SyncExpandedSections()
 	return &c, nil
 }

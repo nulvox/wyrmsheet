@@ -85,3 +85,8 @@
         box-shadow: none !important;
     }
 }
+
+@media print {
+    .move-inventory-item { display: none !important; }
+    .equip-row-movable { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) 70px 32px; }
+}

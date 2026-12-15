@@ -47,7 +47,8 @@ func TestFoundryProjectionAndLosslessUneditedExport(t *testing.T) {
 		c.Speed != "35" || c.ArmorClass != "15" || c.CampaignNotes != "One & two" || c.Portrait != "" ||
 		!c.Abilities[0].SaveProficient || !c.Skills[3].Expertise || c.Currency.GP != "19" ||
 		c.Spellcasting.CastingAbility != "wisdom" || c.Spellcasting.Levels[1].Spells[0] != "Bless" ||
-		len(c.Equipment) != 2 || c.Equipment[1].Weight != "3" || c.Equipment[1].Location != "Pack" ||
+		len(c.Equipment) != 0 || len(c.Inventories) != 1 || c.Inventories[0].Title != "Pack" ||
+		len(c.Inventories[0].Items) != 1 || c.Inventories[0].Items[0].Weight != "3" ||
 		len(c.HitDicePools) != 1 || c.HitDicePools[0].Current != 2 {
 		t.Fatalf("wrong projection: %s %s %d, hp %s, speed %s, notes %q, gear %+v", c.Name, c.Class, c.Level, c.HP, c.Speed, c.CampaignNotes, c.Equipment)
 	}
@@ -62,7 +63,7 @@ func TestFoundryProjectionAndLosslessUneditedExport(t *testing.T) {
 	// Native persistence and an ordinary edit should preserve unmodeled Actor state.
 	c.HP = "17"
 	c.CampaignNotes = "<script>not markup</script>"
-	c.Equipment[1].Weight = "6"
+	c.Inventories[0].Items[0].Weight = "6"
 	c.Spellcasting.Levels[1].Spells = append(c.Spellcasting.Levels[1].Spells, "Cure Wounds")
 	native, err := c.ToJSON()
 	if err != nil {

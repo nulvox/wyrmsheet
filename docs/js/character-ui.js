@@ -3488,17 +3488,19 @@ var CharacterUI = (function () {
     // lookups (e.g. char.inventories[invIdx]) rather than captured object references.
     // saveCharacter() replaces the entire character object graph on every save
     // (Object.assign(char, JSON.parse(updated))), which orphans any captured references.
-    function buildEquipmentListTable(char, getItems, onStructureChange) {
+    function buildEquipmentListTable(char, getItems, onStructureChange, inventoryIndex) {
+        var hasTargets = (char.inventories || []).length > 0;
+        var sourceIndex = inventoryIndex === undefined ? -1 : inventoryIndex;
         var table = document.createElement("div");
         table.className = "tabular-list";
         var th = document.createElement("div");
-        th.className = "equip-row equip-header";
+        th.className = "equip-row equip-header" + (hasTargets ? " equip-row-movable" : "");
         th.innerHTML = "<span>Item</span><span>Location / Notes</span><span>Wt (lb)</span><span></span>";
         table.appendChild(th);
 
         getItems().forEach(function (item, idx) {
             var row = document.createElement("div");
-            row.className = "equip-row";
+            row.className = "equip-row" + (hasTargets ? " equip-row-movable" : "");
 
             var nIn = document.createElement("input");
             nIn.type = "text";
@@ -3539,7 +3541,44 @@ var CharacterUI = (function () {
             row.appendChild(nIn);
             row.appendChild(lIn);
             row.appendChild(wIn);
-            row.appendChild(delBtn);
+            var actions = document.createElement("div");
+            actions.className = "equipment-item-actions";
+            if (hasTargets) {
+                var move = document.createElement("select");
+                move.className = "move-inventory-item";
+                move.setAttribute("aria-label", "Move " + (item.name || "item") + " to inventory");
+                var none = document.createElement("option");
+                none.value = "";
+                none.textContent = "Move…";
+                move.appendChild(none);
+                function targetOption(value, label) {
+                    var option = document.createElement("option");
+                    option.value = String(value);
+                    option.textContent = label;
+                    move.appendChild(option);
+                }
+                if (sourceIndex !== -1) targetOption(-1, "Worn / Held");
+                char.inventories.forEach(function (inventory, i) {
+                    if (i !== sourceIndex) targetOption(i, inventory.title || ("Inventory " + (i + 1)));
+                });
+                move.addEventListener("change", function () {
+                    if (move.value === "") return;
+                    var to = Number(move.value);
+                    if (!Number.isInteger(to) || to === sourceIndex || to < -1 || to >= char.inventories.length) return;
+                    var moved = getItems().splice(idx, 1)[0];
+                    if (!moved) return;
+                    if (to === -1) {
+                        char.equipment = char.equipment || [];
+                        char.equipment.push(moved);
+                    } else {
+                        getInventory(char, to).items.push(moved);
+                    }
+                    onStructureChange();
+                });
+                actions.appendChild(move);
+            }
+            actions.appendChild(delBtn);
+            row.appendChild(actions);
             table.appendChild(row);
         });
         return table;
@@ -3656,6 +3695,31 @@ var CharacterUI = (function () {
         head.appendChild(delBtn);
 
         wrap.appendChild(head);
+        var details = document.createElement("div");
+        details.className = "extra-inventory-details";
+        var parent = inv.foundryParentId && char.inventories.find(function (candidate) {
+            return candidate.foundryId === inv.foundryParentId;
+        });
+        if (parent) {
+            var inside = document.createElement("span");
+            inside.className = "muted-hint";
+            inside.textContent = "Inside " + (parent.title || "another inventory");
+            details.appendChild(inside);
+        }
+        var shellLabel = document.createElement("label");
+        shellLabel.textContent = "Empty weight (lb)";
+        var shell = document.createElement("input");
+        shell.type = "text";
+        shell.inputMode = "decimal";
+        shell.value = inv.containerWeight || "";
+        shell.placeholder = "0";
+        shell.addEventListener("input", function () {
+            getInventory(char, invIdx).containerWeight = shell.value;
+            saveCharacter(char);
+        });
+        shellLabel.appendChild(shell);
+        details.appendChild(shellLabel);
+        wrap.appendChild(details);
         wrap.appendChild(buildCurrencyBar(char, function () {
             return getInventory(char, invIdx).currency;
         }));
@@ -3664,7 +3728,7 @@ var CharacterUI = (function () {
         }, function () {
             var newMeta = saveCharacter(char);
             renderCharacterSheetInto(char, container, newMeta);
-        }));
+        }, invIdx));
         return wrap;
     }
 
