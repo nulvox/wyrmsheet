@@ -162,14 +162,14 @@ func FromFoundryJSON(data []byte) (*Character, error) {
 		return nil, fmt.Errorf("unsupported Foundry Actor type %q", kind)
 	}
 	if id := foundryText(foundryGet(m, "_stats", "systemId")); id != "" && id != "dnd5e" {
-		return nil, fmt.Errorf("Foundry system %q is not D&D 5e", id)
+		return nil, fmt.Errorf("unsupported Foundry system %q: expected D&D 5e", id)
 	}
 	system := asFoundryObject(m["system"])
 	if system == nil || strings.TrimSpace(foundryText(m["name"])) == "" {
-		return nil, fmt.Errorf("Foundry Actor must contain a name and a system object")
+		return nil, fmt.Errorf("invalid Foundry Actor: expected a name and a system object")
 	}
 	if data := m["items"]; data != nil && foundryArray(data) == nil {
-		return nil, fmt.Errorf("Foundry Actor items must be an array")
+		return nil, fmt.Errorf("invalid Foundry Actor: items must be an array")
 	}
 	c := NewCharacter()
 	c.RawFoundry = append(FoundryActor(nil), data...)
@@ -615,10 +615,11 @@ func applyFoundryItems(c, before *Character, m foundryObject, native bool) {
 				existing = it
 			}
 		}
-		if count == 1 {
+		switch count {
+		case 1:
 			existing["name"] = pair.val
 			touched = true
-		} else if count == 0 {
+		case 0:
 			data := foundryObject{"identifier": foundryIdentifier(pair.val)}
 			if pair.kind == "subclass" {
 				if len(c.ClassLevels) > 0 {

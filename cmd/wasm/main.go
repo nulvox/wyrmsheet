@@ -111,11 +111,12 @@ func exportCharacter() js.Func {
 			format = args[1].String()
 		}
 		var data []byte
-		if format == "mythweavers" {
+		switch format {
+		case "mythweavers":
 			data, err = c.ToMythWeaversJSON()
-		} else if format == "foundry" {
+		case "foundry":
 			data, err = c.ToFoundryJSON()
-		} else {
+		default:
 			data, err = json.MarshalIndent(c, "", "  ")
 		}
 		if err != nil {
