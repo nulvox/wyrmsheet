@@ -13,12 +13,12 @@ var ImportExport = (function () {
             return;
         }
         if (parsed && parsed.error) {
-            console.error("Export error:", parsed.error);
+            showImportError(parsed.error);
             return;
         }
 
         var name = (char.name || "character").replace(/[^a-zA-Z0-9_-]/g, "_");
-        var suffix = fmt === "mythweavers" ? ".mythweavers.json" : ".wyrmsheet.json";
+        var suffix = fmt === "mythweavers" ? ".mythweavers.json" : fmt === "foundry" ? ".foundry.json" : ".wyrmsheet.json";
         var blob = new Blob([result], { type: "application/json" });
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");

@@ -30,6 +30,9 @@ func FromJSON(data []byte) (*Character, error) {
 }
 
 func decodeCharacter(data []byte) (*Character, error) {
+	if IsFoundryJSON(data) {
+		return FromFoundryJSON(data)
+	}
 	if IsMythWeaversJSON(data) {
 		return FromMythWeaversJSON(data)
 	}

@@ -58,6 +58,14 @@ var Share = (function () {
     function shareCharacter(char) {
         var copy = Object.assign({}, char);
         delete copy.rawMythWeavers;
+        delete copy.rawFoundry;
+        ["equipment", "weapons", "classLevels"].forEach(function (key) {
+            if (Array.isArray(copy[key])) copy[key] = copy[key].map(function (row) {
+                var clean = Object.assign({}, row);
+                delete clean.foundryId;
+                return clean;
+            });
+        });
         var json = JSON.stringify(copy);
         compress(json).then(function (encoded) {
             var url = window.location.origin + window.location.pathname + "#char=" + encoded;

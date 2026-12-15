@@ -1,0 +1,12 @@
+{
+  "id": "wyrmsheet-bridge",
+  "title": "Wyrmsheet Bridge",
+  "description": "Opt-in, browser-local Actor sync for Wyrmsheet and Foundry's D&D 5e system.",
+  "version": "0.1.0",
+  "compatibility": { "minimum": "14" },
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "6" } }]
+  },
+  "authors": [{ "name": "Wyrmsheet contributors" }],
+  "esmodules": ["bridge.js"]
+}

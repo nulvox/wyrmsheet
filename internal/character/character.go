@@ -31,6 +31,7 @@ type Skill struct {
 
 // Weapon represents a weapon or spell attack entry.
 type Weapon struct {
+	FoundryID   string `json:"foundryId,omitempty"`
 	Name        string `json:"name"`
 	AttackBonus string `json:"attackBonus"`
 	Damage      string `json:"damage"`
@@ -39,9 +40,10 @@ type Weapon struct {
 
 // EquipmentItem represents a piece of gear in the character's inventory.
 type EquipmentItem struct {
-	Name     string `json:"name"`
-	Location string `json:"location,omitempty"`
-	Weight   string `json:"weight,omitempty"`
+	FoundryID string `json:"foundryId,omitempty"`
+	Name      string `json:"name"`
+	Location  string `json:"location,omitempty"`
+	Weight    string `json:"weight,omitempty"`
 }
 
 // ExtraInventory represents an additional carried or stored container (e.g. backpack,
@@ -291,6 +293,7 @@ type Character struct {
 
 	// Preserved Myth-Weavers raw keys for lossless round-trip export
 	RawMythWeavers map[string]string `json:"rawMythWeavers,omitempty"`
+	RawFoundry     FoundryActor      `json:"rawFoundry,omitempty"`
 }
 
 // NewCharacter creates a new D&D 5e character with sensible level-1 defaults.

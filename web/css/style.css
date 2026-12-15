@@ -1866,3 +1866,9 @@ input.class-level-name {
     overflow-x: auto;
     max-width: 100%;
 }
+
+/* Foundry's sign-in stays in its own browser tab. */
+.foundry-sync-dialog { width: min(38rem, 95vw); color: inherit; }
+.foundry-sync-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.foundry-sync-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.foundry-sync-actions select { flex: 1 1 100%; min-width: 0; }

@@ -11,8 +11,9 @@ import (
 // When any rows are tracked they are the source of truth for the character's
 // total level: SyncClassLevels derives Level and ProficiencyBonus from them.
 type ClassLevel struct {
-	Name   string `json:"name"`
-	Levels int    `json:"levels"`
+	FoundryID string `json:"foundryId,omitempty"`
+	Name      string `json:"name"`
+	Levels    int    `json:"levels"`
 }
 
 // SyncClassLevels keeps the derived character level and proficiency bonus in

@@ -247,10 +247,12 @@ def main():
 
     # 7. Execute real compiled WASM binary & JS syntax verification
     wasm_test_script = os.path.join(ROOT, "scripts", "test_wasm_runtime.mjs")
+    bridge_test_script = os.path.join(ROOT, "scripts", "test_foundry_bridge.mjs")
     if shutil.which("node"):
         subprocess.run(["node", wasm_test_script], check=True)
+        subprocess.run(["node", bridge_test_script], check=True)
     elif shutil.which("nix-shell"):
-        subprocess.run(["nix-shell", "-p", "nodejs", "--run", f"node {wasm_test_script}"], check=True)
+        subprocess.run(["nix-shell", "-p", "nodejs", "--run", f"node {wasm_test_script} && node {bridge_test_script}"], check=True)
     else:
         fail("node is required to run WASM runtime integration tests")
 

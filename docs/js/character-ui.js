@@ -3217,10 +3217,17 @@ var CharacterUI = (function () {
                     }
                     badgeBits.push(subSummary + " spell(s)");
 
-                    cardHead.innerHTML =
-                        '<span class="chevron">' + (levelExpanded ? "\u25be" : "\u25b8") + "</span>" +
-                        "<strong>" + titleText + "</strong>" +
-                        '<span class="section-summary-badge">' + badgeBits.join(" \u00b7 ") + "</span>";
+                    var levelChevron = document.createElement("span");
+                    levelChevron.className = "chevron";
+                    levelChevron.textContent = levelExpanded ? "\u25be" : "\u25b8";
+                    var levelTitle = document.createElement("strong");
+                    levelTitle.textContent = titleText;
+                    var levelBadge = document.createElement("span");
+                    levelBadge.className = "section-summary-badge";
+                    levelBadge.textContent = badgeBits.join(" \u00b7 ");
+                    cardHead.appendChild(levelChevron);
+                    cardHead.appendChild(levelTitle);
+                    cardHead.appendChild(levelBadge);
 
                     cardHead.addEventListener("click", function () {
                         toggleSection(char, container, key);
